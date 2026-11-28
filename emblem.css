@@ -15,3 +15,9 @@
 .emblem3d--mini{--s:34px;height:calc(var(--s)*1.1)}
 .emblem3d--mini .emblem3d__stage{animation:none!important}
 @media (prefers-reduced-motion:reduce){.emblem3d.is-idle .emblem3d__stage{animation:none}}
+
+/* نسخة الموبايل: صورة واحدة (نفس شكل المجسّم) بدل الطبقات */
+.emblem3d--img .emblem3d__img{position:absolute;left:50%;top:50%;width:calc(var(--s)*.9983);height:calc(var(--s)*.7583);margin-left:calc(var(--s)*-.5133);margin-top:calc(var(--s)*-.4433);pointer-events:none;-webkit-user-drag:none}
+.emblem3d--img .emblem3d__img.is-tap{animation:em-tap .6s ease-out}
+@keyframes em-tap{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.07) rotate(-2deg)}60%{transform:scale(.99) rotate(1deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.emblem3d--img .emblem3d__img.is-tap{animation:none}}
