@@ -5,9 +5,18 @@
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
   var D = null, err = false, host = null, last = 0;
   function v(n) { return n == null ? '—' : String(n); }
+  var tries = 0, KEY = 'athar_daily_cache';
+  try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); var yd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date(Date.now() - 864e5)); if (c && c.d && c.d.day === yd) { D = c.d; } } catch (e) {}
   function load() {
     last = Date.now();
-    R.rpc('dashboard_yesterday').then(function (r) { D = Array.isArray(r) ? r[0] : r; err = !D; paint(); }, function () { err = true; paint(); });
+    R.rpc('dashboard_yesterday').then(function (r) {
+      var x = Array.isArray(r) ? r[0] : r;
+      if (!x) throw new Error('empty');
+      D = x; err = false; tries = 0; try { localStorage.setItem(KEY, JSON.stringify({ d: x, t: Date.now() })); } catch (e) {} paint();
+    }).catch(function () {
+      err = true; last = 0; paint();
+      if (tries++ < 3) setTimeout(load, 2500 * tries);
+    });
   }
   function cell(cls, n, label, sub) { return '<div class="dc ' + cls + '"><b>' + n + '</b><small>' + label + '</small><em>' + sub + '</em></div>'; }
   function paint() {
@@ -16,7 +25,7 @@
     var d = D || {};
     function fl(n, none) { return n == null ? '' : n ? AR(n) + ' فشل' : none; }
     host.innerHTML = '<div class="xi__h"><h3>ملخص إمبارح من البوت</h3><span class="xi__muted">' + wd + '</span></div>' +
-      (err ? '<p class="xi__muted">تعذّر تحميل أرقام إمبارح.</p>' : '') + '<div class="dg">' +
+      (err ? '<p class="xi__muted">' + (D ? 'مش قادر أحدّث الأرقام دلوقتي، دي آخر أرقام اتحمّلت.' : 'تعذّر تحميل أرقام إمبارح، بحاول تاني.') + '</p>' : '') + '<div class="dg">' +
       cell('', v(d.reminders_sent), 'تذكير اتبعت', D ? (d.reminders_failed ? AR(d.reminders_failed) + ' فشل' : 'بدون فشل') : '') +
       cell('g', v(d.new_subscribers), 'مشترك جديد', 'أول نشاط ليهم إمبارح') +
       cell('', v(d.recitations_added), 'تلاوات اتضافت', 'بتاريخ الإضافة') +
