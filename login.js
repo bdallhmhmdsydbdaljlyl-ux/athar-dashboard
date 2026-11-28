@@ -72,7 +72,7 @@
             var left = Math.ceil((lockUntil - Date.now()) / 1000);
             if (left <= 0) { clearInterval(lockTimer); button.disabled = false; button.textContent = 'دخول'; return; }
             button.disabled = true;
-            button.textContent = 'انتظر ' + left + ' ث قبل المحاولة التالية';
+            button.textContent = 'انتظر ' + (left === 1 ? 'ثانية' : left === 2 ? 'ثانيتين' : left + ' ثواني') + ' قبل المحاولة التالية';
         }
         tick();
         lockTimer = setInterval(tick, 1000);
