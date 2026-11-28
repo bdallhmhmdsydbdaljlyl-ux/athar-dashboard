@@ -72,7 +72,7 @@ function hourText(row) {
   if (mode.startsWith('once:')) return (onceParts(mode).split(' ')[1]) || '—';
   if (mode === 'hourly') return 'كل ساعة';
   if (mode === 'friday') return 'الجمعة ' + (clock(h) || '8ص');
-  if (mode.startsWith('every:')) return 'كل ' + mode.slice(6) + ' د';
+  if (mode.startsWith('every:')) return 'كل ' + Number(mode.slice(6)) + ' د';
   if (mode.startsWith('at:')) return mode.slice(3);
   return clock(h) || '—';
 }
