@@ -265,7 +265,7 @@
             html += '<h3 style="margin:18px 0 8px">أكثر الأوامر استخدامًا</h3>';
             html += top.length ? top.map(function (x) { return '<div class="row" style="gap:10px;margin:6px 0"><bdi dir="ltr" style="min-width:110px">' + esc(x.command) + '</bdi><div style="flex:1;background:var(--surface-3);border-radius:6px;height:10px"><div style="width:' + Math.round(x.count / max * 100) + '%;height:10px;border-radius:6px;background:var(--brand)"></div></div><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>';
             var pub = s.publish || {};
-            var PL = { draft: 'مسودة', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل' };
+            var PL = { pending: 'بانتظار التنفيذ', claimed: 'قيد التنفيذ', done: 'تم', cancelled: 'ملغي', draft: 'مسودة', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل' };
             html += '<h3 style="margin:18px 0 8px">النشر</h3><p>' + (Object.keys(pub).length ? Object.keys(pub).map(function (k) { return (PL[k] || k) + ': <b class="num">' + pub[k] + '</b>'; }).join(' · ') : '<span class="muted">لا فيديوهات منشورة بعد.</span>') + '</p>';
             var rem = s.reminders || {};
             html += '<h3 style="margin:18px 0 8px">التذكيرات</h3><p>مجدولة: <b class="num">' + (rem.scheduled || 0) + '</b> · أُرسلت: <b class="num">' + (rem.done || 0) + '</b></p></div>';
