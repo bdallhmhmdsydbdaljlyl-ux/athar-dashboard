@@ -10,7 +10,8 @@
 .stat .stat__icon{transform:translateZ(30px)}
 .stat:hover,.stat:active{transform:rotateX(0) rotateY(0) translateY(-2px)}
 [data-theme="dark"] .stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),7px 9px 0 -3px rgba(0,0,0,.55),14px 18px 24px rgba(0,0,0,.5)}
-@media (max-width:560px){.stat{transform:rotateX(5deg) rotateY(-5deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),5px 7px 0 -3px var(--stat-base,rgba(15,107,75,.22)),9px 12px 16px rgba(16,36,28,.16)}}
+/* على الموبايل/اللمس: كروت مسطّحة. الـ3D (preserve-3d + translateZ) كان بيخلّي أندرويد كروم يرسم الأيقونة والرقم بس ويخفي النص والشريط وقت السكرول السريع. */
+@media (max-width:560px),(pointer:coarse){.grid--stats{perspective:none}.stat{transform:none;transform-style:flat;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(16,36,28,.14)}.stat .stat__value,.stat .stat__icon{transform:none}.hero__plx i{transform:none!important;will-change:auto;transition:none}}
 @media (prefers-reduced-motion:reduce){.stat{transform:none}}
 
 /* ── 3) هيرو بتوازي: طبقات خلف المحتوى بتتحرك مع الميل/اللمس/الماوس (--px,--py من plx.js) ── */
