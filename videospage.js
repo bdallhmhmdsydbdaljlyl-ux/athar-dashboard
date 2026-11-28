@@ -8,7 +8,7 @@
   var LIVE_CHANNEL = false, TZ = 'Africa/Cairo', BUCKET = 'videos', MAX = 48 * 1024 * 1024;
   var TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' }, EXT = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
   var base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
-  var st = { file: null, path: '', up: 0, uploading: false, err: '', mode: 'at', busy: false, rows: null, cmds: null, listErr: '', root: null, savedId: '' };
+  var st = { file: null, path: '', up: 0, uploading: false, err: '', mode: 'at', busy: false, rows: null, cmds: null, listErr: '', root: null, savedId: '', meta: '' };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(m, k) { if (window.AtharApi) window.AtharApi.toast(m, k); }
   function ic(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
@@ -43,7 +43,7 @@
     return Promise.resolve(s);
   }
   function pick(file) {
-    st.err = ''; st.path = ''; st.up = 0; st.savedId = '';
+    st.err = ''; st.path = ''; st.up = 0; st.savedId = ''; st.meta = '';
     var type = typeOf(file);
     if (!type) { st.file = null; st.err = 'النوع ده مش مدعوم. استخدم mp4 أو mov أو webm.'; return paint(); }
     if (file.size > MAX) { st.file = null; st.err = 'الملف ' + mb(file.size) + '، والحد ٤٨ ميجا.'; return paint(); }
@@ -80,7 +80,8 @@
       if (cmd.status === 'failed') return { k: 'bad', t: 'فشل', when: cmd.done_at || cmd.run_at, err: cmd.error || row.last_error || 'سبب غير معروف', retry: cmd };
       if (cmd.status === 'cancelled') return { k: 'sch', t: 'اتلغى', when: cmd.run_at };
     }
-    return row.status === 'published' ? { k: 'ok', t: 'اتنشر', when: row.updated_at } : { k: 'sch', t: 'مرفوع، من غير ميعاد', when: row.created_at };
+    if (row.status === 'published') return { k: 'ok', t: 'اتنشر', when: row.updated_at };
+    return { k: 'sch', t: row.source_kind === 'tgfile' ? 'وصل من تليجرام، لسه ما اتجدولش' : 'مرفوع، من غير ميعاد', when: row.created_at, pick: row };
   }
   function listHTML() {
     if (st.rows === null) return '<div class="vp-empty">' + (st.listErr ? esc(st.listErr) : 'جارٍ التحميل…') + '</div>';
@@ -88,6 +89,7 @@
     return '<div class="vp-list">' + st.rows.map(function (row) {
       var cmd = (st.cmds || []).filter(function (c) { return c.payload && c.payload.video_id === row.id; })[0];
       var s = stateOf(row, cmd), acts = '';
+      if (s.pick) acts += '<button type="button" data-vp="pick" data-id="' + esc(row.id) + '" aria-label="جدولة">' + I.clk + '</button>';
       if (s.cancel) acts += '<button type="button" data-vp="cancel" data-id="' + esc(s.cancel.id) + '" aria-label="إلغاء الجدولة">' + I.x + '</button>';
       if (s.retry) acts += '<button type="button" data-vp="retry" data-id="' + esc(s.retry.id) + '" aria-label="إعادة المحاولة">' + I.retry + '</button>';
       return '<div class="vp-item' + (s.k === 'bad' ? ' vp-item--bad' : '') + '"><span class="vp-item__ic">' + I.vid + '</span><span class="vp-item__t" dir="ltr">' + esc(row.title) + '</span>' +
@@ -105,7 +107,7 @@
       '<input type="file" id="vp-input" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden>' +
       '<button class="vp-drop" type="button" id="vp-drop"><span class="vp-drop__ic">' + I.up + '</span><b>ارفع فيديو</b><span>اضغط واختار الفيديو من موبايلك (لحد ٤٨ ميجا)</span></button>' +
       '<div class="vp-file"><span class="vp-file__ic">' + I.vid + '</span><div class="vp-file__main"><div class="vp-file__name" id="vp-name">' + esc(f ? f.name : '') + '</div>' +
-      '<div class="vp-file__meta" id="vp-meta">' + (f ? esc(mb(f.size)) + (st.uploading ? ' · بيترفع ' + st.up + '٪' : ' · اتجهز للنشر') : '') + '</div>' +
+      '<div class="vp-file__meta" id="vp-meta">' + (f ? (st.meta ? esc(st.meta) + ' · اتجهز للنشر' : esc(mb(f.size)) + (st.uploading ? ' · بيترفع ' + st.up + '٪' : ' · اتجهز للنشر')) : '') + '</div>' +
       '<div class="vp-bar"><i style="width:' + (st.uploading ? st.up : f ? 100 : 0) + '%"></i></div></div><button class="btn btn--ghost btn--sm" type="button" id="vp-change"' + (st.uploading ? ' disabled' : '') + '>تغيير</button></div>' +
       (st.err ? '<p class="error-text" role="alert" id="vp-err">' + esc(st.err) + '</p>' : '<p class="error-text" role="alert" id="vp-err" hidden></p>') +
       '<div class="vp-when"><div class="field__label">امتى يتنشر؟</div>' +
@@ -130,7 +132,7 @@
 
   /* ===== البيانات ===== */
   function load() {
-    return Promise.all([R.select('dashboard_videos', 'select=id,title,status,source_kind,published_url,last_error,created_at,updated_at&source_kind=eq.storage&order=created_at.desc&limit=30'),
+    return Promise.all([R.select('dashboard_videos', 'select=id,title,status,source_kind,idea,caption,published_url,last_error,created_at,updated_at&source_kind=in.(storage,tgfile)&order=created_at.desc&limit=30'),
       R.select('dashboard_commands', 'select=id,status,run_at,done_at,payload,result,error&kind=eq.post_video&order=created_at.desc&limit=100')]).then(function (r) {
       st.rows = r[0] || []; st.cmds = r[1] || []; st.listErr = '';
     }, function (e) { st.listErr = 'تعذّر تحميل القائمة: ' + (e && e.message || ''); if (st.rows === null) st.rows = null; }).then(function () { var b = st.root && st.root.querySelector('#vp-listbox'); if (b) { b.innerHTML = listHTML(); var c = st.root.querySelector('.card__sub'); } if (st.root) { var sub = st.root.querySelectorAll('.card__sub'); if (sub[0] && st.rows) sub[0].textContent = st.rows.length; } });
@@ -174,6 +176,7 @@
     if (t.id === 'vp-drop' || t.id === 'vp-change') { root.querySelector('#vp-input').click(); return; }
     if (t.dataset.mode) { st.mode = t.dataset.mode; root.dataset.mode = st.mode; root.querySelectorAll('.vp-seg button').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); var g = root.querySelector('#vp-go'); if (g) paint(); return; }
     if (t.id === 'vp-go') { submit(); return; }
+    if (t.dataset.vp === 'pick') { var rw = (st.rows || []).filter(function (x) { return x.id === t.dataset.id; })[0]; if (rw) { st.file = { name: rw.title, size: 0 }; st.meta = rw.idea || 'وصل من تليجرام'; st.path = 'tg'; st.up = 100; st.savedId = rw.id; st.err = ''; paint(); root = st.root; root.querySelector('#vp-cap').value = rw.caption || ''; root.scrollIntoView(); } return; }
     if (t.dataset.vp === 'cancel' || t.dataset.vp === 'retry') { cmdAct(t.dataset.id, t.dataset.vp); return; }
     if (t.dataset.vp === 'legacy') { window.AtharVideoPage.legacy = true; window.AtharApi.setState(function (s) { return s; }); }
   });
