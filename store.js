@@ -11,7 +11,7 @@
     var TASK_TYPES = { idea: 'فكرة تطوير', bug: 'خطأ', update: 'تحديث مطلوب' };
     var PRIORITIES = { high: 'عالية', med: 'متوسطة', low: 'منخفضة' };
     var TASK_STATUS = { new: 'جديد', doing: 'قيد العمل', done: 'مكتمل', postponed: 'مؤجل' };
-    var VIDEO_STATUS = { idea: 'فكرة', preparing: 'تحضير', ready: 'جاهز', published: 'منشور' };
+    var VIDEO_STATUS = { idea: 'فكرة', preparing: 'تحضير', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل النشر' };
     var PLATFORMS = ['تيليجرام', 'يوتيوب', 'إنستجرام', 'إكس', 'تيك توك', 'أخرى'];
 
     var memoryOnly = false;
@@ -171,6 +171,10 @@
             hashtags: text(raw.hashtags, 300),
             publishDate: dayOrEmpty(raw.publishDate),
             status: oneOf(raw.status, VIDEO_STATUS, 'idea'),
+            sourceKind: ['release_asset', 'telegram_file', 'url'].indexOf(raw.sourceKind) >= 0 ? raw.sourceKind : 'url',
+            sourceRef: text(raw.sourceRef, 500),
+            sheikh: text(raw.sheikh, 120),
+            mosque: text(raw.mosque, 120),
             createdAt: isoOrNow(raw.createdAt),
             updatedAt: isoOrNow(raw.updatedAt || raw.createdAt)
         };
