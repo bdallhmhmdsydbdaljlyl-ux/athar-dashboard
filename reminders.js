@@ -10,7 +10,7 @@
 
 import {
   esc, icon, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
-  injectStyles, fmtStamp, fmtAgo, dayKey, toastOf
+  injectStyles, fmtStamp, fmtAgo, dayKey, toastOf, MONTHS
 } from './bot-common.js';
 
 const TABLE = 'reminder_subs';
@@ -28,6 +28,11 @@ function modeLabel(mode) {
   if (every) return `كل ${every[1]} دقيقة`;
   const at = /^at:(\d{1,2}):(\d{2})$/.exec(m);
   if (at) return `يوميًا ${at[1]}:${at[2]}`;
+  const ev = /^ev:(\d{3,5}):(\d{2}):(\d{2})$/.exec(m);
+  if (ev) {
+    const mins = Number(ev[1]) * 60 + Number(ev[2]);
+    return mins >= 1440 ? `كل ${Math.round(mins / 1440)} يوم` : `كل ${Math.round(mins / 60)} ساعة`;
+  }
   return m || 'غير معروف';
 }
 
@@ -119,13 +124,75 @@ export function mount(container, api = {}) {
     return rows.filter((r) => String(r.user_id || '').includes(q) || String(r.mode || '').includes(q));
   }
 
+  /* last_key الحقيقي من البوت مركّب: «موعد عادي» أو «موعد عادي_Fتاريخ الجمعة».
+     مثال: 2026-11-28T09_F2026-11-27 — بنفكّه لعرض مقروء بدل ما يطلع خام. */
+  function splitLastKey(raw) {
+    const text = String(raw == null ? '' : raw).trim();
+    if (!text) return { reg: '', fri: '', raw: '' };
+    const cut = text.indexOf('_');
+    if (cut < 0) return { reg: text, fri: '', raw: text };
+    return { reg: text.slice(0, cut), fri: text.slice(cut + 1), raw: text };
+  }
+
+  function stampFromParts(year, month, day) {
+    const y = Number(year);
+    const m = Number(month);
+    const d = Number(day);
+    if (!(y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+    return `${d} ${MONTHS[m - 1]}`;
+  }
+
+  function clockText(hour, minute) {
+    const h = Number(hour);
+    if (!Number.isFinite(h) || h < 0 || h > 23) return '';
+    const m = Number(minute);
+    const mm = Number.isFinite(m) && m > 0 ? ':' + String(m).padStart(2, '0') : '';
+    return `${h % 12 || 12}${mm}${h < 12 ? 'ص' : 'م'}`;
+  }
+
+  function slotText(reg) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(?::(\d{2}))?$/.exec(String(reg || ''));
+    if (!m) return '';
+    const date = stampFromParts(m[1], m[2], m[3]);
+    if (!date) return '';
+    const clock = clockText(m[4], m[5]);
+    return clock ? `${date} · ${clock}` : date;
+  }
+
+  function fridayText(fri) {
+    const m = /^F(\d{4})-(\d{2})-(\d{2})$/.exec(String(fri || ''));
+    if (!m) return '';
+    const date = stampFromParts(m[1], m[2], m[3]);
+    return date ? `جمعة ${date}` : '';
+  }
+
+  function lastSentHTML(r) {
+    const parts = splitLastKey(r.last_key);
+    if (!parts.raw) return '<span class="bb-stamp bb-stamp--muted">—</span>';
+    const reg = slotText(parts.reg);
+    const fri = fridayText(parts.fri);
+    if (!reg && !fri) {
+      // شكل مش معروف: نعرضه زي ما هو بدل ما نخمّن
+      return `<span class="bb-stamp bb-stamp--muted" dir="ltr" title="${esc(parts.raw)}">${esc(parts.raw)}</span>`;
+    }
+    return (reg ? `<span class="bb-stamp">${esc(reg)}</span>` : '') +
+      (fri ? `<span class="bb-stamp bb-stamp--fri">${esc(fri)}</span>` : '');
+  }
+
+  function updatedHTML(r) {
+    const stamp = fmtStamp(r.updated_at);
+    const ago = fmtAgo(r.updated_at);
+    return `<span class="bb-stamp" title="${esc(r.updated_at || '')}">${esc(stamp)}</span>` +
+      (ago && ago !== '—' ? `<span class="bb-stamp bb-stamp--muted">${esc(ago)}</span>` : '');
+  }
+
   function rowHTML(r) {
     return `<tr>
       <td class="num-ltr">${esc(r.user_id)}</td>
       <td><span class="chip chip--brand">${esc(modeLabel(r.mode))}</span></td>
       <td>${esc(hourText(r))}</td>
-      <td class="num-ltr">${r.last_key ? esc(String(r.last_key).replace('T', ' · ')) : '—'}</td>
-      <td class="num-ltr" title="${esc(r.updated_at || '')}">${esc(fmtAgo(r.updated_at))}</td>
+      <td>${lastSentHTML(r)}</td>
+      <td>${updatedHTML(r)}</td>
     </tr>`;
   }
 
