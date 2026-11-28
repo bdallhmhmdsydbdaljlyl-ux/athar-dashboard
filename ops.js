@@ -170,7 +170,7 @@
     }
 
     /* ===== تحميل ===== */
-    function current() { return A() && document.querySelector('#nav .is-active') && document.querySelector('#nav .is-active').getAttribute('data-view'); }
+    function current() { var el = A() && document.querySelector('#nav .is-active'); return (el && el.getAttribute('data-view')) || (location.hash || '').replace(/^#\/?/, '').split(/[?\/]/)[0]; }
     function load(name, fn, store) {
         return fn().then(function (data) {
             cache.err[name] = '';
@@ -371,7 +371,7 @@
         }
     };
     document.addEventListener('athar:synced', onView);
-    document.addEventListener('DOMContentLoaded', function () { addNav(); setTimeout(onView, 300); });
+    document.addEventListener('DOMContentLoaded', function () { addNav(); setTimeout(onView, 300); setTimeout(onView, 1800); setTimeout(onView, 4500); });
     if (document.readyState !== 'loading') addNav();
     R.onSession(function (s) { if (!s) { cache.captions = cache.commands = cache.stats = null; sigs = {}; } });
 })();
