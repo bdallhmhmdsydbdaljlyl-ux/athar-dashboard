@@ -17,7 +17,7 @@ const WEEKDAYS = ['السبت', 'الأحد', 'الإثنين', 'الثلاثا�
 
 const STATUS_META = {
   idea: { label: 'فكرة', cls: 'st-idea' },
-  preparing: { label: 'قيد التحضير', cls: 'st-preparing' },
+  preparing: { label: 'قيد التجهيز', cls: 'st-preparing' },
   ready: { label: 'جاهز', cls: 'st-ready' },
   scheduled: { label: 'مجدول', cls: 'st-ready' },
   publishing: { label: 'قيد النشر', cls: 'st-preparing' },
