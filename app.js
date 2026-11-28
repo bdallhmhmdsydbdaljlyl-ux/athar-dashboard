@@ -565,6 +565,7 @@
         state.videos.forEach(function (video) {
             counts[video.status] = (counts[video.status] || 0) + 1;
         });
+        window.AtharVideoStatus = ui.videoStatus;
         var list = filteredVideos();
         var segs = [['all', 'الكل'], ['idea', 'فكرة'], ['preparing', 'قيد التجهيز'], ['ready', 'جاهز'], ['scheduled', 'مجدول'], ['published', 'منشور'], ['failed', 'فشل']].map(function (pair) {
             return '<button type="button" aria-pressed="' + (ui.videoStatus === pair[0]) + '" data-action="video-status" data-value="' + pair[0] + '">' + pair[1] + '</button>';
@@ -709,8 +710,14 @@
         box.textContent = '';
     }
 
-    function askConfirm(message, onConfirm, itemName) {
+    function askConfirm(message, onConfirm, itemName, opts) {
+        opts = opts || {};
         ui.confirm = onConfirm;
+        var dlg = $('#confirm-dialog');
+        $('#confirm-title').textContent = opts.title || 'تأكيد الحذف';
+        var subEl = dlg.querySelector('.modal__sub'); if (subEl) subEl.textContent = opts.sub || 'لا يمكن الرجوع بعد الحذف.';
+        $('#confirm-ok').textContent = opts.ok || 'حذف نهائي';
+        $('#confirm-cancel').textContent = opts.cancel || 'إلغاء';
         $('#confirm-text').textContent = message;
         var it = $('#confirm-item');
         it.textContent = itemName || '';
@@ -721,7 +728,7 @@
 
     var cancelPending = null;
 
-    function confirmPromise(message, itemName) {
+    function confirmPromise(message, itemName, opts) {
         return new Promise(function (resolve) {
             var settled = false;
             cancelPending = function () {
@@ -734,7 +741,7 @@
                 settled = true;
                 cancelPending = null;
                 resolve(true);
-            }, itemName);
+            }, itemName, opts);
         });
     }
 
@@ -757,8 +764,8 @@
             toast: function (message, type) {
                 toast(message, type);
             },
-            confirm: function (message, itemName) {
-                return confirmPromise(message, itemName);
+            confirm: function (message, itemName, opts) {
+                return confirmPromise(message, itemName, opts);
             },
             render: function () { render(); },
             escapeHtml: escapeHtml,
