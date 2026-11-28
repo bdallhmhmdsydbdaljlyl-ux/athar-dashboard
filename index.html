@@ -1,132 +1,270 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light" data-accent="emerald">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6f3">
-<title>لوحة أثر — مهام البوت وجدولة الفيديوهات</title>
-<meta name="description" content="لوحة متابعة لمهام بوت أثر وجدولة فيديوهات القناة وكابشناتها. تُحفظ بياناتك على جهازك.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b6349'/%3E%3Cpath d='M16 7l2.4 6.6L25 16l-6.6 2.4L16 25l-2.4-6.6L7 16l6.6-2.4z' fill='%23e0ba55'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0F7558">
+<title>أثر — مهام البوت ومحتوى القناة</title>
+<meta name="description" content="لوحة أثر: مهام بوت أثر، وجدولة فيديوهات القناة، وكابشناتها. تُحفظ على جهازك.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F7558'/%3E%3Cpath d='M16 6.5l2.6 6.9 6.9 2.6-6.9 2.6L16 25.5l-2.6-6.9L6.5 16l6.9-2.6z' fill='%23EBCA61'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.2 12 3.5l8 6.7V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
-    <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7.5" width="16" height="12" rx="4"/><path d="M12 3.5v4"/><circle cx="9" cy="13.5" r="1"/><circle cx="15" cy="13.5" r="1"/><path d="M9.5 16.6h5"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
-    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10.5 5.5-3v9L15 13.5z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
-    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14.5 5.5 4 4"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5v-1A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15h1"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.2 19.5a2 2 0 0 0 3.6 0"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></symbol>
-    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></symbol>
-    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4.5h10.5l-1.7 4 1.7 4H6"/></symbol>
-    <symbol id="i-trend-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5"/><path d="M15.5 7.5H20v4.5"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 14.5 5-5"/><path d="M8.2 11.2 5.6 13.8a3.6 3.6 0 0 0 5 5l2.6-2.6"/><path d="m15.8 12.8 2.6-2.6a3.6 3.6 0 0 0-5-5l-2.6 2.6"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5"/><path d="m8 11 4 4 4-4"/><path d="M4.5 19.5h15"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.3-3.5 3.9-5 7-5s5.7 1.5 7 5"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></symbol>
-    <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 11.7 8l4.5 1.7-4.5 1.7L10 15.9 8.3 11.4 3.8 9.7 8.3 8z"/><path d="m17.8 14.5.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 21 19.5H3z"/><path d="M12 9.5V14M12 16.8v.4"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/></symbol>
-    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13 6 5.5h12L20.5 13v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13h5l1 2.5h5l1-2.5h5"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/>
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2.2"/>
+    </symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="8" width="16" height="12" rx="4.5"/>
+      <path d="M12 8V5.2"/><circle cx="12" cy="4" r="1.15"/>
+      <path d="M9.2 13.2h.01M14.8 13.2h.01" stroke-width="2.4"/>
+      <path d="M9.6 16.6h4.8"/>
+    </symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/>
+      <path d="M8 12.4l2.7 2.7 5.3-5.6"/>
+    </symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.8" y="5" width="18.4" height="14" rx="4.2"/>
+      <path d="M10.4 9.4l4.6 2.6-4.6 2.6z"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.2" y="5" width="17.6" height="15.8" rx="3.6"/>
+      <path d="M3.2 10h17.6M8.2 3.2v3.6M15.8 3.2v3.6"/>
+      <path d="M7.6 14h.01M12 14h.01M16.4 14h.01M7.6 17.4h.01M12 17.4h.01" stroke-width="2.2"/>
+    </symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6.2 6.2 0 0 0-3.6 11.25c.55.4.85 1 .85 1.65V17h5.5v-1.1c0-.65.3-1.25.85-1.65A6.2 6.2 0 0 0 12 3z"/>
+      <path d="M9.8 20.2h4.4"/>
+    </symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="14" r="4.4"/>
+      <path d="M12 9.6V6.4M8.6 10.6L6.4 8.4M15.4 10.6l2.2-2.2M7.6 14H4.4M16.4 14h3.2M8.6 17.4l-2.2 2.2M15.4 17.4l2.2 2.2"/>
+    </symbol>
+    <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="6" rx="7.8" ry="2.9"/>
+      <path d="M4.2 6v12c0 1.6 3.5 2.9 7.8 2.9s7.8-1.3 7.8-2.9V6"/>
+      <path d="M4.2 12c0 1.6 3.5 2.9 7.8 2.9s7.8-1.3 7.8-2.9"/>
+    </symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.8 12.6h4l2.4-6.4 3.8 12 2.4-5.6h5.8"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3.1"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10.6" cy="10.6" r="6.6"/>
+      <path d="M15.6 15.6L20.4 20.4"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5.2v13.6M5.2 12h13.6"/>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6.4h16M6.8 12h10.4M9.6 17.6h4.8"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8.8" y="8.8" width="11.6" height="11.6" rx="3"/>
+      <path d="M15.2 8.8V6.6A2.8 2.8 0 0 0 12.4 3.8H6.6A2.8 2.8 0 0 0 3.8 6.6v5.8a2.8 2.8 0 0 0 2.8 2.8h2.2"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.8 12.6l4.6 4.6L19.4 6.8"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.2 9.4l5.8 5.8 5.8-5.8"/>
+    </symbol>
+    <symbol id="i-chevron-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.6 5.8L8.8 11.6l5.8 5.8"/>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M9.2 7V5.4a1.6 1.6 0 0 1 1.6-1.6h2.4a1.6 1.6 0 0 1 1.6 1.6V7"/>
+      <path d="M6.4 7l.9 12.4A1.9 1.9 0 0 0 9.2 21.2h5.6a1.9 1.9 0 0 0 1.9-1.8L17.6 7"/>
+      <path d="M10.4 11v6M13.6 11v6"/>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20.2h4L20.1 8a2.85 2.85 0 0 0-4-4L4 16.2v4z"/>
+      <path d="M14.4 5.6l4 4"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3.8h6.2V10M20.2 3.8l-8.4 8.4"/>
+      <path d="M18 14.4v3.8a2.4 2.4 0 0 1-2.4 2.4H5.8a2.4 2.4 0 0 1-2.4-2.4V8.4A2.4 2.4 0 0 1 5.8 6h3.8"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.6"/>
+      <path d="M12 7.2V12l3.2 2"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.4 12.9l-7.5 7.5a2.1 2.1 0 0 1-3 0L3.6 14.1V3.6h10.5l6.3 6.3a2.1 2.1 0 0 1 0 3z"/>
+      <circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18.2 15.6V11a6.2 6.2 0 1 0-12.4 0v4.6L4.2 18.4h15.6l-1.6-2.8z"/>
+      <path d="M9.8 21h4.4"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M4 12h16M4 17h11"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.4 20.2V13M12 20.2V4.6M19.6 20.2v-9.4"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l7.4 3v6c0 4.6-3.1 7.9-7.4 9.2-4.3-1.3-7.4-4.6-7.4-9.2V6l7.4-3z"/>
+      <path d="M9.2 11.8l2 2 3.6-3.8"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.8v10.4M7.8 10.2L12 14.4l4.2-4.2M4.6 20.2h14.8"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.2V9.8M7.8 13.8L12 9.6l4.2 4.2M4.6 3.8h14.8"/>
+    </symbol>
+    <symbol id="i-star8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <rect x="6" y="6" width="12" height="12" rx="1.4"/>
+      <rect x="6" y="6" width="12" height="12" rx="1.4" transform="rotate(45 12 12)"/>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 3.2l1.9 5.4 5.4 1.9-5.4 1.9L11 17.8 9.1 12.4 3.7 10.5l5.4-1.9L11 3.2z"/>
+      <path d="M18.4 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>
+    </symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/>
+      <circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/>
+      <circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>
+    </symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.6 5.6C6.6 6.8 5 9.2 5 12.6V18h5.4v-5.6H7.6c0-2.2.8-3.8 2.6-4.8zM19.6 5.6c-3 1.2-4.6 3.6-4.6 7V18h5.4v-5.6h-2.8c0-2.2.8-3.8 2.6-4.8z" transform="translate(.6 .2) scale(.95)"/>
+    </symbol>
+    <symbol id="i-arrow-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5.4M10.4 6.4L4.8 12l5.6 5.6"/>
+    </symbol>
+  </defs>
 </svg>
 
+<a class="sr-only" href="#view">تجاوز إلى المحتوى</a>
+
 <div class="app">
-  <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+  <aside class="sidebar" id="sidebar" aria-label="التنقل الرئيسي">
     <div class="brand">
-      <div class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></div>
-      <div>
-        <div class="brand__name">أثر</div>
-        <div class="brand__sub">لوحة المهام والمحتوى</div>
-      </div>
+      <span class="brand__mark"><svg aria-hidden="true"><use href="#i-star8"></use></svg></span>
+      <span>
+        <span class="brand__name">أثر</span>
+        <span class="brand__sub">لوحة التحكم</span>
+      </span>
     </div>
 
     <nav class="nav" id="nav">
-      <a class="nav__item is-active" href="#/home" data-view="home"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></a>
-      <a class="nav__item" href="#/bot" data-view="bot"><svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg><span>مهام أثر</span><span class="nav__count" id="nav-count-bot">0</span></a>
-      <a class="nav__item" href="#/videos" data-view="videos"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg><span>الفيديوهات</span><span class="nav__count" id="nav-count-videos">0</span></a>
-      <a class="nav__item" href="#/activity" data-view="activity"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>سجل النشاط</span></a>
-      <div class="nav__label">البيانات</div>
-      <button class="nav__item" type="button" data-action="export"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>تصدير نسخة</span></button>
-      <button class="nav__item" type="button" data-action="import"><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg><span>استيراد نسخة</span></button>
+      <a class="nav__item" href="#/home" data-view="home" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+        <span>نظرة عامة</span>
+      </a>
+      <a class="nav__item" href="#/bot" data-view="bot">
+        <svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg>
+        <span>بوت أثر</span>
+        <span class="nav__count" id="nav-count-bot">0</span>
+      </a>
+      <a class="nav__item" href="#/videos" data-view="videos">
+        <svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg>
+        <span>الفيديوهات</span>
+        <span class="nav__count" id="nav-count-videos">0</span>
+      </a>
+      <a class="nav__item" href="#/activity" data-view="activity">
+        <svg class="icon" aria-hidden="true"><use href="#i-pulse"></use></svg>
+        <span>سجل النشاط</span>
+      </a>
+
+      <p class="nav__label">البيانات</p>
+      <button class="nav__item" type="button" data-action="export">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+        <span>نسخة احتياطية</span>
+      </button>
+      <button class="nav__item" type="button" data-action="import">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+        <span>استيراد نسخة</span>
+      </button>
     </nav>
 
     <div class="sidebar__foot">
       <div class="storage-state" id="storage-state" role="status">
-        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>يُحفظ على هذا الجهاز</span>
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <span>يُحفظ على هذا الجهاز</span>
       </div>
-      <div class="user-chip">
-        <div class="avatar">ع</div>
-        <div>
-          <div class="user-chip__name">عبدالله الجليل</div>
-          <div class="user-chip__meta">بوت أثر · قناة التيليجرام</div>
-        </div>
-        <button class="icon-btn" type="button" data-action="toggle-theme" aria-label="تبديل الوضع الليلي">
-          <svg class="icon theme-icon" aria-hidden="true"><use href="#i-moon"></use></svg>
-        </button>
+      <div class="user-card">
+        <span class="avatar">ع</span>
+        <span style="min-width:0">
+          <span class="user-card__name" style="display:block">عبدالله الجليل</span>
+          <span class="user-card__role" style="display:block">بوت أثر · قناة التيليجرام</span>
+        </span>
       </div>
     </div>
   </aside>
 
-  <div class="scrim" id="scrim" data-action="close-menu" hidden></div>
+  <div class="scrim" id="scrim" data-action="close-menu"></div>
 
-  <div class="app__main">
+  <div class="main">
     <header class="topbar">
-      <button class="icon-btn menu-btn" type="button" data-action="toggle-menu" aria-label="فتح القائمة" aria-controls="sidebar" aria-expanded="false">
+      <button class="icon-btn menu-btn" type="button" data-action="toggle-menu" aria-label="القائمة" aria-expanded="false" aria-controls="sidebar">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
       </button>
-      <div>
-        <div class="topbar__title" id="topbar-title">لوحة التحكم</div>
-        <div class="topbar__crumb" id="topbar-crumb">نظرة سريعة</div>
+
+      <div class="topbar__title">
+        <span class="topbar__eyebrow" id="topbar-crumb">نظرة عامة</span>
+        <h1 class="topbar__h" id="topbar-title">أهلاً بك، عبدالله</h1>
       </div>
-      <div class="topbar__actions">
-        <label class="search">
-          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-          <input class="input" id="global-search" type="search" placeholder="ابحث عن مهمة أو فيديو أو كابشن…" aria-label="بحث شامل" autocomplete="off">
+
+      <div class="topbar__tools">
+        <label class="search hide-sm">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input type="search" id="global-search" placeholder="ابحث في المهام والفيديوهات…" aria-label="بحث شامل" autocomplete="off">
+          <kbd>/</kbd>
         </label>
-        <button class="icon-btn theme-btn-desktop" type="button" data-action="toggle-theme" aria-label="تبديل الوضع الليلي">
+
+        <button class="icon-btn" type="button" data-action="toggle-theme" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
           <svg class="icon theme-icon" aria-hidden="true"><use href="#i-moon"></use></svg>
         </button>
-        <button class="btn btn--primary only-desktop" type="button" data-action="new">
+
+        <button class="btn btn--primary btn--sm only-desktop" type="button" data-action="new">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
-          إضافة جديد
+          إضافة
+        </button>
+        <button class="icon-btn only-mobile" type="button" data-action="new" aria-label="إضافة جديد">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
         </button>
       </div>
     </header>
 
-    <main class="main">
-      <div class="container stack" id="view" tabindex="-1"></div>
-    </main>
+    <main class="content" id="view" tabindex="-1"></main>
   </div>
 </div>
 
-<nav class="bottom-nav" id="bottomNav" aria-label="التنقل السريع">
-  <a class="bottom-nav__item is-active" href="#/home" data-view="home"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>الرئيسية</span></a>
-  <a class="bottom-nav__item" href="#/bot" data-view="bot"><svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg><span>المهام</span></a>
-  <button class="bottom-nav__item bottom-nav__item--fab" type="button" data-action="new" aria-label="إضافة جديد"><span class="fab"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span><span>إضافة</span></button>
-  <a class="bottom-nav__item" href="#/videos" data-view="videos"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg><span>الفيديو</span></a>
-  <a class="bottom-nav__item" href="#/activity" data-view="activity"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>السجل</span></a>
+<nav class="bottomnav" aria-label="تنقل سريع" id="bottomNav">
+  <ul>
+    <li><a href="#/home" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>الرئيسية</a></li>
+    <li><a href="#/bot" data-view="bot"><svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg>المهام</a></li>
+    <li><button type="button" data-action="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>إضافة</button></li>
+    <li><a href="#/videos" data-view="videos"><svg class="icon" aria-hidden="true"><use href="#i-video"></use></svg>الفيديو</a></li>
+    <li><a href="#/activity" data-view="activity"><svg class="icon" aria-hidden="true"><use href="#i-pulse"></use></svg>السجل</a></li>
+  </ul>
 </nav>
 
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
@@ -136,20 +274,20 @@
     <div class="modal__head">
       <div>
         <h2 class="modal__title" id="task-dialog-title">مهمة جديدة</h2>
-        <div class="modal__sub">فكرة تطوير، خطأ، أو تحديث مطلوب في بوت أثر.</div>
+        <p class="modal__sub">فكرة تطوير، خطأ، أو تحديث مطلوب في بوت أثر.</p>
       </div>
-      <button class="icon-btn modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
+      <button class="icon-btn icon-btn--ghost modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
         <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
       </button>
     </div>
     <div class="modal__body">
       <div class="field">
-        <label class="label" for="task-title">عنوان المهمة <span class="label__req">*</span></label>
+        <label class="field__label" for="task-title">عنوان المهمة <span class="req">*</span></label>
         <input class="input" name="title" id="task-title" type="text" maxlength="200" required placeholder="مثال: إصلاح ترتيب نتائج البحث">
       </div>
-      <div class="modal__grid">
+      <div class="form-grid">
         <div class="field">
-          <label class="label" for="task-type">النوع</label>
+          <label class="field__label" for="task-type">النوع</label>
           <select class="select" name="type" id="task-type">
             <option value="idea">فكرة تطوير</option>
             <option value="bug">خطأ</option>
@@ -157,7 +295,7 @@
           </select>
         </div>
         <div class="field">
-          <label class="label" for="task-priority">الأولوية</label>
+          <label class="field__label" for="task-priority">الأولوية</label>
           <select class="select" name="priority" id="task-priority">
             <option value="high">عالية</option>
             <option value="med">متوسطة</option>
@@ -165,18 +303,18 @@
           </select>
         </div>
         <div class="field">
-          <label class="label" for="task-status">الحالة</label>
+          <label class="field__label" for="task-status">الحالة</label>
           <select class="select" name="status" id="task-status">
-            <option value="new">جديد</option>
-            <option value="doing">قيد العمل</option>
-            <option value="done">مكتمل</option>
-            <option value="postponed">مؤجل</option>
+            <option value="new">جديدة</option>
+            <option value="doing">قيد التنفيذ</option>
+            <option value="done">مكتملة</option>
+            <option value="postponed">مؤجلة</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label class="label" for="task-details">التفاصيل والملاحظات</label>
-        <textarea class="textarea" name="details" id="task-details" rows="4" maxlength="4000" placeholder="ما المطلوب بالتحديد؟ أي ملاحظات تساعدك عند التنفيذ."></textarea>
+        <label class="field__label" for="task-details">التفاصيل والملاحظات</label>
+        <textarea class="textarea" name="details" id="task-details" rows="4" maxlength="4000" placeholder="ما المطلوب بالتحديد؟ أي ملاحظات تساعدك بعد شهر."></textarea>
       </div>
       <p class="error-text" id="task-error" role="alert" hidden></p>
     </div>
@@ -193,48 +331,48 @@
     <div class="modal__head">
       <div>
         <h2 class="modal__title" id="video-dialog-title">فيديو جديد</h2>
-        <div class="modal__sub">العنوان والفكرة والكابشن، جاهز للنسخ وقت النشر.</div>
+        <p class="modal__sub">العنوان والفكرة والكابشن، جاهز للنسخ وقت النشر.</p>
       </div>
-      <button class="icon-btn modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
+      <button class="icon-btn icon-btn--ghost modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
         <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
       </button>
     </div>
     <div class="modal__body">
       <div class="field">
-        <label class="label" for="video-title">عنوان الفيديو <span class="label__req">*</span></label>
+        <label class="field__label" for="video-title">عنوان الفيديو <span class="req">*</span></label>
         <input class="input" name="title" id="video-title" type="text" maxlength="200" required placeholder="مثال: شرح تفعيل التذكير في دقيقة">
       </div>
       <div class="field">
-        <label class="label" for="video-topic">الفكرة أو الموضوع</label>
+        <label class="field__label" for="video-topic">الفكرة أو الموضوع</label>
         <input class="input" name="topic" id="video-topic" type="text" maxlength="300" placeholder="ما الذي يشرحه الفيديو؟">
       </div>
-      <div class="modal__grid">
+      <div class="form-grid">
         <div class="field">
-          <label class="label" for="video-platform">المنصة</label>
+          <label class="field__label" for="video-platform">المنصة</label>
           <select class="select" name="platform" id="video-platform"></select>
         </div>
         <div class="field">
-          <label class="label" for="video-date">تاريخ النشر</label>
+          <label class="field__label" for="video-date">تاريخ النشر</label>
           <input class="input" name="publishDate" id="video-date" type="date">
         </div>
         <div class="field">
-          <label class="label" for="video-status">الحالة</label>
+          <label class="field__label" for="video-status">الحالة</label>
           <select class="select" name="status" id="video-status">
             <option value="idea">فكرة</option>
-            <option value="preparing">تحضير</option>
+            <option value="preparing">قيد التجهيز</option>
             <option value="ready">جاهز</option>
             <option value="published">منشور</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label class="label" for="video-caption">الكابشن</label>
+        <label class="field__label" for="video-caption">الكابشن</label>
         <textarea class="textarea" name="caption" id="video-caption" rows="5" maxlength="4000" placeholder="نص الكابشن الجاهز للنسخ."></textarea>
       </div>
       <div class="field">
-        <label class="label" for="video-hashtags">الهاشتاجات</label>
+        <label class="field__label" for="video-hashtags">الهاشتاجات</label>
         <input class="input" name="hashtags" id="video-hashtags" type="text" maxlength="300" placeholder="#أثر #تيليجرام">
-        <span class="hint">اكتبها مفصولة بمسافة، وتُنسخ مع الكابشن بضغطة واحدة.</span>
+        <span class="field__hint">اكتبها مفصولة بمسافة، وتُنسخ مع الكابشن بضغطة واحدة.</span>
       </div>
       <p class="error-text" id="video-error" role="alert" hidden></p>
     </div>
@@ -251,9 +389,9 @@
     <div class="modal__head">
       <div>
         <h2 class="modal__title" id="confirm-title">تأكيد الحذف</h2>
-        <div class="modal__sub">لا يمكن الرجوع بعد الحذف.</div>
+        <p class="modal__sub">لا يمكن الرجوع بعد الحذف.</p>
       </div>
-      <button class="icon-btn modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
+      <button class="icon-btn icon-btn--ghost modal__close" type="button" data-action="close-dialog" aria-label="إغلاق">
         <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
       </button>
     </div>
@@ -263,7 +401,7 @@
     <div class="modal__foot">
       <button class="btn btn--ghost" type="button" data-action="close-dialog">إلغاء</button>
       <span class="spacer"></span>
-      <button class="btn btn--danger" type="button" id="confirm-ok">حذف</button>
+      <button class="btn btn--primary btn--danger" type="button" id="confirm-ok">حذف</button>
     </div>
   </div>
 </dialog>
