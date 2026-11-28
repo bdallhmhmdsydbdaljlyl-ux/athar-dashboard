@@ -27,3 +27,6 @@
 /* الشعار داخل hero__art بدل نجمة الكروت القديمة */
 .hero__art .emblem3d{--s:170px}
 @media (max-width:560px){.hero__art .emblem3d{--s:120px;height:140px}}
+
+/* سحب الصفحة لتحت بسرعة على الموبايل كان بيفعّل تحديث المتصفح (إعادة تحميل كاملة 1-2 ثانية). بنمنعه؛ البيانات بتتحدّث لوحدها كل دقيقة. */
+@media (pointer:coarse){html,body{overscroll-behavior-y:contain}}
