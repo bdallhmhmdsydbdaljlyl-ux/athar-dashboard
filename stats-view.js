@@ -50,6 +50,10 @@
   }
 
 
+  var OPEN = {};
+  function det(id, ic, title, n, inner) {
+    return '<details class="mp-d sv-d" data-sv-d="' + id + '"' + (OPEN[id] ? ' open' : '') + '><summary class="xi__h"><h3 class="sv-h" style="margin:0">' + icon(ic) + ' ' + title + '</h3><span class="xi__muted num">' + n + '</span></summary>' + inner + '</details>';
+  }
   function barList(arr, key) {
     arr = arr || []; var mx = arr.reduce(function (m, x) { return Math.max(m, x.count || 0); }, 1);
     return arr.length ? arr.map(function (x) { return '<div class="sv-bar"><span>' + esc(x[key || 'label']) + '</span><i><b style="width:' + Math.max(4, Math.round((x.count || 0) / mx * 100)) + '%"></b></i><span class="num">' + (x.count || 0) + '</span></div>'; }).join('') : '<p class="muted">لا بيانات بعد.</p>';
@@ -69,9 +73,9 @@
     return '<h3 class="sv-h">' + icon('chart') + ' آخر 14 يوم <span class="tiny muted">(أحداث لكل يوم)</span></h3><div class="sv-cols">' + cols + '</div>' +
       '<h3 class="sv-h">' + icon('chart') + ' ساعات النشاط <span class="tiny muted">(بتوقيت القاهرة)</span></h3><div class="sv-hrs">' + hc + '</div>' +
       '<div class="sv-kpis" style="margin-top:14px">' + kpi('نشطون آخر 7 أيام', o.active_7d || 0) + kpi('رجعوا أكتر من يوم', o.returning_users || 0) + '</div>' +
-      '<h3 class="sv-h">' + icon('chart') + ' أكثر الأزرار ضغطًا</h3>' + barList(v.top_buttons) +
-      '<h3 class="sv-h">' + icon('video') + ' أكثر التسجيلات فتحًا</h3>' + barList(v.top_recordings) +
-      '<h3 class="sv-h">' + icon('chart') + ' أكثر المساجد بحثًا</h3>' + barList(v.top_mosques);
+      det('btn', 'chart', 'أكثر الأزرار ضغطًا', (v.top_buttons || []).length, barList(v.top_buttons)) +
+      det('rec', 'video', 'أكثر التسجيلات فتحًا', (v.top_recordings || []).length, barList(v.top_recordings)) +
+      det('mq', 'chart', 'أكثر المساجد بحثًا', (v.top_mosques || []).length, barList(v.top_mosques));
   }
 
   function body(s, users, sort) {
@@ -80,26 +84,27 @@
     var today = users.filter(function (u) { return u.events_today > 0; }).length;
     var h = '<div class="sv-kpis">' + kpi('المستخدمون', s.users_total) + kpi('نشطون النهارده', today, true) + kpi('أحداث اليوم', s.events_today) + kpi('آخر 7 أيام', s.events_7d) +
       kpi('انضموا (7 أيام)', s.m_join || 0) + kpi('وقّفوا البوت (7 أيام)', s.m_left || 0) + '</div>';
-    h += '<h3 class="sv-h">' + icon('users') + ' المستخدمون <span class="tiny muted">(' + active + ' نشط)</span></h3>' +
+    h += det('users', 'users', 'المستخدمون', users.length + ' (' + active + ' نشط)',
       '<div class="sv-sort"><button class="btn btn--sm ' + (sort === 'recent' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="recent">الأحدث نشاطًا</button><button class="btn btn--sm ' + (sort === 'events' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="events">الأكثر استخدامًا</button></div>' +
-      '<div class="sv-users">' + (users.length ? usersHTML(users, sort) : '<p class="muted">لا مستخدمين.</p>') + '</div>';
-    h += '<h3 class="sv-h">' + icon('chart') + ' أكثر الأوامر استخدامًا</h3>' + (top.length ? top.map(function (x) { return '<div class="sv-bar"><bdi dir="ltr">' + esc(x.command) + '</bdi><i><b style="width:' + Math.round(x.count / max * 100) + '%"></b></i><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>');
+      '<div class="sv-users">' + (users.length ? usersHTML(users, sort) : '<p class="muted">لا مستخدمين.</p>') + '</div>');
+    h += det('cmd', 'chart', 'أكثر الأوامر استخدامًا', top.length, (top.length ? top.map(function (x) { return '<div class="sv-bar"><bdi dir="ltr">' + esc(x.command) + '</bdi><i><b style="width:' + Math.round(x.count / max * 100) + '%"></b></i><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>'));
     var pub = s.publish || {}, rem = s.reminders || {};
     h += '<h3 class="sv-h">' + icon('video') + ' النشر والتذكيرات</h3><div class="sv-chips">' +
       Object.keys(pub).map(function (k) { return '<span class="chip chip--brand">' + esc(k) + ': ' + pub[k] + '</span>'; }).join('') +
       '<span class="chip chip--gold">تذكيرات مجدولة: ' + (rem.scheduled || 0) + '</span><span class="chip">أُرسلت: ' + (rem.done || 0) + '</span></div>';
     h += extra(state.v);
+    if (state.m) h += det('miss', 'chart', 'بحث ملقاش نتيجة (آخر 30 يوم)', state.m.length, state.m.length ? state.m.map(function (x) { return '<div class="sv-bar"><span>' + esc(x.label) + '</span><i><b style="width:' + Math.max(4, Math.round(x.count / (state.m[0].count || 1) * 100)) + '%"></b></i><span class="num">' + x.count + (x.users > 1 ? ' · ' + x.users + ' مستخدم' : '') + '</span></div>'; }).join('') + '<p class="sv-note">أكتر كلمات الناس دوّرت عليها ومالقتهاش: تقدر تضيف الناقص للكتالوج. عدّادات بس من غير أسماء.</p>' : '<p class="muted">لا عمليات بحث فاشلة لسه.</p>');
     return h + '<p class="sv-note">العدّادات فقط: لا نعرض نصوص رسائل المستخدمين.</p>';
   }
 
-  var state = { v: null, s: null, users: null, err: '', sort: 'recent' };
+  var state = { m: null, v: null, s: null, users: null, err: '', sort: 'recent' };
   function paint() {
     var host = document.getElementById('sv-host'); if (!host) return;
     host.innerHTML = state.err ? '<p class="error-text">' + esc(state.err) + '</p>' : (!state.s ? '<p class="muted">جارٍ التحميل…</p>' : body(state.s, state.users || [], state.sort));
   }
   function load() {
-    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_v2').catch(function () { return null; })]).then(function (r) {
-      state.s = Array.isArray(r[0]) ? r[0][0] : r[0]; state.users = r[1] || []; state.v = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null; state.err = ''; paint();
+    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_v2').catch(function () { return null; }), R.rpc('dashboard_search_misses', { p_days: 30 }).catch(function () { return null; })]).then(function (r) {
+      state.s = Array.isArray(r[0]) ? r[0][0] : r[0]; state.users = r[1] || []; state.m = Array.isArray(r[3]) ? r[3] : null; state.v = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null; state.err = ''; paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
   }
   V.stats.render = function () {
@@ -107,6 +112,7 @@
     setTimeout(function () { paint(); load(); }, 0);
     return '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('chart') + ' الإحصائيات <span class="card__sub">من بيانات البوت</span></h2></div><div class="card__body" id="sv-host"></div></section>';
   };
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-sv-d')) OPEN[d.getAttribute('data-sv-d')] = d.open; }, true);
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-sv-sort]'); if (b) { state.sort = b.getAttribute('data-sv-sort'); paint(); } });
   window.AtharStatsView = { body: body, state: state, paint: paint };
 })();
