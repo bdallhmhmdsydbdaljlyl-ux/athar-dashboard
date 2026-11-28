@@ -55,7 +55,7 @@
     if (!since) { since = Date.now(); return; }
     if (Date.now() - since > 20000) {
       since = 0;
-      loadingEl.innerHTML = 'التحميل أخد وقت أطول من المعتاد. تأكد من الاتصال وسجّل الدخول بحساب المالك، وبعدين <a href="" onclick="location.reload();return false">حدّث الصفحة</a>.';
+      loadingEl.innerHTML = 'التحميل أخذ وقت أطول من المعتاد. تأكد من الاتصال وسجّل الدخول بحساب المالك، وبعدين <a href="" onclick="location.reload();return false">حدّث الصفحة</a>.';
     }
   }, 2000);
 })();
