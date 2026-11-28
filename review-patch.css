@@ -1,0 +1,123 @@
+/* ============================================================================
+   أثر — مراجعة تصميم على النسخة المنشورة (28 نوفمبر)
+   ضع الملف ده بعد app.css في index.html:
+       <link rel="stylesheet" href="styles.css">
+       <link rel="stylesheet" href="app.css">
+       <link rel="stylesheet" href="review-patch.css">
+   كل قاعدة هنا ليها سبب مكتوب فوقها. مفيش تغيير في أي كلاس موجود.
+   ========================================================================== */
+
+/* ── 1) اللوجو في القائمة: كلمة "أثر" بخط الرقعة كانت بتطلع فوق المربع الأخضر
+      (حبر الخط أطول من صندوق السطر). ظبطنا المقاس والمسافة. ── */
+.brand { align-items: center; gap: 16px; }
+.brand__name {
+  font-size: 1.85rem;
+  line-height: 1.2;
+  padding-block: 3px 0;
+}
+.brand__sub { margin-block-start: 0; }
+
+/* ── 2) الهيرو على الموبايل: كان بياخد الشاشة كلها (~830px) والمستخدم لازم
+      ينزل عشان يشوف الأرقام. صغّرنا النجمة وشيلنا الفقرة وسطر الميتا. ── */
+@media (max-width: 760px) {
+  .hero {
+    padding: 16px;
+    gap: 8px;
+  }
+  .hero__art {
+    min-height: 96px;
+    margin-bottom: 0;
+  }
+  .star3d { --size: 88px; }
+  .hero__art::before { width: 116px; }
+  .hero__copy { gap: 6px; }
+  .wordmark {
+    font-size: 2.5rem;
+    line-height: .95;
+  }
+  .hero__title {
+    font-size: 1.05rem;
+    line-height: 1.45;
+    max-width: none;
+  }
+  .hero__lede,
+  .hero__meta { display: none; }
+  .hero__actions { margin-top: 8px; gap: 8px; }
+  .hero__actions .btn { height: 42px; }
+}
+
+/* ── 3) الشريط العلوي على الموبايل: كان بياخد ~130px ثابتة فوق كل صفحة.
+      صغّرنا الحشو وشيلنا السطر الصغير "نظرة عامة" (التبويب النشط باين تحت). ── */
+@media (max-width: 760px) {
+  .topbar { padding: 8px 14px; gap: 8px; }
+  .topbar__eyebrow { display: none; }
+  .topbar .search { height: 40px; }
+  .topbar__h { font-size: 1rem; }
+}
+
+/* ── 4) حوار التأكيد: زوّدنا أيقونة في الرأس، إطار بلون الخطر، وصندوق
+      لاسم العنصر اللي هيتحذف. + زر خطر واضح بدل زر أساسي ملوّن. ── */
+.modal--danger {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
+}
+.modal__icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.modal__icon .icon { width: 20px; height: 20px; }
+.modal__item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 700;
+}
+.btn--danger:hover { filter: brightness(1.08); }
+.btn--danger:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ── 5) شاشة الدخول: كانت كارت لوحده على خلفية فاضية. ضفنا نقشة النجمة
+      وهالة زمرد/ذهب، وظبطنا مقاس كلمة "أثر". ── */
+.login-overlay {
+  background:
+    radial-gradient(70% 60% at 86% 0%, var(--brand-soft), transparent 62%),
+    radial-gradient(60% 55% at 8% 100%, var(--gold-soft), transparent 64%),
+    var(--bg);
+}
+.login-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--pattern-star);
+  background-size: 72px 72px;
+  opacity: .5;
+  -webkit-mask-image: radial-gradient(circle at 50% 44%, #000, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 44%, #000, transparent 72%);
+}
+.login-card { position: relative; }
+.login-card .wordmark {
+  font-size: 3.6rem;
+  line-height: 1;
+  padding-block: .06em .18em;
+}
+
+/* ── 6) صغيرة: شيبس "0%" في كارت الإحصائية كان بياخد مكان شيبس الدلتا
+      وبيبان كأنه إنجاز. خليه رمادي محايد. ── */
+.stat .delta.delta--flat { background: var(--surface-3); color: var(--muted); }
