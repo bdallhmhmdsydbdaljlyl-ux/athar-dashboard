@@ -54,6 +54,7 @@
   function det(id, ic, title, n, inner) {
     return '<details class="mp-d sv-d" data-sv-d="' + id + '"' + (OPEN[id] ? ' open' : '') + '><summary class="xi__h"><h3 class="sv-h" style="margin:0">' + icon(ic) + ' ' + title + '</h3><span class="xi__muted num">' + n + '</span></summary>' + inner + '</details>';
   }
+  var PUBL = { pending: 'بانتظار التنفيذ', claimed: 'قيد التنفيذ', done: 'تم', cancelled: 'ملغي', canceled: 'ملغي', failed: 'فشل', error: 'خطأ', draft: 'مسودة', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', dry_run: 'تجريبي' };
   function barList(arr, key) {
     arr = arr || []; var mx = arr.reduce(function (m, x) { return Math.max(m, x.count || 0); }, 1);
     return arr.length ? arr.map(function (x) { return '<div class="sv-bar"><span>' + esc(x[key || 'label']) + '</span><i><b style="width:' + Math.max(4, Math.round((x.count || 0) / mx * 100)) + '%"></b></i><span class="num">' + (x.count || 0) + '</span></div>'; }).join('') : '<p class="muted">لا بيانات بعد.</p>';
@@ -90,7 +91,7 @@
     h += det('cmd', 'chart', 'أكثر الأوامر استخدامًا', top.length, (top.length ? top.map(function (x) { return '<div class="sv-bar"><bdi dir="ltr">' + esc(x.command) + '</bdi><i><b style="width:' + Math.round(x.count / max * 100) + '%"></b></i><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>'));
     var pub = s.publish || {}, rem = s.reminders || {};
     h += '<h3 class="sv-h">' + icon('video') + ' النشر والتذكيرات</h3><div class="sv-chips">' +
-      Object.keys(pub).map(function (k) { return '<span class="chip chip--brand">' + esc(k) + ': ' + pub[k] + '</span>'; }).join('') +
+      Object.keys(pub).map(function (k) { return '<span class="chip chip--brand">' + esc(PUBL[k] || 'أخرى') + ': ' + pub[k] + '</span>'; }).join('') +
       '<span class="chip chip--gold">تذكيرات مجدولة: ' + (rem.scheduled || 0) + '</span><span class="chip">أُرسلت: ' + (rem.done || 0) + '</span></div>';
     h += extra(state.v);
     if (state.m) h += det('miss', 'chart', 'بحث ملقاش نتيجة (آخر 30 يوم)', state.m.length, state.m.length ? state.m.map(function (x) { return '<div class="sv-bar"><span>' + esc(x.label) + '</span><i><b style="width:' + Math.max(4, Math.round(x.count / (state.m[0].count || 1) * 100)) + '%"></b></i><span class="num">' + x.count + (x.users > 1 ? ' · ' + x.users + ' مستخدم' : '') + '</span></div>'; }).join('') + '<p class="sv-note">أكتر كلمات الناس دوّرت عليها ومالقتهاش: تقدر تضيف الناقص للكتالوج. عدّادات بس من غير أسماء.</p>' : '<p class="muted">لا عمليات بحث فاشلة لسه.</p>');
