@@ -1,0 +1,63 @@
+/* أفكار 2-4: تقويم الجدول، نبض التذكيرات، خريطة المصحف. تعتمد على متغيّرات review-patch.css مع بدائل. */
+.xi{margin-block-end:16px;border-radius:22px;padding:14px;background:var(--surface,#fff);border:1px solid var(--line,#e6dcc2);box-shadow:0 5px 0 -1px var(--edge,#e3d4ad)}
+[data-theme=dark] .xi{background:#0f1d18;border-color:#1f3a30;--edge:#07110d;box-shadow:0 5px 0 -1px #07110d}
+.xi__h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:10px}
+.xi__h h3{font-size:16px;font-weight:700;margin:0}
+.xi__muted{font-size:12px;color:var(--muted,#6b6b5e)}[data-theme=dark] .xi__muted{color:#9bb5a9}
+.xi__nav{display:flex;align-items:center;gap:6px}
+.xi__nav button{width:34px;height:34px;border-radius:12px;border:1px solid var(--line,#e6dcc2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+[data-theme=dark] .xi__nav button{border-color:#1f3a30}
+/* تقويم */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal small{font-size:11px;color:var(--muted,#6b6b5e)}
+.cal button,.cal i{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;border:0;font:inherit;font-size:14px;font-style:normal;font-variant-numeric:tabular-nums;background:#f6f1e6;color:inherit;position:relative;padding:0}
+[data-theme=dark] .cal button,[data-theme=dark] .cal i{background:#14271f}
+.cal i{visibility:hidden}
+.cal .is-fri{background:#fbf1d3;color:#8a6a14;font-weight:700}[data-theme=dark] .cal .is-fri{background:#2b2512;color:#e6c15a}
+.cal .has::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#0f8a5f}
+.cal .has-v::after{background:#c59a2a}
+.cal .is-today{background:linear-gradient(135deg,#17a070,#0f6b4b);color:#fff;font-weight:700;box-shadow:0 4px 0 -1px #0b4d36}
+.cal .is-sel{outline:2px solid #c59a2a;outline-offset:1px}
+.xi__ev{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;margin-top:10px;padding:10px;border-radius:16px;background:#faf7ee}
+[data-theme=dark] .xi__ev{background:#14271f}
+.xi__ev .d{text-align:center;border-radius:14px;padding:6px 0;background:#0f6b4b;color:#fff;font-weight:700}
+.xi__ev .d small{display:block;font-size:10px;font-weight:400;opacity:.85}
+.xi__ev b{font-size:14px}.xi__ev p{font-size:12px;margin:2px 0 0;color:var(--muted,#6b6b5e)}
+/* نبض */
+.pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#e8f4ee;color:#0f6b4b;font-weight:700;font-size:14px;margin-block-end:12px}
+[data-theme=dark] .pl{background:#12301f;color:#5fd6a3}
+.pl i{width:10px;height:10px;border-radius:50%;background:#1a7f4b;box-shadow:0 0 0 4px rgba(26,127,75,.2);animation:plp 2s ease-in-out infinite}
+.pl.is-off{background:#fde8e6;color:#a32d22}.pl.is-off i{background:#c43d30;box-shadow:0 0 0 4px rgba(196,61,48,.2);animation:none}
+[data-theme=dark] .pl.is-off{background:#3a1713;color:#ff9b90}
+@keyframes plp{50%{box-shadow:0 0 0 7px rgba(26,127,75,0)}}
+@media(prefers-reduced-motion:reduce){.pl i{animation:none}}
+.spark{display:flex;align-items:flex-end;gap:3px;height:46px;margin:6px 0 12px}
+.spark b{flex:1;min-height:3px;border-radius:4px 4px 0 0;background:linear-gradient(#17a070,#0f6b4b)}.spark b.z{background:#d9d2bd}[data-theme=dark] .spark b.z{background:#27413a}
+.tl{position:relative;padding-inline-start:22px;margin:0}
+.tl::before{content:"";position:absolute;inset-block:6px;inset-inline-start:7px;width:2px;background:#e3d4ad}[data-theme=dark] .tl::before{background:#24443a}
+.tl div{position:relative;margin:0 0 12px;font-size:13px}
+.tl div::before{content:"";position:absolute;inset-inline-start:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:#17a070;box-shadow:0 0 0 3px #e8f4ee}[data-theme=dark] .tl div::before{box-shadow:0 0 0 3px #12301f}
+.tl div.n::before{background:transparent;border:2px dashed #c59a2a;box-shadow:none}
+.tl small{display:block;color:var(--muted,#6b6b5e);font-size:11px}
+/* خريطة المصحف */
+.mp{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.mp span{aspect-ratio:1;display:grid;place-items:center;border-radius:7px;font-size:9px;background:#ece5d2;color:#8a8470;font-variant-numeric:tabular-nums}
+[data-theme=dark] .mp span{background:#14271f;color:#7f998d}
+.mp .on{background:linear-gradient(135deg,#e6c15a,#c59a2a);color:#3a2a00;font-weight:700;box-shadow:0 2px 0 #8a6a14}
+.mp__leg{display:flex;gap:14px;font-size:12px;margin-top:10px;color:var(--muted,#6b6b5e)}
+.mp__leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;background:#e6c15a}.mp__leg i.o{background:#ece5d2}[data-theme=dark] .mp__leg i.o{background:#14271f}
+[data-theme=dark] .mp .on{background:linear-gradient(135deg,#e6c15a,#c59a2a);color:#3a2a00}
+[data-theme=dark] .cal .is-today{background:linear-gradient(135deg,#17a070,#0f6b4b);color:#fff}
+[data-theme=dark] .cal .is-fri{background:#2b2512;color:#e6c15a}
+.tl div.n::before{background:var(--surface,#fff)}[data-theme=dark] .tl div.n::before{background:#0f1d18}
+
+.spark b.f{background:linear-gradient(#e0705f,#a32d22)}
+
+.cal .has-k::after,.cal .has-l::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%}
+.cal .has-k::after{background:#0f8a5f}.cal .has-l::after{background:#c59a2a}
+.cal .has-k.has-l::after{background:#0f8a5f;box-shadow:8px 0 0 #c59a2a;transform:translateX(-4px)}
+.cal .is-today.has-k::after{background:#fff}.cal .is-today.has-l::after{background:#f3d98a}
+.cal .is-today.has-k.has-l::after{background:#fff;box-shadow:8px 0 0 #f3d98a}
+.cal__leg{display:flex;gap:14px;font-size:12px;margin-top:10px;color:var(--muted,#6b6b5e)}
+.cal__leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}.cal__leg i.k{background:#0f8a5f}.cal__leg i.l{background:#c59a2a}
+.xi__ev.is-l .d{background:linear-gradient(135deg,#e6c15a,#c59a2a);color:#3a2a00}
