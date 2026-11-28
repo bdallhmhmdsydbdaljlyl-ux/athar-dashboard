@@ -192,8 +192,11 @@
         var keep = !!(tabsBar && ['schedule','mosques','recitations','reminders','automessages'].indexOf(view) >= 0);
         var tabTop = keep ? tabsBar.getBoundingClientRect().top : 0;
         var tabLeft = keep ? tabsBar.scrollLeft : 0;
+        var prevMain = $('#view');
+        var prevH = keep && prevMain ? prevMain.offsetHeight : 0;
         render(options);
         var main = $('#view');
+        if (keep && main && prevH) { main.style.minHeight = prevH + 'px'; setTimeout(function () { main.style.minHeight = ''; }, 2500); }
         if (main && options && options.focusView) main.focus({ preventScroll: true });
         if (keep) {
             var nb = document.querySelector('.bot-tabs');
