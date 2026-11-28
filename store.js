@@ -322,7 +322,7 @@
                     clean.captions = caps;
                     resolve(clean);
                 } catch (error) {
-                    reject(new Error('الملف ليس بصيغة JSON صالحة.'));
+                    reject(new Error('الملف ليس نسخة احتياطية صالحة.'));
                 }
             };
             reader.readAsText(file, 'utf-8');
