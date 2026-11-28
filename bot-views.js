@@ -74,12 +74,6 @@
     if (anchor && anchor.parentNode === nav) nav.insertBefore(frag, anchor);
     else nav.appendChild(frag);
 
-    var bn = document.querySelector('#bottomNav ul');
-    if (bn && !bn.querySelector('[data-view="schedule"]')) {
-      var li = document.createElement('li');
-      li.innerHTML = '<a href="#/schedule" data-view="schedule">' + icon('calendar') + 'الأدوات</a>';
-      bn.insertBefore(li, bn.lastElementChild);
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNav);
