@@ -10,7 +10,7 @@
 
 import {
   esc, icon, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
-  injectStyles, fmtStamp, fmtAgo, dayKey, toastOf, MONTHS
+  injectStyles, fmtStamp, fmtAgo, dayKey, toastOf, MONTHS, arCount
 } from './bot-common.js';
 
 const TABLE = 'reminder_subs';
@@ -233,7 +233,7 @@ export function mount(container, api = {}) {
 
   function render() {
     const s = st.loading ? null : stats();
-    const sub = st.loading ? 'جارٍ التحميل…' : `${s.total} مشترك`;
+    const sub = st.loading ? 'جارٍ التحميل…' : `${arCount(s.total, 'مشترك', 'مشتركان', 'مشتركين')}`;
     host.innerHTML = `<section class="card">
       <div class="card__head">
         <h2 class="card__title">${icon('bell')} اشتراكات التذكير <span class="card__sub">${esc(sub)}</span></h2>
