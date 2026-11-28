@@ -180,7 +180,21 @@
     }
     function loadCommands() { return load('commands', function () { return R.select('dashboard_commands', 'select=*&order=created_at.desc&limit=50'); }, 'commands'); }
     function loadCaptions() { return load('captions', function () { return R.select('dashboard_captions', 'select=*&order=created_at.desc'); }, 'captions'); }
-    function loadStats() { return load('stats', function () { return R.rpc('dashboard_stats'); }, 'stats'); }
+    function loadStats() {
+        return load('stats', function () {
+            var since = new Date(Date.now() - 7 * 864e5).toISOString();
+            return Promise.all([
+                R.rpc('dashboard_stats'),
+                R.select('usage_events', 'select=kind,at&kind=in.(join,left,back)&at=gte.' + encodeURIComponent(since) + '&limit=1000')
+            ]).then(function (a) {
+                var s = a[0], ev = Array.isArray(a[1]) ? a[1] : [];
+                if (s && typeof s === 'object' && !Array.isArray(s)) {
+                    ['join', 'left', 'back'].forEach(function (k) { s['m_' + k] = ev.filter(function (e) { return e.kind === k; }).length; });
+                }
+                return s;
+            });
+        }, 'stats');
+    }
     var LOADERS = { commands: loadCommands, captions: loadCaptions, stats: loadStats };
 
     function errBox(name) { return cache.err[name] ? '<p class="error-text" role="alert">' + esc(cache.err[name]) + '</p>' : ''; }
@@ -275,7 +289,7 @@
             var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('chart') + ' إحصائيات استخدام البوت <span class="card__sub">من بيانات البوت الفعلية</span></h2></div>' + errBox('stats');
             if (!s || Array.isArray(s)) return html + loading() + '</section>';
             function box(label, val) { return '<div class="card" style="padding:14px"><p class="tiny muted" style="margin:0">' + esc(label) + '</p><p class="num" style="margin:4px 0 0;font-size:28px;font-weight:700">' + esc(val) + '</p></div>'; }
-            html += '<div class="card__body"><div class="grid grid--stats">' + box('المستخدمون', s.users_total) + box('كل الأحداث', s.events_total) + box('أحداث اليوم', s.events_today) + box('آخر ٧ أيام', s.events_7d) + '</div>';
+            html += '<div class="card__body"><div class="grid grid--stats">' + box('المستخدمون', s.users_total) + box('كل الأحداث', s.events_total) + box('أحداث اليوم', s.events_today) + box('آخر ٧ أيام', s.events_7d) + box('انضموا (٧ أيام)', s.m_join || 0) + box('وقّفوا البوت (٧ أيام)', s.m_left || 0) + box('رجعوا (٧ أيام)', s.m_back || 0) + '</div>';
             var top = s.top_commands || [], max = top.reduce(function (m, x) { return Math.max(m, x.count); }, 1);
             html += '<h3 style="margin:18px 0 8px">أكثر الأوامر استخدامًا</h3>';
             html += top.length ? top.map(function (x) { return '<div class="row" style="gap:10px;margin:6px 0"><bdi dir="ltr" style="min-width:110px">' + esc(x.command) + '</bdi><div style="flex:1;background:var(--surface-3);border-radius:6px;height:10px"><div style="width:' + Math.round(x.count / max * 100) + '%;height:10px;border-radius:6px;background:var(--brand)"></div></div><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>';
