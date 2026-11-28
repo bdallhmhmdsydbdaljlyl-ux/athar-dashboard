@@ -438,7 +438,8 @@
             return '<button type="button" aria-pressed="' + (ui.botStatus === pair[0]) + '" data-action="bot-status" data-value="' + pair[0] + '">' + pair[1] + '</button>';
         }).join('');
 
-        var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('bot', 'icon') + ' مهام بوت أثر <span class="card__sub">' +
+        var explain = '<section class="card bot-explain"><div class="card__body"><p class="bot-explain__t">دي قائمة شغل المطوّر على البوت: أفكار جديدة وأخطاء بتتصلح. تعليم مهمة كمكتملة معناه إن الشغل عليها خلص، ومش بتنشر أي حاجة في القناة. لو عاوز تنشر فيديو أو تبعت تذكير، ده بيتم من صفحة «الأوامر والجدولة».</p><a class="btn btn--sm btn--gold" href="#/commands">روح للأوامر والجدولة</a></div></section>';
+        var html = explain + '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('bot', 'icon') + ' مهام بوت أثر <span class="card__sub">' +
             list.length + ' ' + plural(list.length, 'مهمة', 'مهمتان', 'مهام') + '</span></h2>' +
             '<div class="card__tools"><div class="seg" role="group" aria-label="تصفية بالحالة">' + segs + '</div>' +
             '<select class="select" data-action="bot-priority" aria-label="تصفية بالأولوية" style="min-inline-size:130px">' +
