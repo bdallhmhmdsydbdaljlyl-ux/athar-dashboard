@@ -121,3 +121,19 @@
 /* ── 6) صغيرة: شيبس "0%" في كارت الإحصائية كان بياخد مكان شيبس الدلتا
       وبيبان كأنه إنجاز. خليه رمادي محايد. ── */
 .stat .delta.delta--flat { background: var(--surface-3); color: var(--muted); }
+
+/* ── v2 — remaining fixes after the merge (28 Nov) ─────────────────────
+   Load AFTER review-patch.css. Three blocks only. */
+
+/* 1) عنوان الهيرو كان بيسقط كلمة واحدة لوحدها في السطر التاني على 390
+      ("واحد"). balance بيقسّم السطرين بالتساوي. */
+.hero__title { text-wrap: balance; }
+
+/* 2) الوردمارك "أثر" في الهيرو كان بيبان كأنه علامة مائية باهتة على
+      الخلفية الفاتحة. بنقوّي حبره في النهاري بس (الليلي كان حلو). */
+[data-theme="light"] .hero .wordmark { filter: saturate(1.2) brightness(.86); }
+
+/* 3) زر الإغلاق (X) بياخد حلقة التركيز أول ما الحوار يفتح — شكلها زي
+      زر مفعّل، وهي مش الإجراء الآمن في حوار حذف. (شوف v2-notes.md
+      للنصف التاني: التركيز يبدأ على "إلغاء".) */
+.modal__close:focus-visible { border-radius: 50%; }
