@@ -13,6 +13,8 @@ import {
   injectStyles, fmtStamp, fmtAgo, dayKey, toastOf, MONTHS, arCount
 } from './bot-common.js';
 
+import { parseMinutes } from './parse-interval.js';
+
 const TABLE = 'reminder_subs';
 
 const MODE_LABEL = {
@@ -38,7 +40,7 @@ function modeLabel(mode) {
   if (MODE_LABEL[m]) return MODE_LABEL[m];
   if (m.startsWith('once:')) { const t = onceParts(m); return t ? `مرة واحدة: ${t}` : 'مرة واحدة'; }
   const every = /^every:(\d+)$/.exec(m);
-  if (every) return `كل ${every[1]} دقيقة`;
+  if (every) return `كل ${Number(every[1])} دقيقة`;
   const at = /^at:(\d{1,2}):(\d{2})$/.exec(m);
   if (at) return `يوميًا ${at[1]}:${at[2]}`;
   const ev = /^ev:(\d{3,5}):(\d{2}):(\d{2})$/.exec(m);
@@ -249,6 +251,46 @@ export function mount(container, api = {}) {
       <p class="bb-note">العرض فقط: المستخدم بيفعّل ويوقف التذكير من البوت نفسه. «آخر إرسال» هو آخر موعد اتحجز له في جدول التذكيرات.</p>`;
   }
 
+  function openCreate() {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'modal modal--sm';
+    dlg.innerHTML = `<form method="dialog"><div class="modal__head"><div><h2 class="modal__title">تذكير جديد</h2>
+      <p class="modal__sub">مرة واحدة أو متكرر. بيتحفظ في نفس جدول البوت.</p></div></div>
+      <div class="modal__body"><div class="form-grid">
+        <div class="field"><label class="field__label" for="rm-kind">النوع</label>
+          <select class="select" id="rm-kind"><option value="once">مرة واحدة</option><option value="every">كل فترة (دقايق/ساعات)</option>
+          <option value="at">يوميًا الساعة</option><option value="hourly">كل ساعة</option><option value="friday">الجمعة بس</option></select></div>
+        <div class="field" data-f="once"><label class="field__label" for="rm-when">الموعد (توقيت القاهرة)</label><input class="input" id="rm-when" type="datetime-local" dir="ltr"></div>
+        <div class="field" data-f="every" hidden><label class="field__label" for="rm-every">كل كام؟ (بالأرقام أو بالكلام)</label><input class="input" id="rm-every" placeholder="مثال: 5 دقايق، كل ساعتين، خمس دقائق"><p class="field__hint" id="rm-every-hint">أقل فترة 5 دقايق.</p></div>
+        <div class="field" data-f="at" hidden><label class="field__label" for="rm-at">الساعة</label><input class="input" id="rm-at" type="time" dir="ltr"></div>
+      </div><p class="error-text" id="rm-err" role="alert" hidden></p></div>
+      <div class="modal__foot"><button class="btn btn--ghost" type="button" data-x>إلغاء</button><span class="spacer"></span><button class="btn btn--primary" type="submit" id="rm-save">حفظ التذكير</button></div></form>`;
+    document.body.appendChild(dlg); dlg.showModal();
+    const $ = (s) => dlg.querySelector(s);
+    const sync = () => dlg.querySelectorAll('[data-f]').forEach(f => f.hidden = f.dataset.f !== $('#rm-kind').value);
+    $('#rm-kind').addEventListener('change', sync); sync();
+    $('#rm-every').addEventListener('input', () => { const n = parseMinutes($('#rm-every').value); $('#rm-every-hint').textContent = n ? `هيتكرر كل ${n} دقيقة` : 'أقل فترة 5 دقايق.'; });
+    dlg.querySelector('[data-x]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = (m) => { const b = $('#rm-err'); b.textContent = m; b.hidden = false; };
+      const kind = $('#rm-kind').value; let mode, hour = null;
+      if (kind === 'once') { const v = $('#rm-when').value; if (!v) return err('اختار الموعد.'); mode = 'once:' + v.slice(0, 16); }
+      else if (kind === 'every') { const n = parseMinutes($('#rm-every').value); if (!n) return err('مفهمتش الفترة. اكتب مثلا: 5 دقايق أو ساعتين (أقل شيء 5 دقايق).'); if (n > 720) return err('أقصى فترة 12 ساعة. لأطول استخدم "يوميًا الساعة".'); mode = 'every:' + String(n).padStart(2, '0'); }
+      else if (kind === 'at') { const v = $('#rm-at').value; if (!v) return err('اختار الساعة.'); mode = 'at:' + v; hour = Number(v.slice(0, 2)); }
+      else { mode = kind; hour = kind === 'friday' ? 8 : null; }
+      // الطريق الآمن: الموقع يكتب أمر في dashboard_commands (سياسة المالك موجودة)، والبوت ينفّذه ويكتب
+      // reminder_subs بـ service_role ويطبّق ترميز once (user_id + 10000000000000) بنفسه. مفيش كتابة على reminder_subs من المتصفح.
+      const payload = { mode, hour, text: kind === 'every' ? $('#rm-every').value.trim() : '', source: 'dashboard' };
+      $('#rm-save').disabled = true;
+      try {
+        await remote().insert('dashboard_commands', { kind: 'reminder_create', payload, run_at: new Date().toISOString(), dedupe_key: crypto.randomUUID() });
+        dlg.close(); toast('أُضيف أمر التذكير. البوت ينفّذه خلال ~30 ثانية.'); setTimeout(load, 35000);
+      } catch (x) { $('#rm-save').disabled = false; err((x && x.message) || 'تعذّر الحفظ.'); }
+    });
+  }
+
   function render() {
     const s = st.loading ? null : stats();
     const sub = st.loading ? 'جارٍ التحميل…' : `${arCount(s.total, 'مشترك', 'مشتركان', 'مشتركين')}`;
@@ -257,6 +299,7 @@ export function mount(container, api = {}) {
         <h2 class="card__title">${icon('bell')} اشتراكات التذكير <span class="card__sub">${esc(sub)}</span></h2>
         <div class="card__tools">
           ${st.loadedAt ? `<span class="tiny muted">تحديث ${esc(fmtAgo(st.loadedAt))}</span>` : ''}
+          <button class="btn btn--sm btn--primary" type="button" data-act="new">+ تذكير جديد</button>
           <button class="btn btn--sm btn--ghost" type="button" data-act="reload">${icon('pulse')} تحديث</button>
         </div>
       </div>
@@ -278,6 +321,7 @@ export function mount(container, api = {}) {
     const act = ev.target.closest('[data-act]');
     if (!act) return;
     if (act.getAttribute('data-act') === 'reload') load();
+    if (act.getAttribute('data-act') === 'new') openCreate();
   });
 
   host.addEventListener('input', (ev) => {
