@@ -84,9 +84,11 @@
         });
     }
 
+    var refreshing = null;
     function refresh() {
         if (!session || !session.refresh_token) return Promise.reject(new Error('no-session'));
-        return request('/auth/v1/token?grant_type=refresh_token', {
+        if (refreshing) return refreshing;
+        refreshing = request('/auth/v1/token?grant_type=refresh_token', {
             method: 'POST', body: { refresh_token: session.refresh_token }, token: anon
         }).then(function (data) {
             writeSession({
@@ -100,7 +102,8 @@
         }, function (error) {
             if (error.status === 400 || error.status === 401) writeSession(null);
             throw error;
-        });
+        }).then(function (v) { refreshing = null; return v; }, function (e) { refreshing = null; throw e; });
+        return refreshing;
     }
 
     function ensureFresh() {
@@ -110,7 +113,11 @@
     }
 
     function signOut() {
+        var tok = session && session.access_token;
         writeSession(null);
+        if (tok && configured()) {
+            try { window.fetch(base + '/auth/v1/logout', { method: 'POST', headers: { apikey: anon, Authorization: 'Bearer ' + tok } }).catch(function () {}); } catch (e) { /* ignore */ }
+        }
     }
 
     /* استدعاء REST محمي بالجلسة: query بصيغة PostgREST (مثال: "order=created_at.desc&limit=50"). */
