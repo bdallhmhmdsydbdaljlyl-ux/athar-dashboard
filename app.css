@@ -168,3 +168,26 @@ html .module-host .athar-data button{min-height:44px}
 .login-sub{margin:0 0 6px;text-align:center;color:var(--muted);font-size:var(--fs-sm)}
 .login-label{font-size:var(--fs-sm);font-weight:600}
 .login-card .btn{min-height:44px;justify-content:center;margin-top:6px}
+
+/* ===== شريط سفلي 4 عناصر + ورقة "المزيد" (مراجعة الموبايل 28/11) ===== */
+.bottomnav ul{grid-template-columns:repeat(4,1fr)!important}
+.bottomnav{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a,.bottomnav button{min-height:52px;font-size:12px}
+.bottomnav button{color:var(--faint);font-weight:500}
+.bottomnav button.is-active{color:var(--brand);background:var(--brand-soft);font-weight:600}
+@media (max-width:1180px){.content{padding-bottom:calc(64px + 24px + env(safe-area-inset-bottom))!important}}
+.moresheet{position:fixed;inset:0;z-index:80}
+.moresheet[hidden]{display:none}
+.moresheet__scrim{position:absolute;inset:0;background:rgba(5,17,14,.5)}
+.moresheet__panel{position:absolute;inset-inline:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom)}
+.moresheet__grip{width:42px;height:4px;border-radius:4px;background:var(--border-strong);margin:10px auto 4px}
+.moresheet__body{overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch}
+.moresheet__h{font-size:13px;color:var(--muted);margin:14px 0 8px;font-weight:600}
+.moresheet__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.moresheet__item{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-deep);color:var(--text);text-decoration:none;font-size:14px;font-weight:600}
+.moresheet__item .icon{width:22px;height:22px;color:var(--brand);flex:none}
+.moresheet__item.is-active{background:var(--brand-soft);border-color:var(--brand)}
+.moresheet__out{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--danger);font:inherit;font-weight:600;cursor:pointer}
+.moresheet__out .icon{width:20px;height:20px}
+html.more-open{overflow:hidden}
+@media (min-width:1181px){.moresheet{display:none!important}}
