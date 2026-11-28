@@ -190,7 +190,13 @@ export function mount(container, api = {}) {
 
   function visible() {
     const q = norm(st.query);
-    const list = mushafSort(st.rows);
+    const idNum = (x) => Number(String(x.id || '').replace(/\D+/g, '')) || 0;
+    const list = st.rows.slice().sort((a, b) => {
+      const A = a.sort_no == null ? 999 : a.sort_no, B = b.sort_no == null ? 999 : b.sort_no;
+      if (A !== B) return A - B;
+      if (A === 999) return mushafSort([a, b])[0] === a ? -1 : 1;
+      return idNum(a) - idNum(b);
+    });
     if (!q) return list;
     return list.filter((r) => norm(`${r.title} ${r.mosque} ${r.surah || ''}`).includes(q));
   }
@@ -233,7 +239,7 @@ export function mount(container, api = {}) {
       </div>
       ${syncBarHTML()}
       ${list.length
-        ? `<ul class="list" style="margin:0;padding:0;list-style:none">${list.map((r, i) => { const n = surahNumber(r); const head = (i === 0 || surahNumber(list[i - 1]) !== n) ? `<li class="bb-sep">${n === 999 ? 'غير مصنّف' : n + '. ' + esc(surahName(n))}</li>` : ''; return head + rowHTML(r); }).join('')}</ul>`
+        ? `<ul class="list" style="margin:0;padding:0;list-style:none">${list.map((r, i) => { const sn = (x) => (x.sort_no == null ? surahNumber(x) : x.sort_no); const n = sn(r); const head = (i === 0 || sn(list[i - 1]) !== n) ? `<li class="bb-sep">${n === 999 ? 'غير مصنّف' : n + '. ' + esc(surahName(n))}</li>` : ''; return head + rowHTML(r); }).join('')}</ul>`
         : (st.rows.length
           ? stateHTML({ icon: 'search', title: 'لا نتائج', text: 'جرّب كلمة أخرى.', action: 'clear', actionLabel: 'مسح البحث' })
           : stateHTML({
