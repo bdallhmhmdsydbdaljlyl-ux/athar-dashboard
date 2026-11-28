@@ -208,7 +208,7 @@ export function mount(container, api = {}) {
         : (list.length
           ? `<ul class="list" style="margin:0;padding:0;list-style:none">${list.map(rowHTML).join('')}</ul>`
           : stateHTML({ icon: 'search', title: 'لا مواعيد مطابقة', text: 'جرّب كلمة أخرى أو شهرًا مختلفًا.', action: 'clear', actionLabel: 'مسح البحث' }))}
-      <p class="bb-note">${st.updatedAt ? `آخر تحديث: ${esc(fmtDay(st.updatedAt.slice(0, 10)))} · ` : ''}التعديل هنا يظهر في ردود البوت على /schedule خلال ثواني.</p>`;
+      <p class="bb-note">${st.updatedAt ? `آخر تحديث: ${esc(fmtDay(st.updatedAt.slice(0, 10)))} · ` : ''}التعديل هنا يظهر في ردود البوت لما حد يسأل عن الجدول خلال ثواني.</p>`;
   }
 
   function render() {
