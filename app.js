@@ -312,13 +312,13 @@
         }).length;
         return '<section class="hero" aria-labelledby="heroTitle">' +
             '<div class="hero__copy">' +
-            '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر · مهام ومحتوى</span>' +
-            '<p class="wordmark" aria-hidden="true">أثر</p>' +
+            '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر الشيخ محمد عبد الجليل</span>' +
+            '<p class="wordmark wordmark--long" aria-hidden="true">أثر الشيخ محمد عبد الجليل</p>' +
             '<h2 class="hero__title" id="heroTitle">أثرٌ يبقى: مهامك ومحتواك ومواعيدك في مكان واحد</h2>' +
             '<p class="hero__lede hide-sm">من فكرة تطوير في البوت إلى كابشن جاهز للنشر، كل شيء ' + (connected() ? 'محفوظ في قاعدة البيانات المشتركة مع البوت' : 'محفوظ على جهازك مع نسخة احتياطية تفتحها في أي وقت') + '.</p>' +
             '<div class="hero__actions">' +
-            '<button class="btn btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button>' +
-            '<button class="btn btn--gold" type="button" data-action="new-video">' + icon('video', 'icon') + 'جدولة فيديو</button>' +
+            '<button class="btn3d" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button>' +
+            '<button class="btn3d btn3d--gold" type="button" data-action="new-video">' + icon('video', 'icon') + 'جدولة فيديو</button>' +
             '<button class="btn btn--ghost hide-sm" type="button" data-action="export">' + icon('download', 'icon') + 'نسخة احتياطية</button>' +
             '</div>' +
             '<div class="hero__meta">' +
