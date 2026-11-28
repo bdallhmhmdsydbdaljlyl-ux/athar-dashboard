@@ -211,7 +211,7 @@ export function mount(container, api = {}) {
   function ownerHTML(r) {
     const id = String(realUserId(r));
     const n = OWNER_NAMES[id] || st.names.get(id);
-    return n ? `<b>${esc(n)}</b>${OWNER_NAMES[id] ? '<span class="chip chip--gold">المشرف</span>' : ''}<span class="bb-stamp bb-stamp--muted num-ltr">${esc(id)}</span>` : `<span class="num-ltr">${esc(id)}</span>`;
+    return n ? `<b>${esc(n)}</b><span class="bb-stamp bb-stamp--muted num-ltr">${esc(id)}</span>` : `<span class="num-ltr">${esc(id)}</span>`;
   }
   function pulseHTML() {
     if (!st.beat) return '<span class="bot-pulse" role="status" title="جدول نبض البوت لسه ما اتفعّلش">نبض البوت غير متاح بعد</span>';
@@ -229,7 +229,7 @@ export function mount(container, api = {}) {
       <td>${ownerHTML(r)}</td>
       <td><span class="chip chip--brand">${esc(modeLabel(r.mode))}</span></td>
       <td>${esc(hourText(r))}</td>
-      <td>${lastSentHTML(r)}</td>
+      <td>${r.last_sent_at ? `<span class="bb-stamp">${esc(exactT(r.last_sent_at))}</span><span class="bb-stamp bb-stamp--muted">${esc(agoMin(r.last_sent_at))}</span>` : lastSentHTML(r)}</td>
       <td>${updatedHTML(r)}</td>
     </tr>`;
   }
