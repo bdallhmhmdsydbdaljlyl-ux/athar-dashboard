@@ -293,7 +293,7 @@
         var html = '';
         if (ui.view === 'home') html = viewHome(counts);
         else if (ui.view === 'bot') html = viewBot();
-        else if (ui.view === 'videos') html = viewVideos();
+        else if (ui.view === 'videos') html = (window.AtharVideoPage && !window.AtharVideoPage.legacy) ? window.AtharVideoPage.render() : viewVideos();
         else if (ui.view === 'activity') html = viewActivity();
         else if (ui.view === 'data') html = viewData();
         else if (window.AtharViews && window.AtharViews[ui.view]) html = window.AtharViews[ui.view].render();
@@ -303,6 +303,7 @@
         if (heroEm && window.AtharEmblem) window.AtharEmblem(heroEm);
         placeModules(view);
         if (window.AtharViews && window.AtharViews[ui.view] && window.AtharViews[ui.view].bind) window.AtharViews[ui.view].bind(view);
+        if (ui.view === 'videos' && window.AtharVideoPage && !window.AtharVideoPage.legacy) window.AtharVideoPage.bind(view);
         renderStorageState(true);
         var search = $('#global-search');
         if (search && search.value !== ui.search) search.value = ui.search;
@@ -506,7 +507,7 @@
             icon('copy', 'icon') + '<span>نسخ</span></button></div></td>' +
             '<td data-label=""><div class="row" style="gap:2px">' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن مع الهاشتاجات"' + (captionReady ? '' : ' disabled') + '>' + icon('tag', 'icon icon--sm') + '</button>' +
-            (connected() && video.status !== 'published' ? '<button class="icon-btn icon-btn--ghost" type="button" data-action="publish-video" data-id="' + escapeHtml(video.id) + '" aria-label="نشر الفيديو">' + icon('external', 'icon icon--sm') + '</button>' : '') +
+            (connected() && video.platform === 'تيليجرام' && video.status !== 'published' ? '<button class="icon-btn icon-btn--ghost" type="button" data-action="publish-video" data-id="' + escapeHtml(video.id) + '" aria-label="نشر الفيديو">' + icon('external', 'icon icon--sm') + '</button>' : '') +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" aria-label="تعديل الفيديو">' + icon('pencil', 'icon icon--sm') + '</button>' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="delete-video" data-id="' + escapeHtml(video.id) + '" aria-label="حذف الفيديو">' + icon('trash', 'icon icon--sm') + '</button>' +
             '</div></td></tr>';
@@ -669,6 +670,7 @@
         }).join('');
         $('#video-title').value = video ? video.title : '';
         $('#video-topic').value = video ? video.idea : '';
+        if (video && video.platform && S.PLATFORMS.indexOf(video.platform) < 0) { platformSelect.insertAdjacentHTML('beforeend', '<option value="' + escapeHtml(video.platform) + '">' + escapeHtml(video.platform) + ' (قديم)</option>'); }
         platformSelect.value = video ? video.platform : 'تيليجرام';
         $('#video-date').value = video ? video.publishDate : '';
         var statusSelect = $('#video-status');
