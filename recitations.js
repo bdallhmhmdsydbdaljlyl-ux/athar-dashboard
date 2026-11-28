@@ -10,7 +10,7 @@
 
 import {
   esc, norm, icon, uuid, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
-  injectStyles, fmtDayShort, fmtStamp, fmtAgo, toastOf
+  injectStyles, fmtDayShort, fmtStamp, fmtAgo, toastOf, arCount
 } from './bot-common.js';
 
 const CATALOG = 'dashboard_catalog';
@@ -246,7 +246,7 @@ export function mount(container, api = {}) {
   }
 
   function render() {
-    const sub = st.loading ? 'جارٍ التحميل…' : `${st.rows.length} تلاوة`;
+    const sub = st.loading ? 'جارٍ التحميل…' : `${arCount(st.rows.length, 'تلاوة', 'تلاوتان', 'تلاوات')}`;
     const busy = st.busy;
     host.innerHTML = `<section class="card">
       <div class="card__head">
