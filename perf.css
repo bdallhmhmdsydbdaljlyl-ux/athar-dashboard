@@ -1,0 +1,7 @@
+/* أداء الموبايل: بلاش blur على العناصر الثابتة (الشريط العلوي والتنقل السفلي) لأنه بيتعاد رسمه مع كل إطار سكرول.
+   الشكل نفسه، بس الخلفية صلبة بدل شفافة مغبّشة. اللمس بس. الديسكتوب زي ما هو. */
+@media (pointer: coarse) {
+  .topbar, .bottomnav { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+  .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .hero__plx i { will-change: auto; }
+}
