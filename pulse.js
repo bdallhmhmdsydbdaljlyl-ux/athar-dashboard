@@ -2,13 +2,13 @@
    + RPC dashboard_reminders_pulse(p_minutes) (bucket_start,sent,failed كل ٥ دقائق). لو فاضي/فشل الأعمدة بتتخفي. */
 (function () {
   'use strict'; var R = window.AtharRemote, X = window.XI; if (!R || !X) return;
-  var st = { beat: '', subs: [], log: null, host: null };
+  var st = { beat: '', subs: [], log: null, host: null, fresh: false };
   function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'منذ لحظات' : m < 60 ? 'منذ ' + X.AR(m) + ' دقيقة' : 'منذ ' + X.AR(Math.floor(m / 60)) + ' ساعة'; }
   function clock(t) { return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' }).format(new Date(t)); }
   function paint() {
     var el = st.host; if (!el || !document.body.contains(el)) return;
     var bm = st.beat ? Date.now() - new Date(st.beat) : Infinity, on = bm < 120000;
-    var pill = '<div class="pl' + (on ? '' : ' is-off') + '"><i></i>' + (!st.beat ? 'حالة البوت غير معروفة' : on ? 'البوت شغال · آخر نبضة ' + ago(bm) : 'البوت متوقف · آخر نبضة ' + ago(bm)) + '</div>';
+    var pill = '<div class="pl' + (!st.fresh ? ' is-wait' : on ? '' : ' is-off') + '"><i></i>' + (!st.fresh ? 'بيتأكد من حالة البوت…' : !st.beat ? 'حالة البوت غير معروفة' : on ? 'البوت شغال · آخر نبضة ' + ago(bm) : 'البوت متوقف · آخر نبضة ' + ago(bm)) + '</div>';
     var ev = [], next = null, minEvery = 0;
     st.subs.forEach(function (r) {
       var m = /^every:(\d+)$/.exec(r.mode || ''); if (!m || !r.last_sent_at) return; var iv = +m[1] * 60000, last = new Date(r.last_sent_at).getTime();
@@ -27,9 +27,9 @@
     el.innerHTML = '<div class="xi__h"><h3>نبض التذكيرات</h3>' + (minEvery ? '<span class="xi__muted">كل ' + X.AR(minEvery) + ' دقائق</span>' : '') + '</div>' + pill + bars + (next || ev.length ? tl : '<p class="xi__muted">مفيش تذكيرات دورية متسجلة بعد</p>');
   }
   function load() {
-    R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { st.beat = r && r[0] ? r[0].beat_at : ''; paint(); }, function () {});
+    R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { st.beat = r && r[0] ? r[0].beat_at : ''; st.fresh = true; paint(); }, function () { st.fresh = true; paint(); });
     R.select('reminder_subs', 'select=mode,last_sent_at&order=last_sent_at.desc.nullslast&limit=50').then(function (r) { st.subs = r || []; paint(); }, function () {});
     R.rpc('dashboard_reminders_pulse', { p_minutes: 60 }).then(function (r) { st.log = Array.isArray(r) ? r : []; paint(); }, function () { st.log = null; });
   }
-  X.inject('xi-pulse', 'اشتراكات التذكير', function (el) { st.host = el; paint(); }, function () { load(); setInterval(function () { if (!document.hidden && st.host && document.body.contains(st.host)) load(); }, 60000); });
+  X.inject('xi-pulse', 'اشتراكات التذكير', function (el) { st.host = el; st.beat = ''; st.fresh = false; paint(); }, function () { st.fresh = false; paint(); load(); setInterval(function () { if (!document.hidden && st.host && document.body.contains(st.host)) load(); }, 60000); });
 })();
