@@ -21,9 +21,22 @@ const MODE_LABEL = {
   friday: 'الجمعة بس'
 };
 
+const ONCE_BASE = 10000000000000;
+function isOnce(row) { return String((row && row.mode) || '').startsWith('once:'); }
+function realUserId(row) {
+  const n = Number(row && row.user_id);
+  return isOnce(row) && Number.isFinite(n) && n >= ONCE_BASE ? String(n - ONCE_BASE) : (row ? row.user_id : '');
+}
+function onceParts(mode) {
+  const m = /^once:(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(mode || '')) ||
+    /^once:(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(String(mode || ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : '';
+}
+
 function modeLabel(mode) {
   const m = String(mode || '').trim();
   if (MODE_LABEL[m]) return MODE_LABEL[m];
+  if (m.startsWith('once:')) { const t = onceParts(m); return t ? `مرة واحدة: ${t}` : 'مرة واحدة'; }
   const every = /^every:(\d+)$/.exec(m);
   if (every) return `كل ${every[1]} دقيقة`;
   const at = /^at:(\d{1,2}):(\d{2})$/.exec(m);
@@ -41,6 +54,7 @@ function modeBucket(mode) {
   if (m === 'hourly') return 'hourly';
   if (m === 'daily' || m.startsWith('at:')) return 'daily';
   if (m === 'friday') return 'friday';
+  if (m.startsWith('once:')) return 'once';
   if (m.startsWith('every:')) return 'interval';
   return 'other';
 }
@@ -53,6 +67,7 @@ function hourText(row) {
     if (!Number.isFinite(v)) return '';
     return `${v % 12 || 12}${v < 12 ? 'ص' : 'م'}`;
   };
+  if (mode.startsWith('once:')) return (onceParts(mode).split(' ')[1]) || '—';
   if (mode === 'hourly') return 'كل ساعة';
   if (mode === 'friday') return 'الجمعة ' + (clock(h) || '8ص');
   if (mode.startsWith('every:')) return 'كل ' + mode.slice(6) + ' د';
@@ -101,10 +116,12 @@ export function mount(container, api = {}) {
   }
 
   function stats() {
-    const out = { total: st.rows.length, hourly: 0, daily: 0, friday: 0, interval: 0, today: 0 };
+    const out = { total: 0, once: 0, hourly: 0, daily: 0, friday: 0, interval: 0, today: 0 };
     const today = dayKey(new Date());
     st.rows.forEach((r) => {
       const b = modeBucket(r.mode);
+      if (b === 'once') { out.once += 1; return; }
+      out.total += 1;
       if (b === 'hourly') out.hourly += 1;
       else if (b === 'daily') out.daily += 1;
       else if (b === 'friday') out.friday += 1;
@@ -121,7 +138,7 @@ export function mount(container, api = {}) {
     if (st.sort === 'mode') rows.sort((a, b) => String(a.mode).localeCompare(String(b.mode)));
     else rows.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
     if (!q) return rows;
-    return rows.filter((r) => String(r.user_id || '').includes(q) || String(r.mode || '').includes(q));
+    return rows.filter((r) => String(realUserId(r) || '').includes(q) || String(r.mode || '').includes(q));
   }
 
   /* last_key الحقيقي من البوت مركّب: «موعد عادي» أو «موعد عادي_Fتاريخ الجمعة».
@@ -188,7 +205,7 @@ export function mount(container, api = {}) {
 
   function rowHTML(r) {
     return `<tr>
-      <td class="num-ltr">${esc(r.user_id)}</td>
+      <td class="num-ltr">${esc(realUserId(r))}</td>
       <td><span class="chip chip--brand">${esc(modeLabel(r.mode))}</span></td>
       <td>${esc(hourText(r))}</td>
       <td>${lastSentHTML(r)}</td>
@@ -212,6 +229,7 @@ export function mount(container, api = {}) {
     }
     return `<div class="bb-stats">
         <div class="bb-stat"><span class="bb-stat__label">إجمالي المشتركين</span><span class="bb-stat__value">${s.total}</span></div>
+        ${s.once ? `<div class="bb-stat"><span class="bb-stat__label">تذكير لمرة واحدة (منتظر)</span><span class="bb-stat__value">${s.once}</span></div>` : ''}
         <div class="bb-stat"><span class="bb-stat__label">كل ساعة / كل فترة</span><span class="bb-stat__value">${s.hourly + s.interval}</span></div>
         <div class="bb-stat"><span class="bb-stat__label">يوميًا</span><span class="bb-stat__value">${s.daily}</span></div>
         <div class="bb-stat bb-stat--gold"><span class="bb-stat__label">وصله تذكير النهارده</span><span class="bb-stat__value">${s.today}</span></div>
