@@ -108,11 +108,21 @@
         if (!v) return;
         if (v.status === 'published') { toast('هذا الفيديو منشور بالفعل.', 'warn'); return; }
         var key = 'post_video:' + v.id;
-        var d = openForm('نشر: ' + v.title, 'سيُنشر الفيديو فعليًا في قناة بوت أثر عند التنفيذ، ولا يمكن التراجع بعد النشر.',
-            '<p class="muted" style="margin:0 0 8px">المصدر: <bdi dir="ltr">' + esc(v.sourceRef || 'غير محدد') + '</bdi></p>' + whenHtml('انشر'),
-            'تأكيد النشر', function (dd) {
+        var d = openForm('نشر: ' + v.title, 'اختار الوجهة والوقت. النشر في القناة مقفول من البوت لحد ما تفتحه، وقتها بيعمل فحص بس.',
+            '<p class="muted" style="margin:0 0 8px">المصدر: <bdi dir="ltr">' + esc(v.sourceRef || 'غير محدد') + '</bdi></p>' +
+            '<fieldset class="field" style="border:0;padding:0;margin:0 0 8px"><legend class="field__label">الوجهة</legend>' +
+            '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="admin" checked> تجربة: ابعته لشات الأدمن بس (مش القناة)</label>' +
+            '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="channel"> القناة (مقفول من البوت حاليًا)</label></fieldset>' + whenHtml('ابعت'),
+            'تأكيد', function (dd) {
                 if (!v.sourceRef) throw new Error('حدّد اسم الملف أو الرابط في تعديل الفيديو أولًا.');
                 var when = readWhen(dd);
+                if (dd.querySelector('input[name="vtarget"]:checked').value === 'admin') {
+                    var futureT = new Date(when) > new Date(Date.now() + 60000);
+                    return enqueue('post_video', { video_id: v.id, target: 'admin' }, when, 'post_video_admin:' + v.id + ':' + Date.now()).then(function () {
+                        toast(futureT ? 'تمت جدولة التجربة لشات الأدمن.' : 'أُضيفت التجربة، توصلك على شات الأدمن خلال دقائق.');
+                        loadCommands();
+                    });
+                }
                 var future = new Date(when) > new Date(Date.now() + 60000);
                 return enqueue('post_video', { video_id: v.id }, when, key).then(function () {
                     if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
