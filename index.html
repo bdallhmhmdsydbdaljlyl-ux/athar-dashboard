@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="review-patch.css">
 </head>
 <body>
 
@@ -417,9 +418,10 @@
   </form>
 </dialog>
 
-<dialog class="modal modal--sm" id="confirm-dialog" aria-labelledby="confirm-title">
+<dialog class="modal modal--sm modal--danger" id="confirm-dialog" aria-labelledby="confirm-title">
   <div>
     <div class="modal__head">
+      <span class="modal__icon" aria-hidden="true"><svg class="icon"><use href="#i-trash"></use></svg></span>
       <div>
         <h2 class="modal__title" id="confirm-title">تأكيد الحذف</h2>
         <p class="modal__sub">لا يمكن الرجوع بعد الحذف.</p>
@@ -430,11 +432,12 @@
     </div>
     <div class="modal__body">
       <p id="confirm-text">هل تريد الحذف؟</p>
+      <p class="modal__item" id="confirm-item" hidden></p>
     </div>
     <div class="modal__foot">
       <button class="btn btn--ghost" type="button" data-action="close-dialog">إلغاء</button>
       <span class="spacer"></span>
-      <button class="btn btn--primary btn--danger" type="button" id="confirm-ok">حذف</button>
+      <button class="btn btn--danger" type="button" id="confirm-ok">حذف نهائي</button>
     </div>
   </div>
 </dialog>
