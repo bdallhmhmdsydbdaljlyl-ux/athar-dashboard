@@ -17,6 +17,7 @@
        الهدف = تمايل بطيء لوحده، أو لمس/سحب، أو جيروسكوب مفلتر. بتقف لما التاب يتخبّى أو الشعار برّه الشاشة أو الصفحة بتتسكرول. */
     var stage = host.querySelector('.emblem3d__stage');
     host.classList.remove('is-idle');
+    var COARSE = matchMedia('(pointer: coarse)').matches;   // موبايل: من غير تمايل ذاتي ولا جيروسكوب (كان بيرعّش ويخفي الطبقات وقت السكرول)
     var cur = { x: 50, z: -16 }, tgt = { x: 50, z: -16 }, mode = 'idle', holdUntil = 0, running = false, visible = true, last = 0, scrolling = 0, g = { x: 0, y: 0, ok: false };
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function frame(ts) {
@@ -24,7 +25,8 @@
       if (document.hidden || !visible || !host.isConnected) return;
       var now = ts || performance.now();
       if (mode !== 'idle' && now > holdUntil) mode = 'idle';
-      if (mode === 'idle') { var ph = now / 9000 * Math.PI * 2; tgt.x = 50 + Math.sin(ph) * 4; tgt.z = -1 + Math.sin(ph + 1.2) * 15; }
+      if (mode === 'idle' && COARSE) { tgt.x = 50; tgt.z = -16; if (Math.abs(cur.x - 50) < 0.05 && Math.abs(cur.z + 16) < 0.05) return; }
+      else if (mode === 'idle') { var ph = now / 9000 * Math.PI * 2; tgt.x = 50 + Math.sin(ph) * 4; tgt.z = -1 + Math.sin(ph + 1.2) * 15; }
       if (now < scrolling) { schedule(); return; }          // أثناء السكرول: ثبّت الشعار
       var k = mode === 'idle' ? 0.06 : 0.18;
       cur.x += (tgt.x - cur.x) * k; cur.z += (tgt.z - cur.z) * k;
@@ -32,12 +34,12 @@
       schedule();
     }
     function schedule() { if (!running) { running = true; requestAnimationFrame(frame); } }
-    function aim(nx, ny, ms) { mode = 'user'; holdUntil = performance.now() + ms; tgt.x = 50 - ny * 12; tgt.z = nx * 26; }
+    function aim(nx, ny, ms) { mode = 'user'; holdUntil = performance.now() + ms; tgt.x = 50 - ny * 12; tgt.z = nx * 26; schedule(); }
     function fromPointer(e) { var r = host.getBoundingClientRect(); aim(clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1), clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1), 2500); }
     host.addEventListener('pointermove', fromPointer);
     host.addEventListener('pointerdown', fromPointer);
     window.addEventListener('scroll', function () { scrolling = performance.now() + 120; }, { passive: true, capture: true });
-    window.addEventListener('deviceorientation', function (e) {
+    if (!COARSE) window.addEventListener('deviceorientation', function (e) {
       if (e.gamma == null || e.beta == null || document.hidden || !host.isConnected) return;
       // فلتر تمرير منخفض + منطقة ميتة عشان رعشة الإيد ما تحرّكش الشعار
       var nx = clamp(e.gamma / 40, -1, 1), ny = clamp((e.beta - 45) / 40, -1, 1);
