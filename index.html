@@ -378,6 +378,30 @@
         <input class="input" name="hashtags" id="video-hashtags" type="text" maxlength="300" placeholder="#أثر #تيليجرام">
         <span class="field__hint">اكتبها مفصولة بمسافة، وتُنسخ مع الكابشن بضغطة واحدة.</span>
       </div>
+      <div id="video-source-field" hidden>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label" for="video-source-kind">مصدر الملف للنشر</label>
+            <select class="select" id="video-source-kind">
+              <option value="url">رابط مباشر</option>
+              <option value="release_asset">ملف في GitHub Release</option>
+              <option value="telegram_file">ملف تيليجرام (file_id)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="video-source-ref">اسم الملف أو الرابط</label>
+            <input class="input" id="video-source-ref" type="text" maxlength="500" dir="ltr" placeholder="clip-001.mp4">
+          </div>
+          <div class="field">
+            <label class="field__label" for="video-sheikh">الشيخ</label>
+            <input class="input" id="video-sheikh" type="text" maxlength="120">
+          </div>
+          <div class="field">
+            <label class="field__label" for="video-mosque">المسجد</label>
+            <input class="input" id="video-mosque" type="text" maxlength="120">
+          </div>
+        </div>
+      </div>
       <p class="error-text" id="video-error" role="alert" hidden></p>
     </div>
     <div class="modal__foot">
@@ -413,7 +437,12 @@
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 
 <script>window.ATHAR_MODULES=["calendar","athar-data"];</script>
+<script src="config.js"></script>
+<script src="remote.js"></script>
 <script src="store.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
+<script src="ops.js"></script>
+<script src="login.js"></script>
 </body>
 </html>
