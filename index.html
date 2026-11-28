@@ -194,6 +194,10 @@
       </a>
 
       <p class="nav__label">البيانات</p>
+      <a class="nav__item" href="#/data" data-view="data">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <span>إدارة البيانات</span>
+      </a>
       <button class="nav__item" type="button" data-action="export">
         <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
         <span>نسخة احتياطية</span>
@@ -408,6 +412,7 @@
 
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 
+<script>window.ATHAR_MODULES=["calendar","athar-data"];</script>
 <script src="store.js"></script>
 <script src="app.js"></script>
 </body>
