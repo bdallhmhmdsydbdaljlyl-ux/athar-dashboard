@@ -71,7 +71,11 @@ function shortCount(n) {
   return `${n} فيديو`;
 }
 
-function countLabel(n) {
+function countLabel(n, st) {
+  if (st && st !== 'scheduled') {
+    const lb = (STATUS_META[st] || {}).label || st;
+    return n === 0 ? `لا فيديوهات بحالة «${lb}» هذا الشهر` : `${shortCount(n)} بحالة «${lb}»`;
+  }
   if (n === 0) return 'لا فيديوهات مجدولة هذا الشهر';
   if (n === 1) return 'فيديو واحد مجدول';
   if (n === 2) return 'فيديوهان مجدولان';
@@ -553,7 +557,9 @@ export function mount(container, api = {}) {
   // ---------- render ----------
   function renderHead() {
     titleEl.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
-    subEl.textContent = countLabel(videosInView().length);
+    const f = window.AtharVideoStatus || 'all';
+    const st = f === 'all' ? 'scheduled' : f;
+    subEl.textContent = countLabel(videosInView().filter((v) => v.status === st).length, st);
   }
 
   function renderWeekdays() {
@@ -644,7 +650,7 @@ export function mount(container, api = {}) {
       ${v.caption ? `<p class="vid-cap">${esc(v.caption)}</p>` : ''}
       <div class="vid-actions">
         <button type="button" class="cal-btn ghost" data-act="edit" data-id="${esc(v.id)}">تعديل</button>
-        ${v.caption ? `<button type="button" class="cal-btn ghost" data-act="copy" data-id="${esc(v.id)}">نسخ التعليق</button>` : ''}
+        ${v.caption ? `<button type="button" class="cal-btn ghost" data-act="copy" data-id="${esc(v.id)}">نسخ الكابشن</button>` : ''}
         <button type="button" class="cal-btn danger" data-act="delete" data-id="${esc(v.id)}">حذف</button>
       </div>
     </div>`;
@@ -681,7 +687,7 @@ export function mount(container, api = {}) {
         <input id="${p}-date" name="publishDate" type="date" value="${esc(dateValue)}">
       </div>
       <div class="field">
-        <label for="${p}-caption">التعليق (Caption)</label>
+        <label for="${p}-caption">الكابشن (Caption)</label>
         <textarea id="${p}-caption" name="caption" rows="3" placeholder="النص الذي سيُنشر مع الفيديو">${esc(v ? v.caption : '')}</textarea>
       </div>
       <div class="field">
@@ -847,7 +853,7 @@ export function mount(container, api = {}) {
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      toast('تم نسخ التعليق', 'success');
+      toast('تم نسخ الكابشن', 'success');
     } catch (e) {
       toast('تعذر النسخ، انسخ النص يدوياً', 'error');
     }
