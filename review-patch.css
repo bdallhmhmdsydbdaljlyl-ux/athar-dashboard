@@ -200,3 +200,7 @@
 .wordmark--long{font-size:2rem !important;line-height:1.5 !important;padding-block:.05em .15em}
 .login-card .wordmark--long{font-size:2.1rem !important;text-align:center}
 .login-emblem{--s:150px;margin-block-end:4px;display:flex;justify-content:center}
+
+/* مساحة لمس 44px لمفاتيح التشغيل من غير تغيير الشكل */
+.bb-switch{position:relative}
+.bb-switch::after{content:"";position:absolute;inset:-10px -3px}
