@@ -57,7 +57,11 @@ export const CSS = `
 /* جدول */
 .bb-table{inline-size:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .bb-table th{text-align:start;font-size:var(--fs-2xs);font-weight:600;color:var(--muted);padding:8px 10px;background:var(--surface-2);white-space:nowrap}
-.bb-table td{padding:10px;border-block-start:1px solid var(--border);vertical-align:middle}
+.bb-table td{padding:10px;border-block-start:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+/* خلية وقت/تاريخ: سطرين مرتبين بدل نص خام طويل */
+.bb-stamp{display:block;font-size:var(--fs-xs);color:var(--text-2);line-height:1.55;font-variant-numeric:tabular-nums}
+.bb-stamp--fri{color:var(--gold)}
+.bb-stamp--muted{color:var(--muted);font-size:var(--fs-2xs)}
 .bb-table td.num-ltr{font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap}
 
 /* مفتاح تشغيل */
@@ -101,7 +105,7 @@ export const CSS = `
 @media (max-width:640px){
   .bb-row{padding:10px 12px;gap:10px}
   .bb-when{inline-size:46px}
-  .bb-table th:nth-child(4),.bb-table td:nth-child(4){display:none}
+  .bb-table th:nth-child(5),.bb-table td:nth-child(5){display:none}
 
   /* رأس البطاقة على الموبايل: العنوان سطر، والأدوات سطر تحته */
   .bb-module .card__head{flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -116,7 +120,10 @@ export const CSS = `
   .bb-card__main{flex:1 1 100%}
   .bb-card > .bb-row__actions{flex-direction:row !important;flex:1 1 100%;justify-content:flex-start}
   .bb-table{font-size:var(--fs-xs)}
-  .bb-table td,.bb-table th{padding:8px 6px}
+  .bb-table td,.bb-table th{padding:8px 4px}
+  .bb-table .chip{font-size:var(--fs-2xs);padding:2px 8px}
+  .bb-stamp{font-size:var(--fs-2xs);line-height:1.5}
+  .bb-table td.num-ltr{font-size:var(--fs-2xs)}
   .bb-table td:nth-child(3),.bb-table th:nth-child(3){white-space:nowrap}
   .bb-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .bb-stat{padding:8px 10px}
@@ -206,17 +213,27 @@ export function fmtStamp(iso) {
   return `${date} · ${time}`;
 }
 
+/** جمع عربي مبسّط: 1 / 2 / 3-10 / 11+ */
+export function arCount(n, one, two, few) {
+  const v = Math.abs(Number(n) || 0);
+  if (v === 1) return one;
+  if (v === 2) return two;
+  if (v >= 3 && v <= 10) return few;
+  return one;
+}
+
 export function fmtAgo(iso) {
   if (!iso) return '';
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return '';
   const mins = Math.round((Date.now() - t) / 60000);
   if (mins < 1) return 'الآن';
-  if (mins < 60) return `منذ ${mins} دقيقة`;
+  const ago = (n, one, two, few) => (n === 2 ? `منذ ${two}` : `منذ ${n} ${arCount(n, one, two, few)}`);
+  if (mins < 60) return ago(mins, 'دقيقة', 'دقيقتين', 'دقائق');
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `منذ ${hours} ساعة`;
+  if (hours < 24) return ago(hours, 'ساعة', 'ساعتين', 'ساعات');
   const days = Math.round(hours / 24);
-  if (days < 30) return `منذ ${days} يوم`;
+  if (days < 30) return ago(days, 'يوم', 'يومين', 'أيام');
   return fmtStamp(iso);
 }
 
