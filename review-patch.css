@@ -123,7 +123,7 @@
 .stat .delta.delta--flat { background: var(--surface-3); color: var(--muted); }
 
 /* ── v2 — remaining fixes after the merge (28 Nov) ─────────────────────
-   Load AFTER review-patch.css. Three blocks only. */
+   Load AFTER review-patch.css. Four blocks. */
 
 /* 1) عنوان الهيرو كان بيسقط كلمة واحدة لوحدها في السطر التاني على 390
       ("واحد"). balance بيقسّم السطرين بالتساوي. */
@@ -137,3 +137,33 @@
       زر مفعّل، وهي مش الإجراء الآمن في حوار حذف. (شوف v2-notes.md
       للنصف التاني: التركيز يبدأ على "إلغاء".) */
 .modal__close:focus-visible { border-radius: 50%; }
+/* 4) رأس كارت الجدول على الموبايل: كان بياخد ٣ سطور — "جدول الشيخ"
+      بيتقسم على سطرين، و"موعد" بيقع لوحده في سطر بأقصى الطرف.
+      محصور على كارت الجدول بـ:has (مفيش كلاس خاص بيه). على متصفح قديم
+      مابيدعمش :has البلوك بيتجاهل والتخطيط يفضل زي ما هو. */
+@media (max-width: 560px) {
+  .card__head:has([data-act="prev"]) { flex-wrap: wrap; }
+  .card__head:has([data-act="prev"]) .card__title { flex-wrap: wrap; }
+  .card__head:has([data-act="prev"]) .card__title .card__sub {
+    flex: 1 1 100%;
+    margin-top: 2px;
+  }
+  .card__tools:has([data-act="prev"]) {
+    flex: 1 1 100%;
+    width: 100%;
+    margin-inline-start: 0;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    grid-template-areas: "prev tag tag next" "new new raw raw";
+    gap: 8px;
+    align-items: center;
+  }
+  .card__tools:has([data-act="prev"]) [data-act="prev"] { grid-area: prev; }
+  .card__tools:has([data-act="prev"]) .bb-tag { grid-area: tag; justify-self: center; }
+  .card__tools:has([data-act="prev"]) [data-act="next"] { grid-area: next; }
+  .card__tools:has([data-act="prev"]) [data-act="raw"] { grid-area: raw; justify-self: center; }
+  .card__tools:has([data-act="prev"]) [data-act="new"] { grid-area: new; justify-self: center; }
+}
+
+/* سطر آخر تحديث أكبر وأوضح */
+.bb-note{font-size:12px;line-height:1.7}
