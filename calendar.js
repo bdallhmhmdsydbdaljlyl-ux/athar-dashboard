@@ -25,12 +25,26 @@ const STATUS_META = {
   failed: { label: 'فشل النشر', cls: 'st-idea' },
 };
 
+/* المنصات: نفس قاموس store.js (قيم عربية) حتى لا يفقدها الحفظ أو المزامنة،
+   مع توافق مع الفيديوهات القديمة المخزّنة بمفاتيح إنجليزية. */
+const STORE_PLATFORMS = (window.AtharStore && Array.isArray(window.AtharStore.PLATFORMS))
+  ? window.AtharStore.PLATFORMS.slice()
+  : ['تيليجرام', 'يوتيوب', 'إنستجرام', 'إكس', 'تيك توك', 'أخرى'];
+
 const PLATFORM_LABEL = {
-  youtube: 'يوتيوب', tiktok: 'تيك توك', instagram: 'إنستغرام', facebook: 'فيسبوك',
+  youtube: 'يوتيوب', tiktok: 'تيك توك', instagram: 'إنستجرام', facebook: 'فيسبوك',
   x: 'إكس', twitter: 'إكس', snapchat: 'سناب شات', telegram: 'تيليجرام', other: 'أخرى',
 };
 
-const PLATFORM_ORDER = ['youtube', 'tiktok', 'instagram', 'facebook', 'x', 'snapchat', 'telegram', 'other'];
+const PLATFORM_ORDER = STORE_PLATFORMS;
+
+const normPlatform = (p) => {
+  const raw = String(p == null ? '' : p).trim();
+  if (!raw) return 'تيليجرام';
+  if (STORE_PLATFORMS.indexOf(raw) >= 0) return raw;
+  const mapped = PLATFORM_LABEL[raw.toLowerCase()];
+  return mapped && STORE_PLATFORMS.indexOf(mapped) >= 0 ? mapped : 'أخرى';
+};
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -45,7 +59,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
 ));
 const uid = (prefix) => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const statusMeta = (s) => STATUS_META[s] || STATUS_META.idea;
-const platformLabel = (p) => PLATFORM_LABEL[p] || (p ? String(p) : 'أخرى');
+const platformLabel = (p) => normPlatform(p);
 const weekdayOf = (d) => WEEKDAYS[(d.getDay() + 1) % 7];
 const longDate = (d) => `${weekdayOf(d)} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
@@ -529,8 +543,11 @@ export function mount(container, api = {}) {
       return next;
     });
   }
-  function logActivity(text) {
-    return { at: new Date().toISOString(), text };
+  const MAX_ACTIVITY = (window.AtharStore && Number(window.AtharStore.MAX_ACTIVITY)) || 150;
+  /* السجل يحتاج id (التطبيق والمزامنة يعتمدون عليه) والأحدث أولاً. */
+  function pushActivity(st, text) {
+    st.activity.unshift({ id: uid('act_'), at: new Date().toISOString(), text: text });
+    if (st.activity.length > MAX_ACTIVITY) st.activity.length = MAX_ACTIVITY;
   }
 
   // ---------- render ----------
@@ -638,8 +655,9 @@ export function mount(container, api = {}) {
     const statusOptions = Object.keys(STATUS_META).filter((k) => ['idea', 'preparing', 'ready', 'published'].indexOf(k) >= 0 || (v && v.status === k))
       .map((k) => `<option value="${k}"${(v ? v.status : 'idea') === k ? ' selected' : ''}>${esc(STATUS_META[k].label)}</option>`)
       .join('');
+    const currentPlatform = normPlatform(v ? v.platform : 'تيليجرام');
     const platformOptions = PLATFORM_ORDER
-      .map((k) => `<option value="${k}"${(v ? v.platform : 'youtube') === k ? ' selected' : ''}>${esc(PLATFORM_LABEL[k])}</option>`)
+      .map((k) => `<option value="${esc(k)}"${currentPlatform === k ? ' selected' : ''}>${esc(k)}</option>`)
       .join('');
     const dateValue = (v && v.publishDate) || selectedKey || todayKey;
     return `<form class="cal-form" novalidate>
@@ -760,7 +778,7 @@ export function mount(container, api = {}) {
     const payload = {
       title,
       idea: String(data.get('idea') || '').trim(),
-      platform: String(data.get('platform') || 'youtube'),
+      platform: normPlatform(data.get('platform') || 'تيليجرام'),
       caption: String(data.get('caption') || '').trim(),
       hashtags: String(data.get('hashtags') || '').trim(),
       publishDate,
@@ -772,12 +790,12 @@ export function mount(container, api = {}) {
       update((st) => {
         const v = st.videos.find((x) => x && x.id === editingId);
         if (v) Object.assign(v, payload);
-        st.activity.push(logActivity(`عدّل فيديو «${title}» — ${longDate(parseKey(publishDate))}`));
+        pushActivity(st, `عدّل فيديو «${title}» — ${longDate(parseKey(publishDate))}`);
       });
     } else {
       update((st) => {
         st.videos.push(Object.assign({ id: uid('vid_') }, payload));
-        st.activity.push(logActivity(`أضاف فيديو «${title}» — ${longDate(parseKey(publishDate))}`));
+        pushActivity(st, `أضاف فيديو «${title}» — ${longDate(parseKey(publishDate))}`);
       });
     }
 
@@ -800,7 +818,7 @@ export function mount(container, api = {}) {
     if (!ok) return;
     update((st) => {
       st.videos = st.videos.filter((x) => x && x.id !== id);
-      st.activity.push(logActivity(`حذف فيديو «${v.title || 'بدون عنوان'}»`));
+      pushActivity(st, `حذف فيديو «${v.title || 'بدون عنوان'}»`);
     });
     if (editingId === id) {
       editingId = null;
