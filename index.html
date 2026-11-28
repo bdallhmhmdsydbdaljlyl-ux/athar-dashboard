@@ -12,6 +12,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>/* الاسكربتات بقت defer عشان تتحمّل بالتوازي؛ بنخلّي readyState يفضل 'loading' لحد DOMContentLoaded فيتنفّذ كل شيء بنفس الترتيب القديم بالظبط */
+(function () { var d = document, p = Object.getOwnPropertyDescriptor(Document.prototype, 'readyState'), t = true;
+  try { Object.defineProperty(d, 'readyState', { configurable: true, get: function () { return t ? 'loading' : p.get.call(d); } }); } catch (e) { return; }
+  d.addEventListener('DOMContentLoaded', function () { t = false; try { delete d.readyState; } catch (e) {} }, true); })();</script>
+<script defer src="bot-views.js"></script>
+<script defer src="config.js"></script>
+<script defer src="remote.js"></script>
+<script defer src="store.js"></script>
+<script defer src="sync.js"></script>
+<script defer src="emblem.js"></script>
+<script defer src="plx.js"></script>
+<script defer src="app.js"></script>
+<script defer src="ops.js"></script>
+<script defer src="stats-view.js"></script>
+<script defer src="today.js"></script>
+<script defer src="daily.js"></script>
+<script defer src="common.js"></script>
+<script defer src="cal.js"></script>
+<script defer src="pulse.js"></script>
+<script defer src="mushaf.js"></script>
+<script defer src="login.js"></script>
+<script defer src="morenav.js"></script>
+<script defer src="statsdot.js"></script>
+<script defer src="ayahcard.js"></script>
+<script defer src="videoupload.js"></script>
+<script defer src="videospage.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="review-patch.css">
@@ -459,27 +485,5 @@
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 
 <script>window.ATHAR_MODULES=["calendar","athar-data"];</script>
-<script src="bot-views.js"></script>
-<script src="config.js"></script>
-<script src="remote.js"></script>
-<script src="store.js"></script>
-<script src="sync.js"></script>
-<script src="emblem.js"></script>
-<script src="plx.js"></script>
-<script src="app.js"></script>
-<script src="ops.js"></script>
-<script src="stats-view.js"></script>
-<script src="today.js"></script>
-<script src="daily.js"></script>
-<script src="common.js"></script>
-<script src="cal.js"></script>
-<script src="pulse.js"></script>
-<script src="mushaf.js"></script>
-<script src="login.js"></script>
-<script src="morenav.js"></script>
-<script src="statsdot.js"></script>
-<script src="ayahcard.js"></script>
-<script src="videoupload.js"></script>
-<script src="videospage.js"></script>
 </body>
 </html>
