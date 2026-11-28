@@ -31,6 +31,8 @@
     '.sv-num{text-align:center}.sv-num b{font-size:1.15rem}.sv-num small{white-space:nowrap}' +
     '.sv-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;background:var(--ok,#1a7f4b)}.sv-dot.is-left{background:var(--faint,#999)}.sv-dot.is-hot{box-shadow:0 0 0 3px rgba(26,127,75,.2)}' +
     '.sv-chips{display:flex;flex-wrap:wrap;gap:6px}.sv-sort{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.sv-sort button{flex:0 0 auto}' +
+    '.sv-cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;direction:ltr}.sv-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:var(--fs-2xs)}.sv-col i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--brand),#0b4d36)}.sv-col b{font-size:.62rem;font-weight:600}.sv-col span{color:var(--muted);font-size:.6rem}' +
+    '.sv-hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;direction:ltr;height:80px}.sv-hr{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.sv-hr i{display:block;width:100%;border-radius:3px;background:var(--gold,#d4a72c)}.sv-hr span{font-size:.6rem;color:var(--muted);height:14px}' +
     '.sv-note{font-size:var(--fs-2xs);color:var(--muted);margin-top:14px}';
 
   function usersHTML(users, sort) {
@@ -47,6 +49,31 @@
     }).join('');
   }
 
+
+  function barList(arr, key) {
+    arr = arr || []; var mx = arr.reduce(function (m, x) { return Math.max(m, x.count || 0); }, 1);
+    return arr.length ? arr.map(function (x) { return '<div class="sv-bar"><span>' + esc(x[key || 'label']) + '</span><i><b style="width:' + Math.max(4, Math.round((x.count || 0) / mx * 100)) + '%"></b></i><span class="num">' + (x.count || 0) + '</span></div>'; }).join('') : '<p class="muted">لا بيانات بعد.</p>';
+  }
+  function extra(v) {
+    if (!v) return '';
+    var days = v.daily || [], mxd = days.reduce(function (m, x) { return Math.max(m, x.events || 0); }, 1);
+    var cols = days.map(function (x) {
+      var dd = new Date(String(x.day).slice(0, 10) + 'T12:00:00');
+      var lb = new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(dd);
+      return '<div class="sv-col" title="' + esc(String(x.day).slice(0, 10)) + ': ' + (x.events || 0) + ' حدث، ' + (x.users || 0) + ' مستخدم"><b class="num">' + (x.events || 0) + '</b><i style="height:' + Math.max(3, Math.round((x.events || 0) / mxd * 90)) + 'px"></i><span class="num">' + esc(lb) + '</span></div>';
+    }).join('');
+    var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
+    var mxh = Math.max.apply(null, [1].concat(Object.keys(hrs).map(function (k) { return hrs[k]; })));
+    var hc = ''; for (var h = 0; h < 24; h++) { var n = hrs[h] || 0; hc += '<div class="sv-hr" title="' + h + ':00 = ' + n + '"><i style="height:' + Math.max(2, Math.round(n / mxh * 60)) + 'px;opacity:' + (n ? 1 : .25) + '"></i><span class="num">' + (h % 6 === 0 ? h : '') + '</span></div>'; }
+    var o = v.overview || {};
+    return '<h3 class="sv-h">' + icon('chart') + ' آخر 14 يوم <span class="tiny muted">(أحداث لكل يوم)</span></h3><div class="sv-cols">' + cols + '</div>' +
+      '<h3 class="sv-h">' + icon('chart') + ' ساعات النشاط <span class="tiny muted">(بتوقيت القاهرة)</span></h3><div class="sv-hrs">' + hc + '</div>' +
+      '<div class="sv-kpis" style="margin-top:14px">' + kpi('نشطون آخر 7 أيام', o.active_7d || 0) + kpi('رجعوا أكتر من يوم', o.returning_users || 0) + '</div>' +
+      '<h3 class="sv-h">' + icon('chart') + ' أكثر الأزرار ضغطًا</h3>' + barList(v.top_buttons) +
+      '<h3 class="sv-h">' + icon('video') + ' أكثر التسجيلات فتحًا</h3>' + barList(v.top_recordings) +
+      '<h3 class="sv-h">' + icon('chart') + ' أكثر المساجد بحثًا</h3>' + barList(v.top_mosques);
+  }
+
   function body(s, users, sort) {
     var top = s.top_commands || [], max = top.reduce(function (m, x) { return Math.max(m, x.count); }, 1);
     var active = users.filter(function (u) { return u.status !== 'left'; }).length;
@@ -61,17 +88,18 @@
     h += '<h3 class="sv-h">' + icon('video') + ' النشر والتذكيرات</h3><div class="sv-chips">' +
       Object.keys(pub).map(function (k) { return '<span class="chip chip--brand">' + esc(k) + ': ' + pub[k] + '</span>'; }).join('') +
       '<span class="chip chip--gold">تذكيرات مجدولة: ' + (rem.scheduled || 0) + '</span><span class="chip">أُرسلت: ' + (rem.done || 0) + '</span></div>';
+    h += extra(state.v);
     return h + '<p class="sv-note">العدّادات فقط: لا نعرض نصوص رسائل المستخدمين.</p>';
   }
 
-  var state = { s: null, users: null, err: '', sort: 'recent' };
+  var state = { v: null, s: null, users: null, err: '', sort: 'recent' };
   function paint() {
     var host = document.getElementById('sv-host'); if (!host) return;
     host.innerHTML = state.err ? '<p class="error-text">' + esc(state.err) + '</p>' : (!state.s ? '<p class="muted">جارٍ التحميل…</p>' : body(state.s, state.users || [], state.sort));
   }
   function load() {
-    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; })]).then(function (r) {
-      state.s = Array.isArray(r[0]) ? r[0][0] : r[0]; state.users = r[1] || []; state.err = ''; paint();
+    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_v2').catch(function () { return null; })]).then(function (r) {
+      state.s = Array.isArray(r[0]) ? r[0][0] : r[0]; state.users = r[1] || []; state.v = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null; state.err = ''; paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
   }
   V.stats.render = function () {
