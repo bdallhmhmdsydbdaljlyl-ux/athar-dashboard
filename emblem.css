@@ -1,6 +1,6 @@
 /* شعار أثر المجسّم: نجمة ثمانية مبثوقة بـ9 طبقات + كلمة "أثر". CSS transforms فقط. */
 .emblem3d{--s:150px;--rx:54deg;--rz:-16deg;position:relative;display:grid;place-items:center;width:100%;height:calc(var(--s)*1.15);perspective:600px;touch-action:pan-y;user-select:none}
-.emblem3d__stage{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz));transition:transform .15s ease-out}
+.emblem3d__stage{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz));transition:none;will-change:transform;backface-visibility:hidden}
 .emblem3d.is-idle .emblem3d__stage{animation:em-sway 9s ease-in-out infinite;transition:none}
 @keyframes em-sway{0%,100%{transform:rotateX(54deg) rotateZ(-16deg)}50%{transform:rotateX(46deg) rotateZ(14deg)}}
 .emblem3d__l,.emblem3d__em{position:absolute;inset:0;clip-path:polygon(50% 0,62% 22%,85% 15%,78% 38%,100% 50%,78% 62%,85% 85%,62% 78%,50% 100%,38% 78%,15% 85%,22% 62%,0 50%,22% 38%,15% 15%,38% 22%)}
