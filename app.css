@@ -191,3 +191,6 @@ html .module-host .athar-data button{min-height:44px}
 .moresheet__out .icon{width:20px;height:20px}
 html.more-open{overflow:hidden}
 @media (min-width:1181px){.moresheet{display:none!important}}
+
+.bot-explain{margin-bottom:12px;background:var(--brand-soft)}
+.bot-explain__t{margin:0 0 10px;line-height:1.9;font-size:14px}
