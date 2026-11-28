@@ -11,7 +11,7 @@
 import {
   MONTHS, esc, norm, icon, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
   injectStyles, fmtDay, parseDay, dayKey, parseFlexibleDate, toastOf, confirmOf,
-  openDialog, closeDialog
+  openDialog, closeDialog, arCount
 } from './bot-common.js';
 
 const TABLE = 'schedule';
@@ -188,8 +188,8 @@ export function mount(container, api = {}) {
     return `<div class="bb-bar">
         <div class="bb-search">${icon('search')}<input class="input" type="search" data-el="q" value="${esc(st.query)}" placeholder="ابحث في مواعيد الشهر…" aria-label="بحث في المواعيد"></div>
         <span class="bb-tag">${esc(monthName)}</span>
-        <span class="bb-tag bb-tag--brand">${counts.khutba} ${counts.khutba === 1 ? 'خطبة' : 'خطب'}</span>
-        <span class="bb-tag">${counts.lesson} ${counts.lesson === 1 ? 'درس' : 'دروس'}</span>
+        <span class="bb-tag bb-tag--brand">${arCount(counts.khutba, 'خطبة', 'خطبتان', 'خطب')}</span>
+        <span class="bb-tag">${arCount(counts.lesson, 'درس', 'درسان', 'دروس')}</span>
       </div>
       ${empty
         ? stateHTML({
@@ -362,7 +362,7 @@ export function mount(container, api = {}) {
       if (!raw) return;
       const parts = raw.split('|').map((p) => p.trim());
       if (parts.length < 3) {
-        errors.push(`سطر ${i + 1}: محتاج ٣ خانات على الأقل (النوع | التاريخ | المسجد).`);
+        errors.push(`سطر ${i + 1}: محتاج 3 خانات على الأقل (النوع | التاريخ | المسجد).`);
         return;
       }
       const date = parseFlexibleDate(parts[1], year);
