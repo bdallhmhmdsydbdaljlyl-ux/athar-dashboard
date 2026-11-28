@@ -103,6 +103,33 @@ function fmtTime(iso) {
   }
 }
 
+/* ---------- معرّفات وسجل ---------- */
+function newId(prefix) {
+  const S = window.AtharStore;
+  if (S && typeof S.uid === 'function') return S.uid(prefix);
+  return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+function activityCap() {
+  const S = window.AtharStore;
+  return (S && Number(S.MAX_ACTIVITY)) || 150;
+}
+/* دمج سجل الاستيراد مع الحالي: لا يمسح شيئاً، بلا تكرار، الأحدث أولاً. */
+function mergeActivity(current, incoming) {
+  const out = [];
+  const seen = Object.create(null);
+  const add = function (e) {
+    if (!isObj(e) || !isStr(e.text)) return;
+    const key = nonEmpty(e.id) ? 'i:' + e.id : 't:' + (e.at || '') + '|' + e.text;
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push({ id: nonEmpty(e.id) ? e.id : newId('act'), at: nonEmpty(e.at) ? e.at : new Date().toISOString(), text: String(e.text).slice(0, 300) });
+  };
+  (Array.isArray(incoming) ? incoming : []).forEach(add);
+  (Array.isArray(current) ? current : []).forEach(add);
+  out.sort(function (x, y) { return new Date(y.at) - new Date(x.at); });
+  return out.slice(0, activityCap());
+}
+
 /* ---------- validation ---------- */
 function validateTask(t, i) {
   const e = [];
@@ -176,25 +203,76 @@ function validateBackup(raw) {
   });
 
   if (errors.length) return { ok: false, errors };
-  const activity = (Array.isArray(data.activity) ? data.activity : [])
-    .filter((a) => isObj(a) && nonEmpty(a.at) && isStr(a.text))
-    .map((a) => ({ at: a.at, text: a.text.slice(0, 300) }))
-    .slice(-200);
-  const clean = {
-    tasks: tasks.map((t) => ({
-      id: String(t.id).slice(0, 80), title: String(t.title).slice(0, 300),
-      details: isStr(t.details) ? t.details.slice(0, 4000) : '',
-      priority: t.priority, status: t.status,
-      createdAt: t.createdAt, updatedAt: t.updatedAt
-    })),
-    videos: videos.map((v) => ({
-      id: String(v.id).slice(0, 80), title: String(v.title).slice(0, 300),
-      idea: isStr(v.idea) ? v.idea.slice(0, 4000) : '', platform: isStr(v.platform) ? v.platform.slice(0, 80) : '',
-      caption: isStr(v.caption) ? v.caption.slice(0, 4000) : '', hashtags: isStr(v.hashtags) ? v.hashtags.slice(0, 600) : '',
-      publishDate: v.publishDate, status: v.status
-    })),
-    activity
-  };
+
+  /* التحويل النهائي عبر store.sanitize عشان كل الحقول (type, sourceKind, sourceRef,
+     sheikh, mosque, createdAt/updatedAt) تفضل زي ما هي، بدل ما الوحدة تفقدها. */
+  const rawTasks = {}, rawVideos = {};
+  tasks.forEach(function (t) { if (isObj(t) && nonEmpty(t.id)) rawTasks[t.id] = t; });
+  videos.forEach(function (v) { if (isObj(v) && nonEmpty(v.id)) rawVideos[v.id] = v; });
+
+  const S = window.AtharStore;
+  let normalized;
+  if (S && typeof S.sanitize === 'function') {
+    try {
+      normalized = S.sanitize({
+        tasks: tasks,
+        videos: videos,
+        activity: Array.isArray(data.activity) ? data.activity : []
+      });
+    } catch (err) {
+      return { ok: false, errors: [err && err.message ? err.message : 'تعذّر تجهيز البيانات.'] };
+    }
+  }
+
+  function keepExtras(list, raw, fields) {
+    return (list || []).map(function (item) {
+      const source = raw[item.id] || {};
+      fields.forEach(function (f) {
+        if (nonEmpty(source[f])) item[f] = source[f];
+      });
+      return item;
+    });
+  }
+
+  let clean;
+  if (normalized) {
+    clean = {
+      tasks: keepExtras(normalized.tasks, rawTasks, ['dueAt', 'videoId']),
+      videos: keepExtras(normalized.videos, rawVideos, ['captionId']),
+      activity: normalized.activity || []
+    };
+  } else {
+    /* بديل لو الوحدة اشتغلت لوحدها بدون store.js */
+    clean = {
+      tasks: tasks.map(function (t) {
+        return {
+          id: String(t.id).slice(0, 80), title: String(t.title).slice(0, 300),
+          type: isStr(t.type) ? t.type : 'update',
+          details: isStr(t.details) ? t.details.slice(0, 4000) : '',
+          priority: t.priority, status: t.status,
+          createdAt: t.createdAt, updatedAt: t.updatedAt,
+          dueAt: isStr(t.dueAt) ? t.dueAt : '', videoId: isStr(t.videoId) ? t.videoId : ''
+        };
+      }),
+      videos: videos.map(function (v) {
+        return {
+          id: String(v.id).slice(0, 80), title: String(v.title).slice(0, 300),
+          idea: isStr(v.idea) ? v.idea.slice(0, 4000) : '', platform: isStr(v.platform) ? v.platform.slice(0, 80) : '',
+          caption: isStr(v.caption) ? v.caption.slice(0, 4000) : '', hashtags: isStr(v.hashtags) ? v.hashtags.slice(0, 600) : '',
+          publishDate: v.publishDate, status: v.status,
+          sourceKind: isStr(v.sourceKind) ? v.sourceKind : 'url',
+          sourceRef: isStr(v.sourceRef) ? v.sourceRef.slice(0, 500) : '',
+          sheikh: isStr(v.sheikh) ? v.sheikh.slice(0, 120) : '',
+          mosque: isStr(v.mosque) ? v.mosque.slice(0, 120) : '',
+          captionId: isStr(v.captionId) ? v.captionId : '',
+          createdAt: v.createdAt, updatedAt: v.updatedAt
+        };
+      }),
+      activity: (Array.isArray(data.activity) ? data.activity : [])
+        .filter(function (a) { return isObj(a) && nonEmpty(a.at) && isStr(a.text); })
+        .map(function (a) { return { id: nonEmpty(a.id) ? a.id : newId('act'), at: a.at, text: a.text.slice(0, 300) }; })
+    };
+  }
   return { ok: true, data: clean, errors: [] };
 }
 
@@ -266,12 +344,12 @@ export function mount(container, api) {
     return isObj(s) ? s : {};
   }
   function addActivity(text) {
-    const entry = { at: new Date().toISOString(), text: String(text).slice(0, 300) };
+    const entry = { id: newId('act'), at: new Date().toISOString(), text: String(text).slice(0, 300) };
     a.setState(function (prev) {
       const base = isObj(prev) ? prev : {};
       if (!Array.isArray(base.activity)) base.activity = [];
-      base.activity.push(entry);
-      if (base.activity.length > 200) base.activity = base.activity.slice(-200);
+      base.activity.unshift(entry);
+      if (base.activity.length > activityCap()) base.activity.length = activityCap();
       return base;
     });
   }
@@ -414,7 +492,8 @@ export function mount(container, api) {
       const base = isObj(prev) ? prev : {};
       base.tasks = result.data.tasks;
       base.videos = result.data.videos;
-      base.activity = result.data.activity;
+      /* سجل النشاط الحالي يبقى، ويُضاف إليه سجل الملف بلا تكرار. */
+      base.activity = mergeActivity(base.activity, result.data.activity);
       return base;
     });
     addActivity('استيراد نسخة احتياطية (' + result.data.tasks.length + ' مهمة، ' + result.data.videos.length + ' فيديو) من ' + (file.name || 'ملف'));
