@@ -114,7 +114,7 @@
                 var when = readWhen(dd);
                 var future = new Date(when) > new Date(Date.now() + 60000);
                 return enqueue('post_video', { video_id: v.id }, when, key).then(function () {
-                    if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + v.id, { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
+                    if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
                     toast(future ? 'تمت جدولة النشر.' : 'أُضيف أمر النشر، ينفّذه البوت خلال دقائق.');
                     loadCommands();
                 }, function (error) {
@@ -141,11 +141,11 @@
     function cancelCommand(id) {
         A().confirm('إلغاء هذا الأمر قبل تنفيذه؟').then(function (ok) {
             if (ok === false) return;
-            R.update('dashboard_commands', 'id=eq.' + id + '&status=eq.pending', { status: 'cancelled' }).then(function (rows) {
+            R.update('dashboard_commands', 'id=eq.' + encodeURIComponent(id) + '&status=eq.pending', { status: 'cancelled' }).then(function (rows) {
                 if (!rows || !rows.length) { toast('لا يمكن الإلغاء: الأمر بدأ تنفيذه.', 'warn'); }
                 else {
                     var c = (cache.commands || []).filter(function (x) { return x.id === id; })[0];
-                    if (c && c.kind === 'post_video' && c.payload && c.payload.video_id) R.update('dashboard_videos', 'id=eq.' + c.payload.video_id + '&status=eq.scheduled', { status: 'ready' });
+                    if (c && c.kind === 'post_video' && c.payload && c.payload.video_id) R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(c.payload.video_id) + '&status=eq.scheduled', { status: 'ready' });
                     toast('أُلغي الأمر.');
                 }
                 loadCommands();
@@ -191,7 +191,7 @@
                         detail = v ? v.title : '';
                     } else if (c.kind === 'send_reminder') detail = (c.payload || {}).text || '';
                     var res = c.error ? '<span style="color:var(--danger)">' + esc(c.error) + '</span>' :
-                        (c.result && c.result.url ? '<a href="' + esc(c.result.url) + '" target="_blank" rel="noopener">فتح المنشور</a>' : (c.status === 'done' ? 'تم بنجاح' : '—'));
+                        (c.result && /^https:\/\//i.test(String(c.result.url || '')) ? '<a href="' + esc(c.result.url) + '" target="_blank" rel="noopener">فتح المنشور</a>' : (c.status === 'done' ? 'تم بنجاح' : '—'));
                     html += '<tr><td data-label="الأمر"><b>' + esc(KIND[c.kind] || c.kind) + '</b><div class="tiny muted">' + esc(detail.slice(0, 60)) + '</div></td>' +
                         '<td data-label="الموعد"><time>' + esc(showTime(c.run_at)) + '</time></td>' +
                         '<td data-label="الحالة"><span class="chip chip--' + st[1] + '">' + esc(st[0]) + (c.attempts ? ' · محاولة ' + c.attempts : '') + '</span></td>' +
@@ -247,7 +247,7 @@
                 var row = { title: d.querySelector('#cap-title').value.trim(), category: d.querySelector('#cap-cat').value.trim() || 'عام',
                     body: d.querySelector('#cap-body').value.trim(), is_draft: d.querySelector('#cap-draft').checked };
                 if (!row.body) throw new Error('اكتب نص الكابشن.');
-                var p = c ? R.update('dashboard_captions', 'id=eq.' + c.id, row) : R.insert('dashboard_captions', row);
+                var p = c ? R.update('dashboard_captions', 'id=eq.' + encodeURIComponent(c.id), row) : R.insert('dashboard_captions', row);
                 return p.then(function () { toast('تم حفظ الكابشن.'); loadCaptions(); });
             });
     }
@@ -308,7 +308,7 @@
         } else if (op === 'cap-del') {
             A().confirm('حذف هذا الكابشن نهائيًا؟').then(function (ok) {
                 if (ok === false) return;
-                R.remove('dashboard_captions', 'id=eq.' + id).then(function () { toast('تم حذف الكابشن.'); loadCaptions(); }, function (er) { toast(er.message, 'error'); });
+                R.remove('dashboard_captions', 'id=eq.' + encodeURIComponent(id)).then(function () { toast('تم حذف الكابشن.'); loadCaptions(); }, function (er) { toast(er.message, 'error'); });
             });
         } else if (op === 'signout') { R.signOut(); }
     }, true);
