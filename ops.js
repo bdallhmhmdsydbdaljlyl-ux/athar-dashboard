@@ -164,7 +164,7 @@
         enqueue('check_status', {}, null, uuid()).then(function () { toast('أُضيف أمر فحص الحالة.'); loadCommands(); }, function (e) { toast(e.message, 'error'); }).then(function () { setTimeout(function () { checking = false; }, 3000); });
     }
     function cancelCommand(id) {
-        A().confirm('إلغاء هذا الأمر قبل تنفيذه؟').then(function (ok) {
+        A().confirm('إلغاء هذا الأمر قبل تنفيذه؟', '', { title: 'تأكيد الإلغاء', sub: 'لن يُنفَّذ الأمر بعد الإلغاء.', ok: 'إلغاء الأمر', cancel: 'رجوع' }).then(function (ok) {
             if (ok === false) return;
             R.update('dashboard_commands', 'id=eq.' + encodeURIComponent(id) + '&status=eq.pending', { status: 'cancelled' }).then(function (rows) {
                 if (!rows || !rows.length) { toast('لا يمكن الإلغاء: الأمر بدأ تنفيذه.', 'warn'); }
