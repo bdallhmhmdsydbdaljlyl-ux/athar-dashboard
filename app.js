@@ -329,7 +329,7 @@
 
     function taskRow(task) {
         var done = task.status === 'done';
-        return '<li class="list__row' + (done ? ' is-done' : '') + '" draggable="true" data-task-id="' + escapeHtml(task.id) + '">' +
+        return '<li class="list__row' + (done ? ' is-done' : '') + '" data-task-id="' + escapeHtml(task.id) + '">' +
             '<button class="check' + (done ? ' is-checked' : '') + '" type="button" aria-pressed="' + done + '" aria-label="' + (done ? 'إلغاء تعليم المهمة كمكتملة' : 'تعليم المهمة كمكتملة') + '" data-action="toggle-task" data-id="' + escapeHtml(task.id) + '">' +
             icon('check', 'icon') + '</button>' +
             '<div class="list__body">' +
@@ -484,7 +484,7 @@
             icon('copy', 'icon') + '<span>نسخ</span></button></div></td>' +
             '<td data-label=""><div class="row" style="gap:2px">' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن مع الهاشتاجات"' + (captionReady ? '' : ' disabled') + '>' + icon('tag', 'icon icon--sm') + '</button>' +
-            (connected() ? '<button class="icon-btn icon-btn--ghost" type="button" data-action="publish-video" data-id="' + escapeHtml(video.id) + '" aria-label="نشر الفيديو">' + icon('external', 'icon icon--sm') + '</button>' : '') +
+            (connected() && video.status !== 'published' ? '<button class="icon-btn icon-btn--ghost" type="button" data-action="publish-video" data-id="' + escapeHtml(video.id) + '" aria-label="نشر الفيديو">' + icon('external', 'icon icon--sm') + '</button>' : '') +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" aria-label="تعديل الفيديو">' + icon('pencil', 'icon icon--sm') + '</button>' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="delete-video" data-id="' + escapeHtml(video.id) + '" aria-label="حذف الفيديو">' + icon('trash', 'icon icon--sm') + '</button>' +
             '</div></td></tr>';
@@ -1319,7 +1319,6 @@
             var view = viewFromHash();
             if (view !== ui.view) setView(view);
         });
-        initDragAndDrop();
 
         window.AtharApi = apiForModules();
         setView(viewFromHash(), { focusView: false });
