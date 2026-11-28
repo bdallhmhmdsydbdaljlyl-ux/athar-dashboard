@@ -203,4 +203,4 @@
 
 /* مساحة لمس 44px لمفاتيح التشغيل من غير تغيير الشكل */
 .bb-switch{position:relative}
-.bb-switch::after{content:"";position:absolute;inset:-10px -3px}
+.bb-switch::before{content:"";position:absolute;inset:-10px -3px}
