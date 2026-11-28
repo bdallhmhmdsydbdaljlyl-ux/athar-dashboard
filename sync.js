@@ -115,12 +115,12 @@
             if (!(t.id in snap.tasks)) {
                 ops.push(function () { var row = taskOut(t); row.id = t.id; return R.insert('dashboard_tasks', row).then(function () { snap.tasks[t.id] = s; }); });
             } else if (snap.tasks[t.id] !== s) {
-                ops.push(function () { return R.update('dashboard_tasks', 'id=eq.' + t.id, taskOut(t)).then(function () { snap.tasks[t.id] = s; }); });
+                ops.push(function () { return R.update('dashboard_tasks', 'id=eq.' + encodeURIComponent(t.id), taskOut(t)).then(function () { snap.tasks[t.id] = s; }); });
             }
         });
         var tIds = {}; state.tasks.forEach(function (t) { tIds[t.id] = 1; });
         Object.keys(snap.tasks).forEach(function (id) {
-            if (!tIds[id]) ops.push(function () { return R.remove('dashboard_tasks', 'id=eq.' + id).then(function () { delete snap.tasks[id]; }); });
+            if (!tIds[id]) ops.push(function () { return R.remove('dashboard_tasks', 'id=eq.' + encodeURIComponent(id)).then(function () { delete snap.tasks[id]; }); });
         });
         state.videos.forEach(function (v) {
             if (!UUID.test(v.id)) v.id = uuid();
@@ -132,7 +132,7 @@
                 var text = (v.caption || '') + (v.hashtags ? '\n\n' + v.hashtags : '');
                 var cap = Promise.resolve();
                 if (v.caption) {
-                    if (v.captionId) cap = R.update('dashboard_captions', 'id=eq.' + v.captionId, { body: text, title: v.title });
+                    if (v.captionId) cap = R.update('dashboard_captions', 'id=eq.' + encodeURIComponent(v.captionId), { body: text, title: v.title });
                     else {
                         var cid = uuid();
                         cap = R.insert('dashboard_captions', { id: cid, title: v.title, body: text, category: 'فيديو' }).then(function () { v.captionId = cid; });
@@ -141,13 +141,13 @@
                 return cap.then(function () {
                     if (v.captionId) row.caption_id = v.captionId;
                     if (isNew) { row.id = v.id; return R.insert('dashboard_videos', row); }
-                    return R.update('dashboard_videos', 'id=eq.' + v.id, row);
+                    return R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), row);
                 }).then(function () { snap.videos[v.id] = s; });
             });
         });
         var vIds = {}; state.videos.forEach(function (v) { vIds[v.id] = 1; });
         Object.keys(snap.videos).forEach(function (id) {
-            if (!vIds[id]) ops.push(function () { return R.remove('dashboard_videos', 'id=eq.' + id).then(function () { delete snap.videos[id]; }); });
+            if (!vIds[id]) ops.push(function () { return R.remove('dashboard_videos', 'id=eq.' + encodeURIComponent(id)).then(function () { delete snap.videos[id]; }); });
         });
         state.activity.forEach(function (a) {
             if (snap.acts[a.id]) return;
