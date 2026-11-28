@@ -8,6 +8,7 @@
 
    الاستخدام: import { mount } from './recitations.js'; mount(el, api); */
 
+import { mushafSort, surahNumber, surahName } from './surah-order.js';
 import {
   esc, norm, icon, uuid, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
   injectStyles, fmtDayShort, fmtStamp, fmtAgo, toastOf, arCount
@@ -189,7 +190,7 @@ export function mount(container, api = {}) {
 
   function visible() {
     const q = norm(st.query);
-    const list = st.rows.slice().sort((a, b) => String(b.recorded_on || '').localeCompare(String(a.recorded_on || '')));
+    const list = mushafSort(st.rows);
     if (!q) return list;
     return list.filter((r) => norm(`${r.title} ${r.mosque} ${r.surah || ''}`).includes(q));
   }
@@ -232,7 +233,7 @@ export function mount(container, api = {}) {
       </div>
       ${syncBarHTML()}
       ${list.length
-        ? `<ul class="list" style="margin:0;padding:0;list-style:none">${list.map(rowHTML).join('')}</ul>`
+        ? `<ul class="list" style="margin:0;padding:0;list-style:none">${list.map((r, i) => { const n = surahNumber(r); const head = (i === 0 || surahNumber(list[i - 1]) !== n) ? `<li class="bb-sep">${n === 999 ? 'غير مصنّف' : n + '. ' + esc(surahName(n))}</li>` : ''; return head + rowHTML(r); }).join('')}</ul>`
         : (st.rows.length
           ? stateHTML({ icon: 'search', title: 'لا نتائج', text: 'جرّب كلمة أخرى.', action: 'clear', actionLabel: 'مسح البحث' })
           : stateHTML({
