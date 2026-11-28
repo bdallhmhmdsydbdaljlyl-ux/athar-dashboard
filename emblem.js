@@ -28,16 +28,17 @@
       if (mode === 'idle' && COARSE) { tgt.x = 50; tgt.z = -16; if (Math.abs(cur.x - 50) < 0.05 && Math.abs(cur.z + 16) < 0.05) return; }
       else if (mode === 'idle') { var ph = now / 9000 * Math.PI * 2; tgt.x = 50 + Math.sin(ph) * 4; tgt.z = -1 + Math.sin(ph + 1.2) * 15; }
       if (now < scrolling) { schedule(); return; }          // أثناء السكرول: ثبّت الشعار
-      var k = mode === 'idle' ? 0.06 : 0.18;
+      var k = mode === 'idle' ? 0.06 : (COARSE ? 0.3 : 0.18);
       cur.x += (tgt.x - cur.x) * k; cur.z += (tgt.z - cur.z) * k;
       stage.style.transform = 'rotateX(' + cur.x.toFixed(2) + 'deg) rotateZ(' + cur.z.toFixed(2) + 'deg)';
       schedule();
     }
     function schedule() { if (!running) { running = true; requestAnimationFrame(frame); } }
-    function aim(nx, ny, ms) { mode = 'user'; holdUntil = performance.now() + ms; tgt.x = 50 - ny * 12; tgt.z = nx * 26; schedule(); }
+    function aim(nx, ny, ms, amp) { amp = amp || 1; mode = 'user'; holdUntil = performance.now() + ms; tgt.x = 50 - ny * 12 * amp; tgt.z = nx * 26 * amp; schedule(); }
     function fromPointer(e) { var r = host.getBoundingClientRect(); aim(clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1), clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1), 2500); }
     host.addEventListener('pointermove', fromPointer);
-    host.addEventListener('pointerdown', fromPointer);
+    host.addEventListener('pointerdown', function (e) { // لمسة: ميل أوضح وأسرع عشان الضغطات المتتالية تبان
+      var r = host.getBoundingClientRect(); aim(clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1), clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1), COARSE ? 900 : 2500, COARSE ? 1.8 : 1); });
     window.addEventListener('scroll', function () { scrolling = performance.now() + 120; }, { passive: true, capture: true });
     if (!COARSE) window.addEventListener('deviceorientation', function (e) {
       if (e.gamma == null || e.beta == null || document.hidden || !host.isConnected) return;
