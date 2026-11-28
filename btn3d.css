@@ -1,0 +1,32 @@
+/* زر ثلاثي الأبعاد خفيف: CSS فقط (بدون صور/JS/مكتبات). عمق بـbox-shadow متدرّج + لمعة، والضغط ينزّل الزر فعلًا. */
+.btn3d{
+  --d:6px; --top:#1f9d6e; --top2:#137a54; --side:#0b4d36;
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:52px; padding:0 26px; border:0; border-radius:16px; cursor:pointer;
+  font:inherit; font-weight:700; font-size:1rem; color:#fff;
+  background:linear-gradient(180deg,var(--top) 0%,var(--top2) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -2px 0 rgba(0,0,0,.12),
+    0 var(--d) 0 var(--side),
+    0 calc(var(--d) + 10px) 18px rgba(11,77,54,.35);
+  transform:translateY(0);
+  transition:transform .12s ease, box-shadow .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn3d::after{            /* لمعة زجاجية على النص العلوي */
+  content:""; position:absolute; inset:3px 3px 50% 3px; border-radius:13px 13px 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)); pointer-events:none;
+}
+.btn3d:hover{ transform:translateY(-1px); }
+.btn3d:active{
+  transform:translateY(calc(var(--d) - 1px));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 1px 0 var(--side), 0 3px 6px rgba(11,77,54,.3);
+}
+.btn3d:focus-visible{ outline:3px solid var(--gold,#c9a227); outline-offset:4px; }
+.btn3d .icon{ width:20px; height:20px; filter:drop-shadow(0 1px 0 rgba(0,0,0,.25)); }
+.btn3d--gold{ --top:#e6c15a; --top2:#c59a2a; --side:#8a6a14; color:#3a2a00; }
+.btn3d--gold::after{ background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0)); }
+[data-theme="dark"] .btn3d{ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.2),0 var(--d) 0 var(--side),0 calc(var(--d) + 10px) 18px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion:reduce){ .btn3d{ transition:none; } }
+@media (max-width:560px){ .hero__actions .btn3d{ flex:1 1 100%; } }
