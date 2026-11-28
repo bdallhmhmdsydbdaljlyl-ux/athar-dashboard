@@ -83,8 +83,8 @@
         if (isNaN(then.getTime())) return '';
         var diff = (Date.now() - then.getTime()) / 1000;
         if (diff < 60) return 'الآن';
-        if (diff < 3600) return 'قبل ' + Math.round(diff / 60) + ' دقيقة';
-        if (diff < 86400) return 'قبل ' + Math.round(diff / 3600) + ' ساعة';
+        if (diff < 3600) return 'قبل ' + plural(Math.round(diff / 60), 'دقيقة', 'دقيقتين', 'دقائق');
+        if (diff < 86400) return 'قبل ' + plural(Math.round(diff / 3600), 'ساعة', 'ساعتين', 'ساعات');
         if (diff < 172800) return 'أمس ' + timeFmt.format(then);
         return dateFmt.format(then);
     }
@@ -103,10 +103,11 @@
         return '<span class="chip">' + escapeHtml(TASK_TYPES[type] || type) + '</span>';
     }
 
-    function plural(count, one, few, many) {
+    function plural(count, one, two, many) {
         if (count === 1) return one;
-        if (count === 2) return few;
-        return many;
+        if (count === 2) return two;
+        if (count >= 3 && count <= 10) return count + ' ' + many;
+        return count + ' ' + one;
     }
 
     /* ===== تنبيهات ===== */
@@ -306,9 +307,9 @@
             '<button class="btn btn--ghost hide-sm" type="button" data-action="export">' + icon('download', 'icon') + 'نسخة احتياطية</button>' +
             '</div>' +
             '<div class="hero__meta">' +
-            '<div>' + icon('shield', 'icon icon--sm') + ' ' + (connected() ? 'البيانات في قاعدة البيانات' : 'البيانات محفوظة على جهازك') + '</div>' +
-            '<div>' + icon('video', 'icon icon--sm') + ' <b>' + counts.scheduled + '</b> فيديوهات مجدولة</div>' +
-            '<div class="hide-sm">' + icon('tasks', 'icon icon--sm') + ' <b>' + open + '</b> ' + plural(open, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') + '</div>' +
+            '<div>' + icon('shield', 'icon icon--sm') + ' ' + (connected() ? 'البيانات متزامنة مع قاعدة بيانات البوت' : 'البيانات محفوظة على هذا الجهاز فقط') + '</div>' +
+            '<div>' + icon('video', 'icon icon--sm') + ' <b>' + plural(counts.scheduled, 'فيديو مجدول', 'فيديوهان مجدولان', 'فيديوهات مجدولة') + '</b></div>' +
+            '<div class="hide-sm">' + icon('tasks', 'icon icon--sm') + ' <b>' + plural(open, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') + '</b></div>' +
             '</div></div>' +
             '<div class="hero__art" aria-hidden="true"><span class="star3d__shadow"></span>' +
             '<div class="star3d"><div class="star3d__disc">' +
@@ -395,7 +396,7 @@
                 : emptyState('check', 'كل المهام مكتملة', 'ما في مهام مفتوحة الآن. أضف فكرة جديدة لما تجهز.', 'إضافة مهمة', 'new-task')) +
             '</div>' +
             '<div class="card__foot"><span class="ring ring--sm" style="--p:' + counts.percent + '" aria-hidden="true"><span class="ring__value">' + counts.percent + '<small>%</small></span></span>' +
-            '<span class="muted">تم إنجاز <b style="color:var(--text)">' + counts.done + '</b> من <b style="color:var(--text)">' + counts.total + '</b> مهمة</span>' +
+            '<span class="muted">تم إنجاز <b style="color:var(--text)">' + counts.done + '</b> من <b style="color:var(--text)">' + plural(counts.total, 'مهمة', 'مهمتين', 'مهام') + '</b></span>' +
             '<span class="spacer"></span>' +
             '<button class="btn btn--ghost btn--sm" type="button" data-action="go" data-view="bot">عرض الكل</button></div></article>';
 
@@ -449,7 +450,7 @@
 
         var explain = '<section class="card bot-explain"><div class="card__body"><p class="bot-explain__t">دي قائمة شغل المطوّر على البوت: أفكار جديدة وأخطاء بتتصلح. تعليم مهمة كمكتملة معناه إن الشغل عليها خلص، ومش بتنشر أي حاجة في القناة. لو عاوز تنشر فيديو أو تبعت تذكير، ده بيتم من صفحة «الأوامر والجدولة».</p><a class="btn btn--sm btn--gold" href="#/commands">روح للأوامر والجدولة</a></div></section>';
         var html = explain + '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('bot', 'icon') + ' مهام بوت أثر <span class="card__sub">' +
-            list.length + ' ' + plural(list.length, 'مهمة', 'مهمتان', 'مهام') + '</span></h2>' +
+            plural(list.length, 'مهمة', 'مهمتان', 'مهام') + '</span></h2>' +
             '<div class="card__tools"><div class="seg" role="group" aria-label="تصفية بالحالة">' + segs + '</div>' +
             '<select class="select" data-action="bot-priority" aria-label="تصفية بالأولوية" style="min-inline-size:130px">' +
             '<option value="all"' + (ui.botPriority === 'all' ? ' selected' : '') + '>كل الأولويات</option>' +
@@ -466,7 +467,7 @@
             '<div class="card__foot"><span class="ring ring--sm" style="--p:' + (counts.all ? Math.round(counts.done / counts.all * 100) : 0) + '" aria-hidden="true"><span class="ring__value">' +
             (counts.all ? Math.round(counts.done / counts.all * 100) : 0) + '<small>%</small></span></span>' +
             '<span class="muted">مكتملة <b style="color:var(--text)">' + counts.done + '</b> · قيد التنفيذ <b style="color:var(--text)">' + counts.doing + '</b> · مؤجلة <b style="color:var(--text)">' + counts.postponed + '</b></span>' +
-            '<span class="spacer"></span><span class="tiny muted">اسحب الصف من مقبضه لإعادة الترتيب</span></div></section>';
+            '<span class="spacer"></span></div></section>';
         return html;
     }
 
@@ -504,7 +505,7 @@
         var year = cursor.getFullYear();
         var month = cursor.getMonth();
         var first = new Date(year, month, 1);
-        var offset = first.getDay();
+        var offset = (first.getDay() + 1) % 7; // الأسبوع يبدأ السبت مثل صفحة التقويم
         var start = new Date(year, month, 1 - offset);
         var todayKey = todayISO();
         var byDay = {};
@@ -513,7 +514,7 @@
             if (!byDay[video.publishDate]) byDay[video.publishDate] = [];
             byDay[video.publishDate].push(video);
         });
-        var cells = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'].map(function (day) {
+        var cells = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'].map(function (day) {
             return '<div class="cal__dow">' + day + '</div>';
         }).join('');
         var monthCount = 0;
@@ -531,13 +532,13 @@
                 date.getDate() + (dots ? '<div class="cal__dots">' + dots + '</div>' : '') + '</button>';
         }
         return '<div class="cal__head"><span class="cal__month">' + escapeHtml(monthFmt.format(cursor)) + '</span>' +
-            '<span class="chip chip--gold"><span class="chip__dot"></span>' + monthCount + ' ' + plural(monthCount, 'موعد', 'موعدان', 'مواعيد') + '</span></div>' +
+            '<span class="chip chip--gold"><span class="chip__dot"></span>' + plural(monthCount, 'موعد', 'موعدان', 'مواعيد') + '</span></div>' +
             '<div class="cal__grid" role="grid" aria-label="تقويم الشهر">' + cells + '</div>';
     }
 
     function timelineHTML(items) {
         if (!items.length) {
-            return emptyState('pulse', 'لا تحديثات بعد', 'كل إضافة أو تعديل سيظهر هنا تلقائياً.');
+            return emptyState('pulse', 'لا تحديثات بعد', 'كل إضافة أو تعديل سيظهر هنا تلقائيًا.');
         }
         return '<div class="tl">' + items.map(function (item) {
             return '<div class="tl__item"><span class="tl__dot">' + icon('check', 'icon icon--sm') + '</span>' +
@@ -557,7 +558,7 @@
         }).join('');
 
         var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('video', 'icon') +
-            ' الفيديوهات والكابشنات <span class="card__sub">' + list.length + ' ' + plural(list.length, 'عنصر', 'عنصران', 'عناصر') + '</span></h2>' +
+            ' الفيديوهات والكابشنات <span class="card__sub">' + plural(list.length, 'عنصر', 'عنصران', 'عناصر') + '</span></h2>' +
             '<div class="card__tools"><div class="seg" role="group" aria-label="تصفية بالحالة">' + segs + '</div>' +
             '<div class="seg" role="group" aria-label="طريقة العرض">' +
             '<button type="button" aria-pressed="' + (ui.videoLayout === 'table') + '" data-action="video-layout" data-value="table">جدول</button>' +
@@ -585,7 +586,7 @@
 
     function viewActivity() {
         return '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('pulse', 'icon') + ' سجل النشاط <span class="card__sub">' +
-            state.activity.length + ' عنصر</span></h2>' +
+            plural(state.activity.length, 'عنصر', 'عنصران', 'عناصر') + '</span></h2>' +
             '<div class="card__tools"><button class="btn btn--ghost btn--sm" type="button" data-action="clear-activity">' + icon('trash', 'icon') + 'تفريغ السجل</button></div></div>' +
             '<div class="card__body">' + timelineHTML(state.activity) + '</div></section>';
     }
@@ -600,7 +601,7 @@
         });
         var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('search', 'icon') +
             ' نتائج «' + escapeHtml(ui.search) + '»</h2><div class="card__tools"><span class="chip chip--outline">' +
-            tasks.length + ' ' + plural(tasks.length, 'مهمة', 'مهمتان', 'مهام') + ' · ' + videos.length + ' ' + plural(videos.length, 'فيديو', 'فيديوهان', 'فيديوهات') + '</span></div></div>';
+            plural(tasks.length, 'مهمة', 'مهمتان', 'مهام') + ' · ' + plural(videos.length, 'فيديو', 'فيديوهان', 'فيديوهات') + '</span></div></div>';
         if (!tasks.length && !videos.length) {
             return html + '<div class="card__body">' + emptyState('search', 'لا نتائج', 'جرّب كلمة أقصر أو مختلفة.') + '</div></section>';
         }
@@ -694,15 +695,18 @@
         box.textContent = '';
     }
 
-    function askConfirm(message, onConfirm) {
+    function askConfirm(message, onConfirm, itemName) {
         ui.confirm = onConfirm;
         $('#confirm-text').textContent = message;
+        var it = $('#confirm-item');
+        it.textContent = itemName || '';
+        it.hidden = !itemName;
         openDialog($('#confirm-dialog'));
     }
 
     var cancelPending = null;
 
-    function confirmPromise(message) {
+    function confirmPromise(message, itemName) {
         return new Promise(function (resolve) {
             var settled = false;
             cancelPending = function () {
@@ -715,7 +719,7 @@
                 settled = true;
                 cancelPending = null;
                 resolve(true);
-            });
+            }, itemName);
         });
     }
 
@@ -738,8 +742,8 @@
             toast: function (message, type) {
                 toast(message, type);
             },
-            confirm: function (message) {
-                return confirmPromise(message);
+            confirm: function (message, itemName) {
+                return confirmPromise(message, itemName);
             },
             render: function () { render(); },
             escapeHtml: escapeHtml,
@@ -833,7 +837,7 @@
             return;
         }
         if (title.length > 200) {
-            showError('task-error', 'العنوان أطول من ٢٠٠ حرف.');
+            showError('task-error', 'العنوان أطول من 200 حرف.');
             return;
         }
         $('#task-title').classList.remove('is-invalid');
@@ -1097,7 +1101,7 @@
                 item.status = item.status === 'done' ? 'doing' : 'done';
                 item.updatedAt = S.nowISO();
                 log((item.status === 'done' ? 'إكمال مهمة: ' : 'إرجاع مهمة للعمل: ') + item.title);
-                persist(item.status === 'done' ? 'تم تعليم المهمة كمكتملة.' : 'أُرجعت المهمة إلى قيد العمل.');
+                persist(item.status === 'done' ? 'تم تعليم المهمة كمكتملة.' : 'أُرجعت المهمة إلى قيد التنفيذ.');
                 render();
                 break;
             }
