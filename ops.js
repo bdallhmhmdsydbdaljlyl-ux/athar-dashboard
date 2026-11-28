@@ -289,7 +289,7 @@
             var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('chart') + ' إحصائيات استخدام البوت <span class="card__sub">من بيانات البوت الفعلية</span></h2></div>' + errBox('stats');
             if (!s || Array.isArray(s)) return html + loading() + '</section>';
             function box(label, val) { return '<div class="card" style="padding:14px"><p class="tiny muted" style="margin:0">' + esc(label) + '</p><p class="num" style="margin:4px 0 0;font-size:28px;font-weight:700">' + esc(val) + '</p></div>'; }
-            html += '<div class="card__body"><div class="grid grid--stats">' + box('المستخدمون', s.users_total) + box('كل الأحداث', s.events_total) + box('أحداث اليوم', s.events_today) + box('آخر ٧ أيام', s.events_7d) + box('انضموا (٧ أيام)', s.m_join || 0) + box('وقّفوا البوت (٧ أيام)', s.m_left || 0) + box('رجعوا (٧ أيام)', s.m_back || 0) + '</div>';
+            html += '<div class="card__body"><div class="grid grid--stats">' + box('المستخدمون', s.users_total) + box('كل الأحداث', s.events_total) + box('أحداث اليوم', s.events_today) + box('آخر 7 أيام', s.events_7d) + box('انضموا (7 أيام)', s.m_join || 0) + box('وقّفوا البوت (7 أيام)', s.m_left || 0) + box('رجعوا (7 أيام)', s.m_back || 0) + '</div>';
             var top = s.top_commands || [], max = top.reduce(function (m, x) { return Math.max(m, x.count); }, 1);
             html += '<h3 style="margin:18px 0 8px">أكثر الأوامر استخدامًا</h3>';
             html += top.length ? top.map(function (x) { return '<div class="row" style="gap:10px;margin:6px 0"><bdi dir="ltr" style="min-width:110px">' + esc(x.command) + '</bdi><div style="flex:1;background:var(--surface-3);border-radius:6px;height:10px"><div style="width:' + Math.round(x.count / max * 100) + '%;height:10px;border-radius:6px;background:var(--brand)"></div></div><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>';
@@ -335,7 +335,7 @@
             var c = (cache.captions || []).filter(function (x) { return x.id === id; })[0];
             if (c && navigator.clipboard) navigator.clipboard.writeText(c.body).then(function () { toast('تم نسخ الكابشن.'); }, function () { toast('تعذّر النسخ.', 'error'); });
         } else if (op === 'cap-del') {
-            A().confirm('حذف هذا الكابشن نهائيًا؟').then(function (ok) {
+            A().confirm('حذف هذا الكابشن نهائيًا؟', ((cache.captions || []).filter(function (x) { return x.id === id; })[0] || {}).title).then(function (ok) {
                 if (ok === false) return;
                 R.remove('dashboard_captions', 'id=eq.' + encodeURIComponent(id)).then(function () { toast('تم حذف الكابشن.'); loadCaptions(); }, function (er) { toast(er.message, 'error'); });
             });
