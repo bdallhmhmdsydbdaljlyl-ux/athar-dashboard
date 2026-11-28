@@ -5,6 +5,8 @@
     if (!R || !R.configured()) return;
 
     var overlay = null;
+    var fails = 0, lockUntil = 0, lockTimer = null;
+    var inerted = [];
 
     function build() {
         overlay = document.createElement('div');
@@ -26,6 +28,10 @@
             '</form>';
         document.body.appendChild(overlay);
         document.getElementById('login-form').addEventListener('submit', submit);
+        inerted = [];
+        Array.prototype.forEach.call(document.body.children, function (el) {
+            if (el !== overlay && !el.hasAttribute('inert')) { el.setAttribute('inert', ''); inerted.push(el); }
+        });
         document.getElementById('login-email').focus();
     }
 
@@ -43,6 +49,7 @@
             setError('اكتب البريد وكلمة السر.');
             return;
         }
+        if (Date.now() < lockUntil) return;
         var button = document.getElementById('login-submit');
         button.disabled = true;
         button.textContent = 'جارٍ الدخول…';
@@ -52,12 +59,29 @@
             document.dispatchEvent(new CustomEvent('athar:signed-in'));
         }, function (error) {
             setError(error.message);
-            button.disabled = false;
-            button.textContent = 'دخول';
+            fails += 1;
+            if (fails >= 3) startLock(button, Math.min(300, 5 * Math.pow(2, fails - 3)));
+            else { button.disabled = false; button.textContent = 'دخول'; }
         });
     }
 
+    function startLock(button, secs) {
+        lockUntil = Date.now() + secs * 1000;
+        clearInterval(lockTimer);
+        function tick() {
+            var left = Math.ceil((lockUntil - Date.now()) / 1000);
+            if (left <= 0) { clearInterval(lockTimer); button.disabled = false; button.textContent = 'دخول'; return; }
+            button.disabled = true;
+            button.textContent = 'انتظر ' + left + ' ث قبل المحاولة التالية';
+        }
+        tick();
+        lockTimer = setInterval(tick, 1000);
+    }
+
     function close() {
+        inerted.forEach(function (el) { el.removeAttribute('inert'); });
+        inerted = [];
+        clearInterval(lockTimer);
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
         overlay = null;
     }
