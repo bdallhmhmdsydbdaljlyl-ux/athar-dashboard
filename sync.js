@@ -46,9 +46,18 @@
             status: draft ? 'draft' : v.status, stage: draft ? v.status : '',
             source_kind: v.sourceKind || 'url', source_ref: v.sourceRef || '', sheikh: v.sheikh || '', mosque: v.mosque || '' };
     }
+    var BOT_KIND = { post_video: 'نشر فيديو', sync_channel: 'مزامنة تلاوات القناة', check_status: 'فحص حالة البوت', send_reminder: 'إرسال تذكير', schedule_set: 'تسجيل جدول الشيخ', mosques_list: 'تجميع قائمة المساجد', reminder_update: 'تعديل تذكير مستخدم', reminder_delete: 'إلغاء اشتراك تذكير', auto_upsert: 'حفظ رسالة تلقائية', auto_delete: 'حذف رسالة تلقائية', auto_toggle: 'تشغيل/إيقاف رسالة تلقائية' };
+    function botActText(r) {
+        var m = /^(.+)_(done|failed|retry)$/.exec(String(r.action || ''));
+        if (!m || !BOT_KIND[m[1]]) return null;
+        var d = r.detail || {}, name = BOT_KIND[m[1]];
+        if (m[2] === 'done') return name + ' - تمت بنجاح';
+        if (m[2] === 'failed') return name + ' - فشلت' + (d.error ? ' (' + d.error + ')' : '');
+        return name + ' - هتتعاد المحاولة تلقائيًا';
+    }
     function actIn(r) {
         var d = r.detail || {};
-        var text = d.text || (ACTION_LABEL[r.action] || r.action) + (d.title ? ': ' + d.title : '') + (d.error ? ' (' + d.error + ')' : '');
+        var text = d.text || botActText(r) || (ACTION_LABEL[r.action] || r.action) + (d.title ? ': ' + d.title : '') + (d.error ? ' (' + d.error + ')' : '');
         return { id: 'a' + r.id, at: r.at, text: text };
     }
     function sig(o) { return JSON.stringify(o); }
