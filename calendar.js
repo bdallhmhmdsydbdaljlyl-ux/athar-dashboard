@@ -19,7 +19,10 @@ const STATUS_META = {
   idea: { label: 'فكرة', cls: 'st-idea' },
   preparing: { label: 'قيد التحضير', cls: 'st-preparing' },
   ready: { label: 'جاهز', cls: 'st-ready' },
+  scheduled: { label: 'مجدول', cls: 'st-ready' },
+  publishing: { label: 'قيد النشر', cls: 'st-preparing' },
   published: { label: 'منشور', cls: 'st-published' },
+  failed: { label: 'فشل النشر', cls: 'st-idea' },
 };
 
 const PLATFORM_LABEL = {
@@ -632,7 +635,7 @@ export function mount(container, api = {}) {
 
   function formHtml(v) {
     const p = uidp;
-    const statusOptions = Object.keys(STATUS_META)
+    const statusOptions = Object.keys(STATUS_META).filter((k) => ['idea', 'preparing', 'ready', 'published'].indexOf(k) >= 0 || (v && v.status === k))
       .map((k) => `<option value="${k}"${(v ? v.status : 'idea') === k ? ' selected' : ''}>${esc(STATUS_META[k].label)}</option>`)
       .join('');
     const platformOptions = PLATFORM_ORDER
