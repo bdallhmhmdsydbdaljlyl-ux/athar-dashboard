@@ -368,8 +368,9 @@ export function mount(container, api = {}) {
         <div class="bb-stat"><span class="bb-stat__label">رسائل مخصصة</span><span class="bb-stat__value">${items.length}</span></div>
         <div class="bb-stat"><span class="bb-stat__label">مفعّلة</span><span class="bb-stat__value">${active}</span></div>
         <div class="bb-stat"><span class="bb-stat__label">جاهزة موقوفة</span><span class="bb-stat__value">${pausedBuiltins}</span></div>
-        <div class="bb-stat bb-stat--gold"><span class="bb-stat__label">آخر تحديث</span><span class="bb-stat__value" style="font-size:var(--fs-sm)">${esc(st.loadedAt ? fmtStamp(st.loadedAt) : '—')}</span></div>
+        <div class="bb-stat bb-stat--gold"><span class="bb-stat__label">آخر تحديث</span><span class="bb-stat__value" style="font-size:var(--fs-sm)">${esc(st.exists && st.loadedAt ? fmtStamp(st.loadedAt) : '—')}</span></div>
       </div>
+      ${st.exists ? '' : `<p class="bb-note" style="padding:12px 14px 0;color:var(--text-2)">الصف لسه مش موجود في القاعدة (id=3). ده طبيعي أول مرة: البوت بيقرأ من الصف ده، وأول ما تحفظ أي تغيير هنا هيتكوّن تلقائيًا.</p>`}
       <div style="padding:14px 14px 0">
         <h3 style="margin:0 0 10px;font-size:var(--fs-base)">رسائل جاهزة من البوت</h3>
         ${BUILTINS.map(builtinHTML).join('')}
