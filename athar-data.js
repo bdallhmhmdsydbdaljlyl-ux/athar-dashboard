@@ -5,8 +5,8 @@
 const STORAGE_KEY = 'athar.v1';
 
 const PRIORITIES = { high: 'عالية', med: 'متوسطة', low: 'منخفضة' };
-const TASK_STATUS = { new: 'جديدة', doing: 'قيد التنفيذ', done: 'منجزة', postponed: 'مؤجلة' };
-const VIDEO_STATUS = { idea: 'فكرة', preparing: 'قيد التحضير', ready: 'جاهزة', scheduled: 'مجدولة', publishing: 'قيد النشر', published: 'منشورة', failed: 'فشل النشر' };
+const TASK_STATUS = { new: 'جديدة', doing: 'قيد التنفيذ', done: 'مكتملة', postponed: 'مؤجلة' };
+const VIDEO_STATUS = { idea: 'فكرة', preparing: 'قيد التجهيز', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل النشر' };
 
 const CSS = `
 .athar-data{
