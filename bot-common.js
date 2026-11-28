@@ -218,8 +218,8 @@ export function arCount(n, one, two, few) {
   const v = Math.abs(Number(n) || 0);
   if (v === 1) return one;
   if (v === 2) return two;
-  if (v >= 3 && v <= 10) return few;
-  return one;
+  if (v >= 3 && v <= 10) return `${v} ${few}`;
+  return `${v} ${one}`;
 }
 
 export function fmtAgo(iso) {
