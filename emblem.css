@@ -1,0 +1,17 @@
+/* شعار أثر المجسّم: نجمة ثمانية مبثوقة بـ9 طبقات + كلمة "أثر". CSS transforms فقط. */
+.emblem3d{--s:150px;--rx:54deg;--rz:-16deg;position:relative;display:grid;place-items:center;width:100%;height:calc(var(--s)*1.15);perspective:600px;touch-action:pan-y;user-select:none}
+.emblem3d__stage{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz));transition:transform .15s ease-out}
+.emblem3d.is-idle .emblem3d__stage{animation:em-sway 9s ease-in-out infinite;transition:none}
+@keyframes em-sway{0%,100%{transform:rotateX(54deg) rotateZ(-16deg)}50%{transform:rotateX(46deg) rotateZ(14deg)}}
+.emblem3d__l,.emblem3d__em{position:absolute;inset:0;clip-path:polygon(50% 0,62% 22%,85% 15%,78% 38%,100% 50%,78% 62%,85% 85%,62% 78%,50% 100%,38% 78%,15% 85%,22% 62%,0 50%,22% 38%,15% 15%,38% 22%)}
+.emblem3d__l{transform:translateZ(calc(var(--i)*var(--s)*.029));background:linear-gradient(135deg,var(--em-g1,#d8b04a),var(--em-g2,#8a6a14));filter:brightness(calc(.55 + var(--i)*.07))}
+.emblem3d__l.is-top{background:linear-gradient(135deg,#f3d783,#c79a2c);filter:none}
+.emblem3d__em{inset:18%;transform:translateZ(calc(var(--s)*.25));background:linear-gradient(135deg,#17a070,#0f6b4b)}
+.emblem3d__word{position:absolute;inset:0;display:grid;place-items:center;transform:translateZ(calc(var(--s)*.31));font-family:var(--font-display,"Aref Ruqaa",serif);font-weight:700;font-size:calc(var(--s)*.31);line-height:1;color:#fff6d8;text-shadow:0 1px 0 #b78d28,0 2px 0 #a9801f,0 3px 0 #9a7418,0 4px 0 #8a6a14,0 7px 9px rgba(0,0,0,.35)}
+.emblem3d__floor{position:absolute;bottom:3%;width:85%;height:14%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.38),transparent 70%)}
+[data-theme="dark"] .emblem3d__floor{background:radial-gradient(rgba(0,0,0,.7),transparent 70%)}
+[data-theme="dark"] .emblem3d{filter:drop-shadow(0 0 22px rgba(216,176,74,.18))}
+/* لوجو صغير ثابت (السايدبار): من غير حركة */
+.emblem3d--mini{--s:34px;height:calc(var(--s)*1.1)}
+.emblem3d--mini .emblem3d__stage{animation:none!important}
+@media (prefers-reduced-motion:reduce){.emblem3d.is-idle .emblem3d__stage{animation:none}}
