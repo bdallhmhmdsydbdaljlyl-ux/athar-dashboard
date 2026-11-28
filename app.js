@@ -744,7 +744,9 @@
     }
 
     function placeModules(view) {
-        var slots = { calendar: 'calendar', 'athar-data': 'data' };
+        var slots = { calendar: 'calendar', 'athar-data': 'data',
+            schedule: 'schedule', mosques: 'mosques', recitations: 'recitations',
+            reminders: 'reminders', automessages: 'automessages' };
         Object.keys(hostElements).forEach(function (name) {
             var slot = view.querySelector('[data-slot="' + slots[name] + '"]');
             if (!slot) {
