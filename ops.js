@@ -289,12 +289,6 @@
         out.className = 'nav__item'; out.type = 'button'; out.setAttribute('data-ops', 'signout');
         out.innerHTML = icon('close') + '<span>تسجيل الخروج</span>';
         nav.appendChild(out);
-        var bn = document.querySelector('#bottomNav ul');
-        if (bn) {
-            var li = document.createElement('li');
-            li.innerHTML = '<a href="#/commands" data-view="commands">' + icon('clock') + 'الأوامر</a>';
-            bn.insertBefore(li, bn.lastElementChild);
-        }
     }
 
     document.addEventListener('click', function (e) {
