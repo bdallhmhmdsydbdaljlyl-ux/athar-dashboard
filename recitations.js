@@ -107,7 +107,7 @@ export function mount(container, api = {}) {
       st.sync = {
         status: 'error',
         error: status === 400
-          ? 'الخادم مش بيقبل أمر «sync_channel» بعد. محتاج تفعيله في dashboard_commands (قيد kind).'
+          ? 'الخادم مش بيقبل أمر «مزامنة القناة» بعد. محتاج تفعيله في dashboard_commands (قيد kind).'
           : ((err && err.message) || 'تعذّر إرسال طلب المزامنة.')
       };
       render();
@@ -249,7 +249,7 @@ export function mount(container, api = {}) {
             action: 'sync',
             actionLabel: 'مزامنة القناة'
           }))}
-      <p class="bb-note">المزامنة بتنفّذ نفس أمر /sync_channel في البوت، وبتحتاج البوت شغّال لتنفيذ الأمر.</p>`;
+      <p class="bb-note">المزامنة بتنفّذ نفس أمر مزامنة القناة في البوت، وبتحتاج البوت شغّال لتنفيذ الأمر.</p>`;
   }
 
   function render() {
