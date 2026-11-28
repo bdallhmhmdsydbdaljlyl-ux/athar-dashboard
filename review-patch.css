@@ -194,3 +194,8 @@
   .card__head .card__tools{flex-wrap:wrap;gap:6px;justify-content:flex-start}
   .card__head .card__tools .tiny.muted{display:none}
 }
+
+/* اسم الموقع الطويل: أثر الشيخ محمد عبد الجليل */
+.brand__name--long{font-size:1.05rem !important;line-height:1.45 !important;white-space:normal;max-inline-size:11.5em}
+.wordmark--long{font-size:2rem !important;line-height:1.5 !important;padding-block:.05em .15em}
+.login-card .wordmark--long{font-size:2.1rem !important;text-align:center}
