@@ -177,3 +177,12 @@
   .bb-row__meta { margin-top: 2px; }
   .bb-row__meta .chip { padding-block: 1px; font-size: 11px; }
 }
+
+/* حالة البوت في صفحة التذكيرات */
+.bot-pulse{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-2xs,11px);font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-2)}
+.bot-pulse::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:currentColor}
+.bot-pulse.is-live{color:var(--ok,#1a7f4b);background:color-mix(in srgb,var(--ok,#1a7f4b) 12%,transparent)}
+.bot-pulse.is-live::before{animation:botpulse 2s ease-in-out infinite}
+.bot-pulse.is-stale{color:var(--danger,#b42318);background:color-mix(in srgb,var(--danger,#b42318) 12%,transparent)}
+@keyframes botpulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.bot-pulse.is-live::before{animation:none}}
