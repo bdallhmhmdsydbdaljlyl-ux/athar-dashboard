@@ -999,7 +999,16 @@
             askConfirm('سيتم استبدال كل البيانات الحالية ببيانات الملف: ' + incoming.tasks.length + ' مهمة و' + incoming.videos.length + ' فيديو. هل تريد المتابعة؟', function () {
                 state.tasks = incoming.tasks;
                 state.videos = incoming.videos;
-                state.activity = incoming.activity.length ? incoming.activity : state.activity;
+                var seen = {};
+                var merged = [];
+                (incoming.activity || []).concat(state.activity || []).forEach(function (a) {
+                    var k = a && (a.id || (a.at + '|' + a.text));
+                    if (!k || seen[k]) return;
+                    seen[k] = 1;
+                    merged.push(a);
+                });
+                merged.sort(function (x, y) { return String(y.at || '').localeCompare(String(x.at || '')); });
+                state.activity = merged.slice(0, 150);
                 log('استيراد نسخة: ' + incoming.tasks.length + ' مهمة و' + incoming.videos.length + ' فيديو.');
                 persist('تم استيراد البيانات.');
                 render();
