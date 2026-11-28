@@ -117,7 +117,7 @@ export function mount(container, api = {}) {
     stopPolling();
     st.polling = setTimeout(async () => {
       try {
-        const rows = await remote().select(COMMANDS, `select=*&id=eq.${id}`);
+        const rows = await remote().select(COMMANDS, `select=*&id=eq.${encodeURIComponent(id)}`);
         const cmd = Array.isArray(rows) ? rows[0] : null;
         if (cmd) {
           st.sync = {
@@ -195,7 +195,7 @@ export function mount(container, api = {}) {
   }
 
   function rowHTML(r) {
-    const url = String(r.url || '');
+    const url = /^https:\/\//i.test(String(r.url || '')) ? String(r.url) : '';
     return `<li class="bb-row">
       <div class="bb-row__main">
         <p class="bb-row__title">${esc(r.title || 'بدون عنوان')}</p>
