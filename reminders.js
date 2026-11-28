@@ -89,7 +89,7 @@ export function mount(container, api = {}) {
   host.dir = 'rtl';
   container.appendChild(host);
 
-  const st = { loading: true, error: '', rows: [], query: '', loadedAt: '', sort: 'updated' };
+  const st = { loading: true, error: '', rows: [], query: '', loadedAt: '', sort: 'updated', beat: '', names: new Map(), beatSource: '' };
 
   async function load() {
     st.loading = true;
@@ -105,6 +105,15 @@ export function mount(container, api = {}) {
     try {
       const rows = await remote().select(TABLE, 'select=*&order=updated_at.desc&limit=1000');
       st.rows = (Array.isArray(rows) ? rows : []).filter(Boolean);
+      const [hb, bu, ue] = await Promise.all([
+        remote().select('bot_heartbeat', 'select=beat_at&id=eq.1').catch(() => null),
+        remote().select('bot_users', 'select=user_id,username,first_name&limit=1000').catch(() => null),
+        remote().select('usage_events', 'select=user_id,name&name=not.is.null&order=at.desc&limit=1000').catch(() => [])
+      ]);
+      st.beat = hb && hb[0] ? hb[0].beat_at : '';
+      st.names = new Map();
+      (Array.isArray(ue) ? ue : []).forEach((u) => { if (u.name && !st.names.has(String(u.user_id))) st.names.set(String(u.user_id), u.name); });
+      (Array.isArray(bu) ? bu : []).forEach((u) => { const n = u.username ? '@' + u.username : u.first_name; if (n) st.names.set(String(u.user_id), n); });
       st.loadedAt = new Date().toISOString();
       st.loading = false;
     } catch (err) {
@@ -140,7 +149,7 @@ export function mount(container, api = {}) {
     if (st.sort === 'mode') rows.sort((a, b) => String(a.mode).localeCompare(String(b.mode)));
     else rows.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
     if (!q) return rows;
-    return rows.filter((r) => String(realUserId(r) || '').includes(q) || String(r.mode || '').includes(q));
+    return rows.filter((r) => String(realUserId(r) || '').includes(q) || String(st.names.get(String(realUserId(r))) || '').includes(q) || String(r.mode || '').includes(q));
   }
 
   /* last_key الحقيقي من البوت مركّب: «موعد عادي» أو «موعد عادي_Fتاريخ الجمعة».
@@ -198,16 +207,27 @@ export function mount(container, api = {}) {
       (fri ? `<span class="bb-stamp bb-stamp--fri">${esc(fri)}</span>` : '');
   }
 
+  const agoMin = (iso) => { const m = Math.floor((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'الآن' : m < 60 ? `منذ ${m} دقيقة` : m < 1440 ? `منذ ${Math.floor(m / 60)} ساعة` : `منذ ${Math.floor(m / 1440)} يوم`; };
+  const exactT = (iso) => new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  function ownerHTML(r) {
+    const id = String(realUserId(r));
+    const n = st.names.get(id);
+    return n ? `<b>${esc(n)}</b><span class="bb-stamp bb-stamp--muted num-ltr">${esc(id)}</span>` : `<span class="num-ltr">${esc(id)}</span>`;
+  }
+  function pulseHTML() {
+    if (!st.beat) return '<span class="bot-pulse" role="status" title="جدول نبض البوت لسه ما اتفعّلش">نبض البوت غير متاح بعد</span>';
+    const live = Date.now() - new Date(st.beat) < 120000;
+    return `<span class="bot-pulse ${live ? 'is-live' : 'is-stale'}" role="status">${live ? 'البوت شغال' : 'البوت متوقف · ' + esc(agoMin(st.beat))}</span>`;
+  }
+
   function updatedHTML(r) {
-    const stamp = fmtStamp(r.updated_at);
-    const ago = fmtAgo(r.updated_at);
-    return `<span class="bb-stamp" title="${esc(r.updated_at || '')}">${esc(stamp)}</span>` +
-      (ago && ago !== '—' ? `<span class="bb-stamp bb-stamp--muted">${esc(ago)}</span>` : '');
+    if (!r.updated_at) return '<span class="bb-stamp bb-stamp--muted">—</span>';
+    return `<span class="bb-stamp" title="${esc(r.updated_at)}">${esc(exactT(r.updated_at))}</span><span class="bb-stamp bb-stamp--muted">${esc(agoMin(r.updated_at))}</span>`;
   }
 
   function rowHTML(r) {
     return `<tr>
-      <td class="num-ltr">${esc(realUserId(r))}</td>
+      <td>${ownerHTML(r)}</td>
       <td><span class="chip chip--brand">${esc(modeLabel(r.mode))}</span></td>
       <td>${esc(hourText(r))}</td>
       <td>${lastSentHTML(r)}</td>
@@ -237,7 +257,7 @@ export function mount(container, api = {}) {
         <div class="bb-stat bb-stat--gold"><span class="bb-stat__label">وصله تذكير النهارده</span><span class="bb-stat__value">${s.today}</span></div>
       </div>
       <div class="bb-bar">
-        <div class="bb-search">${icon('search')}<input class="input" type="search" data-el="q" value="${esc(st.query)}" placeholder="ابحث برقم المستخدم…" aria-label="بحث في المشتركين"></div>
+        <div class="bb-search">${icon('search')}<input class="input" type="search" data-el="q" value="${esc(st.query)}" placeholder="ابحث بالاسم أو الرقم…" aria-label="بحث في المشتركين"></div>
         <span class="bb-tag">${s.friday} على وضع «الجمعة بس»</span>
       </div>
       <div class="table-wrap">
@@ -286,7 +306,7 @@ export function mount(container, api = {}) {
       $('#rm-save').disabled = true;
       try {
         await remote().insert('dashboard_commands', { kind: 'reminder_create', payload, run_at: new Date().toISOString(), dedupe_key: crypto.randomUUID() });
-        dlg.close(); toast('أُضيف أمر التذكير. البوت ينفّذه خلال ~30 ثانية.'); setTimeout(load, 35000);
+        dlg.close(); toast('اتضاف: ' + modeLabel(mode)); setTimeout(load, 35000);
       } catch (x) { $('#rm-save').disabled = false; err((x && x.message) || 'تعذّر الحفظ.'); }
     });
   }
@@ -298,6 +318,7 @@ export function mount(container, api = {}) {
       <div class="card__head">
         <h2 class="card__title">${icon('bell')} اشتراكات التذكير <span class="card__sub">${esc(sub)}</span></h2>
         <div class="card__tools">
+          ${pulseHTML()}
           ${st.loadedAt ? `<span class="tiny muted">تحديث ${esc(fmtAgo(st.loadedAt))}</span>` : ''}
           <button class="btn btn--sm btn--primary" type="button" data-act="new">+ تذكير جديد</button>
           <button class="btn btn--sm btn--ghost" type="button" data-act="reload">${icon('pulse')} تحديث</button>
@@ -340,11 +361,12 @@ export function mount(container, api = {}) {
   const onSession = (session) => { if (!session) render(); };
   if (remote() && typeof remote().onSession === 'function') remote().onSession(onSession);
 
+  const pulseTimer = setInterval(() => { if (!st.loading && !st.error && host.isConnected) { const p = host.querySelector('.bot-pulse'); if (p) p.outerHTML = pulseHTML(); } }, 30000);
   load();
 
   return {
     refresh() { load(); },
-    unmount() { if (host.parentNode) host.parentNode.removeChild(host); }
+    unmount() { clearInterval(pulseTimer); if (host.parentNode) host.parentNode.removeChild(host); }
   };
 }
 
