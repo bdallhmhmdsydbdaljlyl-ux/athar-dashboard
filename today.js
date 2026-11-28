@@ -1,0 +1,71 @@
+/* يحقن كارت "اليوم" أعلى الرئيسية من غير ما يلمس app.js (MutationObserver على #view). قراءة فقط:
+   schedule (id=1), bot_heartbeat (id=1), reminder_subs. كل جدول بـcatch: لو ناقص الكارت يعرض "—" بدل ما يكسر. */
+(function () {
+  'use strict';
+  var R = window.AtharRemote; if (!R) return;
+  var data = { next: null, beat: '', rem: null }, host = null, tick = 0, lastFetch = 0;
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
+  var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  var two = function (n) { return AR(String(n).padStart(2, '0')); };
+  function cairoNowKey() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()); }
+  function parseTime(e) { var m = /(\d{1,2})[:.](\d{2})/.exec(String(e.time || e.title || '')); return m ? [+m[1], +m[2]] : null; }
+
+  function pickNext(entries) {
+    var today = cairoNowKey();
+    return (entries || []).filter(function (e) { return e && e.date && String(e.date) >= today; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })[0] || null;
+  }
+  function fetchAll() {
+    lastFetch = Date.now();
+    R.select('schedule', 'select=entries&id=eq.1').then(function (r) { data.next = pickNext(r && r[0] && r[0].entries); paint(); }, function () {});
+    R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { data.beat = r && r[0] ? r[0].beat_at : ''; paint(); }, function () {});
+    R.select('reminder_subs', 'select=mode,last_sent_at&order=updated_at.desc&limit=200').then(function (r) { data.rem = r || []; paint(); }, function () {});
+  }
+  function nextReminder() {
+    var best = null;
+    (data.rem || []).forEach(function (r) {
+      var m = /^every:(\d+)$/.exec(r.mode || ''); if (!m || !r.last_sent_at) return;
+      var t = new Date(r.last_sent_at).getTime() + (+m[1]) * 60000;
+      if (t < Date.now()) t += Math.ceil((Date.now() - t) / (m[1] * 60000)) * m[1] * 60000;
+      if (!best || t < best) best = t;
+    });
+    return best;
+  }
+  function cdHTML() {
+    var e = data.next; if (!e) return '';
+    var t = parseTime(e), d = new Date(e.date + 'T' + (t ? two(t[0]).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }) + ':' + String(t[1]).padStart(2, '0') : '00:00') + ':00+02:00');
+    var ms = d - Date.now();
+    if (!t) { var days = Math.round((new Date(e.date + 'T00:00:00+02:00') - new Date(cairoNowKey() + 'T00:00:00+02:00')) / 864e5); return '<div><b>' + AR(days) + '</b><small>' + (days === 0 ? 'النهارده' : days === 1 ? 'يوم (بكرة)' : 'يوم') + '</small></div>'; }
+    if (ms < 0) return '<div><b>الآن</b><small>جارٍ</small></div>';
+    var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+    return (dd ? '<div><b>' + AR(dd) + '</b><small>يوم</small></div>' : '') + '<div><b>' + two(h) + '</b><small>ساعة</small></div><div><b>' + two(mi) + '</b><small>دقيقة</small></div><div><b>' + two(se) + '</b><small>ثانية</small></div>';
+  }
+  function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? AR(m) + ' دقيقة' : AR(Math.floor(m / 60)) + ' ساعة'; }
+  function paint() {
+    if (!host || !document.body.contains(host)) return;
+    var e = data.next, nr = nextReminder(), beatMs = data.beat ? Date.now() - new Date(data.beat) : Infinity;
+    var bot = !data.beat ? '<span class="today__ok is-unknown">غير معروف</span>' : beatMs < 120000 ? '<span class="today__ok">البوت شغال</span>' : '<span class="today__ok is-stale">متوقف · منذ ' + ago(beatMs) + '</span>';
+    var wd = e ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(e.date + 'T12:00:00+02:00')) : '';
+    host.innerHTML =
+      '<div class="today__next"><p class="today__k">' + (e ? 'الموعد الجاي · ' + esc(wd) : 'جدول الشيخ') + '</p>' +
+      '<p class="today__t">' + (e ? esc(e.kind || 'موعد') + (e.title ? ' «' + esc(e.title) + '»' : '') : 'مفيش مواعيد جاية') + '</p>' +
+      '<p class="today__m">' + (e ? esc(e.mosque || '') : 'ضيف موعد من صفحة جدول الشيخ') + '</p>' + (e ? '<div class="today__cd" id="today-cd">' + cdHTML() + '</div>' : '') + '</div>' +
+      '<div class="today__row"><div class="today__c"><small>البوت</small>' + bot + '</div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? 'بعد ' + ago(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
+      '<div class="today__q"><button type="button" data-action="new-task">' + icon('plus') + 'مهمة</button><button type="button" data-action="new-video">' + icon('video') + 'فيديو</button><button type="button" data-ops="reminder">' + icon('bell') + 'تذكير</button></div>';
+  }
+  function mount() {
+    var view = document.getElementById('view'), hero = view && view.querySelector('.hero');
+    if (!hero) { host = null; return; }
+    if (view.querySelector('#today')) return;
+    host = document.createElement('section'); host.id = 'today'; host.className = 'today'; host.setAttribute('aria-label', 'اليوم');
+    hero.parentNode.insertBefore(host, hero); paint();
+    if (!lastFetch || Date.now() - lastFetch > 30000) fetchAll();
+  }
+  function start() {
+    var view = document.getElementById('view'); if (!view) return;
+    new MutationObserver(mount).observe(view, { childList: true }); mount();
+    setInterval(function () { if (document.hidden || !host) return; var cd = document.getElementById('today-cd'); if (cd) cd.innerHTML = cdHTML(); }, 1000);
+    setInterval(function () { if (!document.hidden && host) { fetchAll(); } }, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
