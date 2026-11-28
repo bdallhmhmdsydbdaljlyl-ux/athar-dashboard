@@ -76,11 +76,12 @@ export function mount(container, api = {}) {
   function groups() {
     const map = new Map();
     st.rows.forEach((r) => {
-      const name = String(r.mosque || '').trim().replace(/^مسجد(?!\s)/, 'مسجد ');
-      if (!name) return;
+      const raw = String(r.mosque || '').trim().replace(/^مسجد(?!\s)/, 'مسجد ');
+      // التسجيلات اللي ملهاش مسجد بتتجمع في مجموعة واحدة بدل ما تختفي من العدّ
+      const name = raw || 'بدون مسجد';
       const key = mosqueKey(name);
       if (!map.has(key)) {
-        map.set(key, { key, names: new Map(), items: [], series: new Map() });
+        map.set(key, { key, names: new Map(), items: [], series: new Map(), unassigned: !raw });
       }
       const g = map.get(key);
       g.names.set(name, (g.names.get(name) || 0) + 1);
@@ -94,6 +95,7 @@ export function mount(container, api = {}) {
       const topSeries = Array.from(g.series.entries()).sort((a, b) => b[1] - a[1]);
       return {
         key: g.key,
+        unassigned: !!g.unassigned,
         name: names[0] ? names[0][0] : '',
         aliases: names.length - 1,
         count: g.items.length,
