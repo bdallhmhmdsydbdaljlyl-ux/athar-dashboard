@@ -16,6 +16,7 @@
         overlay.setAttribute('aria-labelledby', 'login-title');
         overlay.innerHTML =
             '<form class="login-card" id="login-form" novalidate>' +
+            '<div class="login-emblem" id="login-emblem" aria-hidden="true"></div>' +
             '<p class="wordmark wordmark--long" aria-hidden="true">أثر الشيخ محمد عبد الجليل</p>' +
             '<h1 id="login-title" class="login-title">دخول المدير</h1>' +
             '<p class="login-sub">لوحة التحكم في بوت أثر. الدخول للمدير فقط.</p>' +
@@ -26,6 +27,8 @@
             '<p class="error-text" id="login-error" role="alert" hidden></p>' +
             '<button class="btn btn--primary" id="login-submit" type="submit">دخول</button>' +
             '</form>';
+        var le = overlay.querySelector('#login-emblem');
+        if (le && window.AtharEmblem) window.AtharEmblem(le);
         document.body.appendChild(overlay);
         document.getElementById('login-form').addEventListener('submit', submit);
         inerted = [];
