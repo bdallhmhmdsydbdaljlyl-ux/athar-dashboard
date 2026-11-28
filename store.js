@@ -298,7 +298,22 @@
             };
             reader.onload = function () {
                 try {
-                    resolve(sanitize(JSON.parse(String(reader.result))));
+                    var rawData = JSON.parse(String(reader.result));
+                    var clean = sanitize(rawData);
+                    [['tasks', ['dueAt', 'videoId']], ['videos', ['captionId']]].forEach(function (pair) {
+                        var byId = {};
+                        (rawData && Array.isArray(rawData[pair[0]]) ? rawData[pair[0]] : []).forEach(function (r) {
+                            if (r && r.id != null) byId[r.id] = r;
+                        });
+                        (clean[pair[0]] || []).forEach(function (item) {
+                            var r = byId[item.id];
+                            if (!r) return;
+                            pair[1].forEach(function (k) {
+                                if (typeof r[k] === 'string' && r[k].length <= 200) item[k] = r[k];
+                            });
+                        });
+                    });
+                    resolve(clean);
                 } catch (error) {
                     reject(new Error('الملف ليس بصيغة JSON صالحة.'));
                 }
