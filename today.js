@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = window.AtharRemote; if (!R) return;
-  var data = { next: null, beat: '', rem: null, cd: undefined }, host = null, tick = 0, lastFetch = 0;
+  var data = { next: null, beat: '', beatFresh: false, rem: null, cd: undefined }, host = null, tick = 0, lastFetch = 0;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -18,7 +18,7 @@
   function fetchAll() {
     lastFetch = Date.now();
     R.select('schedule', 'select=entries&id=eq.1').then(function (r) { data.next = pickNext(r && r[0] && r[0].entries); paint(); }, function () {});
-    R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { data.beat = r && r[0] ? r[0].beat_at : ''; paint(); }, function () {});
+    R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { data.beat = r && r[0] ? r[0].beat_at : ''; data.beatFresh = true; paint(); }, function () { data.beatFresh = true; paint(); });
     R.select('khutba_config', 'select=data&id=eq.7').then(function (r) { data.cd = r && r[0] && r[0].data ? r[0].data : null; paint(); }, function () { data.cd = null; paint(); });
     R.select('reminder_subs', 'select=mode,last_sent_at&order=updated_at.desc&limit=200').then(function (r) { data.rem = r || []; paint(); }, function () {});
   }
@@ -56,7 +56,7 @@
   function paint() {
     if (!host || !document.body.contains(host)) return;
     var e = data.next, nr = nextReminder(), beatMs = data.beat ? Date.now() - new Date(data.beat) : Infinity;
-    var bot = !data.beat ? '<span class="today__ok is-unknown">غير معروف</span>' : beatMs < 120000 ? '<span class="today__ok">البوت شغال</span>' : '<span class="today__ok is-stale">متوقف · منذ ' + ago(beatMs) + '</span>';
+    var bot = !data.beatFresh ? '<span class="today__ok is-unknown">بيتأكد من حالة البوت…</span>' : !data.beat ? '<span class="today__ok is-unknown">غير معروف</span>' : beatMs < 120000 ? '<span class="today__ok">البوت شغال</span>' : '<span class="today__ok is-stale">متوقف · منذ ' + ago(beatMs) + '</span>';
     var wd = e ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(e.date + 'T12:00:00+02:00')) : '';
     host.innerHTML =
       '<div class="today__next"><p class="today__k">' + (e ? 'الموعد الجاي · ' + esc(wd) : 'جدول الشيخ') + '</p>' +
@@ -71,6 +71,7 @@
     if (!hero) { host = null; return; }
     if (view.querySelector('#today')) return;
     host = document.createElement('section'); host.id = 'today'; host.className = 'today'; host.setAttribute('aria-label', 'اليوم');
+    if (!lastFetch || Date.now() - lastFetch > 30000) { data.beat = ''; data.beatFresh = false; }
     hero.parentNode.insertBefore(host, hero); paint();
     if (!lastFetch || Date.now() - lastFetch > 30000) fetchAll();
   }
