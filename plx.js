@@ -12,8 +12,8 @@
       if (h) { h.style.setProperty('--px', nx.toFixed(2)); h.style.setProperty('--py', ny.toFixed(2)); }
     });
   }
-  document.addEventListener('pointermove', function (e) { set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
-  window.addEventListener('deviceorientation', function (e) {
+  document.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
+  if (!matchMedia('(pointer: coarse)').matches) window.addEventListener('deviceorientation', function (e) {
     if (e.gamma == null || document.hidden) return;
     set(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30)));
   }, { passive: true });
