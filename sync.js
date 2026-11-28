@@ -158,6 +158,7 @@
     }
 
     S.save = function (state) {
+        S.pending = null;
         if (!started || !R.signedIn()) return true;
         var ops = pushDiff(state);
         if (!ops.length) return true;
@@ -166,12 +167,15 @@
             return ops.reduce(function (p, op) { return p.then(op); }, Promise.resolve());
         }).then(function () {
             busy -= 1;
+            return true;
         }, function (error) {
             busy -= 1;
             toast('لم يُحفظ التغيير في قاعدة البيانات: ' + error.message, 'error');
             lastSig = '';
             refresh(true);
+            return false;
         });
+        S.pending = queue;
         return true;
     };
 
