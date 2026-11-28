@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = window.AtharRemote; if (!R) return;
-  var data = { next: null, beat: '', rem: null }, host = null, tick = 0, lastFetch = 0;
+  var data = { next: null, beat: '', rem: null, cd: undefined }, host = null, tick = 0, lastFetch = 0;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -19,6 +19,7 @@
     lastFetch = Date.now();
     R.select('schedule', 'select=entries&id=eq.1').then(function (r) { data.next = pickNext(r && r[0] && r[0].entries); paint(); }, function () {});
     R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { data.beat = r && r[0] ? r[0].beat_at : ''; paint(); }, function () {});
+    R.select('khutba_config', 'select=data&id=eq.7').then(function (r) { data.cd = r && r[0] && r[0].data ? r[0].data : null; paint(); }, function () { data.cd = null; paint(); });
     R.select('reminder_subs', 'select=mode,last_sent_at&order=updated_at.desc&limit=200').then(function (r) { data.rem = r || []; paint(); }, function () {});
   }
   function nextReminder() {
@@ -43,6 +44,15 @@
   function unit(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? AR(n) + ' ' + few : AR(n) + ' ' + many; }
   function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? unit(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : unit(Math.floor(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة'); }
   function inT(ms) { var t = ago(ms); return t === 'الآن' ? 'بعد أقل من دقيقة' : 'بعد ' + t; }
+  function cdStatus() {
+    var c = data.cd;
+    if (c === undefined) return '…';
+    if (!c) return 'غير معروف';
+    var last = c.msg && c.msg.date ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' }).format(new Date(c.msg.date + 'T12:00:00+02:00')) : '';
+    var st = c.enabled ? 'مفعّل' : 'مقفول';
+    var tail = !c.msg ? 'لسه ما اشتغلش' : (c.msg.finished ? 'آخر مرة اشتغل ' + last : 'شغّال دلوقتي (' + last + ')');
+    return st + ' · ' + tail;
+  }
   function paint() {
     if (!host || !document.body.contains(host)) return;
     var e = data.next, nr = nextReminder(), beatMs = data.beat ? Date.now() - new Date(data.beat) : Infinity;
@@ -53,6 +63,7 @@
       '<p class="today__t">' + (e ? esc(e.kind || 'موعد') + (e.title ? ' «' + esc(e.title) + '»' : '') : 'مفيش مواعيد جاية') + '</p>' +
       '<p class="today__m">' + (e ? esc(e.mosque || '') : 'ضيف موعد من صفحة جدول الشيخ') + '</p>' + (e ? '<div class="today__cd" id="today-cd">' + cdHTML() + '</div>' : '') + '</div>' +
       '<div class="today__row"><div class="today__c"><small>البوت</small>' + bot + '</div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
+      '<p class="today__m" id="today-cdstat" style="margin:8px 2px 0">عدّاد الجمعة: ' + esc(cdStatus()) + '</p>' +
       '<div class="today__q"><button type="button" data-action="new-task">' + icon('plus') + 'مهمة</button><button type="button" data-action="new-video">' + icon('video') + 'فيديو</button><button type="button" data-ops="reminder">' + icon('bell') + 'تذكير</button></div>';
   }
   function mount() {
