@@ -46,11 +46,14 @@
             .replace(/'/g, '&#39;');
     }
 
-    var ICON_ALIAS = { chart: 'trend-up', activity: 'clock', grip: 'more', upload: 'inbox', next: 'chevron-left', prev: 'chevron-right' };
+    var ICON_ALIAS = {
+        chart: 'chart', activity: 'pulse', grip: 'drag', upload: 'upload', next: 'chevron-start', prev: 'chevron-start',
+        spark: 'sparkle', alert: 'bug', edit: 'pencil', 'check-circle': 'check', more: 'more', tag: 'tag'
+    };
 
     function icon(name, extraClass) {
         var id = ICON_ALIAS[name] || name;
-        return '<svg class="' + (extraClass || 'icon') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
+        return '<svg class="' + (extraClass || 'icon') + '" aria-hidden="true"><use href="#i-' + id + '"></use></svg>';
     }
 
     function startOfMonth(date) {
@@ -109,20 +112,16 @@
     function toast(message, kind) {
         var box = $('#toasts');
         if (!box) return;
-        var tone = kind === 'error' ? 'error' : kind === 'warn' ? 'gold' : kind === 'info' ? 'info' : 'success';
-        var glyph = tone === 'success' ? 'check' : tone === 'error' ? 'alert' : tone === 'gold' ? 'info' : 'info';
+        var tone = kind === 'error' ? 'err' : kind === 'warn' ? 'gold' : 'ok';
         var node = document.createElement('div');
         node.className = 'toast toast--' + tone;
-        node.setAttribute('role', tone === 'error' ? 'alert' : 'status');
-        node.innerHTML = '<span class="toast__icon">' + icon(glyph, 'icon icon--sm') + '</span>' +
-            '<div><div class="toast__title">' + escapeHtml(message) + '</div></div>';
+        node.setAttribute('role', tone === 'err' ? 'alert' : 'status');
+        node.innerHTML = icon(tone === 'err' ? 'close' : 'check', 'icon icon--sm') + '<span></span>';
+        node.querySelector('span').textContent = message;
+        box.innerHTML = '';
         box.appendChild(node);
         window.setTimeout(function () {
-            node.style.opacity = '0';
-            node.style.transition = 'opacity .2s ease';
-            window.setTimeout(function () {
-                node.remove();
-            }, 220);
+            if (node.parentNode) node.remove();
         }, 3000);
     }
 
@@ -171,7 +170,7 @@
         if (window.location.hash !== hash) {
             window.history.replaceState(null, '', hash);
         }
-        $$('#nav .nav__item, #bottomNav .bottom-nav__item').forEach(function (link) {
+        $$('#nav .nav__item, #bottomNav [data-view]').forEach(function (link) {
             var active = link.getAttribute('data-view') === view;
             link.classList.toggle('is-active', active);
             if (active) link.setAttribute('aria-current', 'page');
@@ -242,11 +241,11 @@
 
     /* ===== العرض ===== */
     var VIEW_META = {
-        home: ['لوحة التحكم', 'نظرة سريعة على المهام والمحتوى'],
-        bot: ['مهام أثر', 'أفكار وأخطاء وتحديثات البوت'],
-        videos: ['الفيديوهات', 'جدولة النشر وكابشنات القناة'],
-        activity: ['سجل النشاط', 'كل ما تغيّر على اللوحة'],
-        search: ['نتائج البحث', 'بحث في المهام والفيديوهات']
+        home: ['نظرة عامة', 'أهلاً بك، عبدالله'],
+        bot: ['بوت أثر', 'مهام بوت أثر'],
+        videos: ['الفيديوهات', 'الفيديوهات والكابشنات'],
+        activity: ['سجل النشاط', 'سجل النشاط'],
+        search: ['نتائج البحث', 'نتائج البحث']
     };
 
     function render(options) {
@@ -261,8 +260,8 @@
         var meta = VIEW_META[ui.view] || VIEW_META.home;
         var titleEl = $('#topbar-title');
         var crumbEl = $('#topbar-crumb');
-        if (titleEl) titleEl.textContent = meta[0];
-        if (crumbEl) crumbEl.textContent = ui.view === 'search' && ui.search ? '«' + ui.search + '»' : meta[1];
+        if (titleEl) titleEl.textContent = meta[1];
+        if (crumbEl) crumbEl.textContent = ui.view === 'search' && ui.search ? 'بحث: «' + ui.search + '»' : meta[0];
 
         var html = '';
         if (ui.view === 'home') html = viewHome(counts);
@@ -279,105 +278,139 @@
         if (search && search.value !== ui.search) search.value = ui.search;
     }
 
-    function pageHead(title, subtitle, actions) {
-        return '<div class="page-head"><div><h1 class="page-title">' + escapeHtml(title) + '</h1>' +
-            (subtitle ? '<p class="page-sub">' + escapeHtml(subtitle) + '</p>' : '') + '</div>' +
-            (actions ? '<div class="page-head__actions">' + actions + '</div>' : '') + '</div>';
+    function heroHTML(counts) {
+        var open = state.tasks.filter(function (task) {
+            return task.status !== 'done';
+        }).length;
+        return '<section class="hero" aria-labelledby="heroTitle">' +
+            '<div class="hero__copy">' +
+            '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر · مهام ومحتوى</span>' +
+            '<p class="wordmark" aria-hidden="true">أثر</p>' +
+            '<h2 class="hero__title" id="heroTitle">أثرٌ يبقى: مهامك ومحتواك ومواعيدك في مكان واحد</h2>' +
+            '<p class="hero__lede hide-sm">من فكرة تطوير في البوت إلى كابشن جاهز للنشر، كل شيء محفوظ على جهازك مع نسخة احتياطية تفتحها في أي وقت.</p>' +
+            '<div class="hero__actions">' +
+            '<button class="btn btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button>' +
+            '<button class="btn btn--gold" type="button" data-action="new-video">' + icon('video', 'icon') + 'جدولة فيديو</button>' +
+            '<button class="btn btn--ghost hide-sm" type="button" data-action="export">' + icon('download', 'icon') + 'نسخة احتياطية</button>' +
+            '</div>' +
+            '<div class="hero__meta">' +
+            '<div>' + icon('shield', 'icon icon--sm') + ' البيانات محفوظة على جهازك</div>' +
+            '<div>' + icon('video', 'icon icon--sm') + ' <b>' + counts.scheduled + '</b> فيديوهات مجدولة</div>' +
+            '<div class="hide-sm">' + icon('tasks', 'icon icon--sm') + ' <b>' + open + '</b> ' + plural(open, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') + '</div>' +
+            '</div></div>' +
+            '<div class="hero__art" aria-hidden="true"><span class="star3d__shadow"></span>' +
+            '<div class="star3d"><div class="star3d__disc">' +
+            '<div class="star3d__layer" style="--i:0"></div><div class="star3d__layer" style="--i:1"></div>' +
+            '<div class="star3d__layer" style="--i:2"></div><div class="star3d__layer" style="--i:3"></div>' +
+            '<div class="star3d__layer" style="--i:4"></div><div class="star3d__layer" style="--i:5"></div>' +
+            '<div class="star3d__layer" style="--i:6"></div><div class="star3d__layer" style="--i:7"></div>' +
+            '</div></div></div></section>';
     }
 
-    function statCard(label, value, iconName, tone, foot) {
-        return '<article class="stat ' + (tone || '') + '">' +
-            '<div class="stat__top"><span class="stat__label">' + escapeHtml(label) + '</span>' +
-            '<span class="stat__tile' + (tone === 'stat--gold' ? ' stat__tile--gold' : '') + '">' + icon(iconName, 'icon') + '</span></div>' +
-            '<div class="stat__value">' + value + '</div>' +
-            (foot || '') + '</article>';
+    function statHTML(iconName, deltaText, deltaClass, label, value, barPercent, gold) {
+        return '<article class="stat"><div class="stat__top">' +
+            '<span class="stat__icon' + (gold ? ' stat__icon--gold' : '') + '">' + icon(iconName, 'icon icon--sm') + '</span>' +
+            '<span class="spacer"></span>' +
+            '<span class="delta ' + (deltaClass || 'delta--flat') + '">' + escapeHtml(deltaText) + '</span></div>' +
+            '<p class="stat__label">' + escapeHtml(label) + '</p>' +
+            '<p class="stat__value num">' + value + '</p>' +
+            '<div class="stat__bar' + (gold ? ' stat__bar--gold' : '') + '"><span style="--v:' + barPercent + '%"></span></div></article>';
     }
 
     function emptyState(iconName, title, body, actionLabel, actionName) {
-        return '<div class="empty"><div class="empty__icon">' + icon(iconName, 'icon') + '</div>' +
-            '<h3 class="empty__title">' + escapeHtml(title) + '</h3><p class="empty__text">' + escapeHtml(body) + '</p>' +
-            (actionLabel ? '<button class="btn btn--gold" type="button" data-action="' + actionName + '">' + icon('plus', 'icon icon--sm') + escapeHtml(actionLabel) + '</button>' : '') +
+        return '<div class="empty"><span class="empty__art">' + icon(iconName, 'icon icon--lg') + '</span>' +
+            '<p class="empty__title">' + escapeHtml(title) + '</p><p class="empty__text">' + escapeHtml(body) + '</p>' +
+            (actionLabel ? '<button class="btn btn--gold btn--sm" type="button" data-action="' + actionName + '">' + icon('plus', 'icon') + escapeHtml(actionLabel) + '</button>' : '') +
             '</div>';
     }
 
-    function upItem(time, title, metaText, tone, badgeText) {
-        return '<div class="up__item"><span class="up__time">' + escapeHtml(time) + '</span>' +
-            '<span class="up__bar' + (tone ? ' up__bar--' + tone : '') + '"></span>' +
-            '<div><div class="up__title">' + escapeHtml(title) + '</div>' +
-            '<div class="up__meta">' + escapeHtml(metaText) + '</div></div>' +
-            (badgeText ? badgeText : '') + '</div>';
+    function taskRow(task) {
+        var done = task.status === 'done';
+        return '<li class="list__row' + (done ? ' is-done' : '') + '" draggable="true" data-task-id="' + escapeHtml(task.id) + '">' +
+            '<button class="check' + (done ? ' is-checked' : '') + '" type="button" aria-pressed="' + done + '" aria-label="' + (done ? 'إلغاء تعليم المهمة كمكتملة' : 'تعليم المهمة كمكتملة') + '" data-action="toggle-task" data-id="' + escapeHtml(task.id) + '">' +
+            icon('check', 'icon') + '</button>' +
+            '<div class="list__body">' +
+            '<p class="list__title">' + escapeHtml(task.title) +
+            (task.details ? '<span class="task-details">' + escapeHtml(task.details) + '</span>' : '') + '</p>' +
+            '<div class="list__meta">' + priorityBadge(task.priority) + statusBadge(task.status, TASK_STATUS) + typeBadge(task.type) +
+            '<time>' + escapeHtml(relativeTime(task.updatedAt)) + '</time></div>' +
+            '</div>' +
+            '<div class="row__actions">' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="edit-task" data-id="' + escapeHtml(task.id) + '" aria-label="تعديل المهمة">' + icon('pencil', 'icon icon--sm') + '</button>' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="delete-task" data-id="' + escapeHtml(task.id) + '" aria-label="حذف المهمة">' + icon('trash', 'icon icon--sm') + '</button>' +
+            '</div></li>';
+    }
+
+    function videoListRow(video) {
+        var captionReady = Boolean(video.caption);
+        return '<li class="list__row" style="grid-template-columns:minmax(0,1fr) auto">' +
+            '<div class="list__body"><p class="list__title">' + escapeHtml(video.title) + '</p>' +
+            '<div class="list__meta"><span class="chip chip--brand">' + escapeHtml(video.platform) + '</span>' +
+            statusBadge(video.status, VIDEO_STATUS) +
+            '<time>' + escapeHtml(formatDay(video.publishDate)) + '</time></div></div>' +
+            '<button class="copy-btn" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '"' + (captionReady ? '' : ' disabled') + '>' +
+            icon('copy', 'icon') + '<span>نسخ</span></button>' +
+            '</li>';
     }
 
     function viewHome(counts) {
         var feed = state.activity.slice(0, 5);
-        var next = upcomingVideos(4);
-        var open = state.tasks.filter(function (task) {
-            return task.status === 'new' || task.status === 'doing';
+        var next = upcomingVideos(3);
+        var openTasks = state.tasks.filter(function (task) {
+            return task.status !== 'done';
         }).sort(function (a, b) {
             var rank = { high: 0, med: 1, low: 2 };
             return (rank[a.priority] || 1) - (rank[b.priority] || 1);
-        }).slice(0, 5);
+        }).slice(0, 6);
 
-        var html = pageHead('أهلاً بك، عبدالله',
-            weekdayFmt.format(new Date()) + ' · عندك ' + open.length + ' ' + plural(open.length, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') +
-            ' و' + counts.scheduled + ' ' + plural(counts.scheduled, 'فيديو مجدول', 'فيديوهان مجدولان', 'فيديوهات مجدولة') + '.',
-            '<button class="btn btn--outline" type="button" data-action="export">' + icon('download', 'icon icon--sm') + 'تصدير نسخة</button>' +
-            '<button class="btn btn--primary" type="button" data-action="new">' + icon('plus', 'icon icon--sm') + 'إضافة جديد</button>');
+        var html = heroHTML(counts);
 
-        html += '<section class="stats" aria-label="ملخص سريع">' +
-            statCard('إجمالي المهام', counts.total, 'bot', '', '<div class="stat__foot"><span>' + counts.new + ' جديدة</span></div>') +
-            statCard('مكتملة', counts.done + ' <small>من ' + counts.total + '</small>', 'check-circle', '',
-                '<div class="progress"><div class="progress__bar" style="inline-size:' + counts.percent + '%"></div></div>' +
-                '<div class="stat__foot"><span>' + counts.percent + '٪ من المهام</span><span class="num" style="margin-inline-start:auto">' + counts.done + '</span></div>') +
-            statCard('قيد العمل', counts.doing, 'clock', '', '<div class="stat__foot"><span>جارية الآن</span></div>') +
-            statCard('مؤجلة', counts.postponed, 'alert', '', '<div class="stat__foot"><span>بانتظار قرار</span></div>') +
-            statCard('فيديوهات مجدولة', counts.scheduled, 'video', '', '<div class="stat__foot"><span>' + counts.videos + ' فيديو في المكتبة</span></div>') +
-            statCard('نسبة الإنجاز', counts.percent + '<small>%</small>', 'trend-up', 'stat--gold', '<div class="stat__foot"><span>من إجمالي المهام</span></div>') +
+        html += '<section class="grid grid--stats" aria-label="إحصائيات سريعة">' +
+            statHTML('tasks', 'الإجمالي', 'delta--flat', 'إجمالي المهام', counts.total, counts.total ? 100 : 0, false) +
+            statHTML('check', counts.percent + '%', 'delta--up', 'مكتملة', counts.done, counts.percent, false) +
+            statHTML('clock', 'جارية الآن', 'delta--flat', 'قيد التنفيذ', counts.doing, counts.total ? Math.round(counts.doing / counts.total * 100) : 0, true) +
+            statHTML('calendar', 'بانتظار قرار', 'delta--down', 'مؤجلة', counts.postponed, counts.total ? Math.round(counts.postponed / counts.total * 100) : 0, true) +
+            statHTML('video', counts.videos + ' في المكتبة', 'delta--up', 'فيديوهات مجدولة', counts.scheduled, counts.videos ? Math.round(counts.scheduled / counts.videos * 100) : 0, true) +
             '</section>';
 
-        html += '<div class="grid-2">';
+        html += '<section class="grid grid--main">';
 
-        html += '<section class="card"><div class="card__head"><div><h2 class="card__title">أحدث التحديثات</h2>' +
-            '<div class="card__sub">آخر ما أُضيف أو عُدّل</div></div>' +
-            '<div class="card__actions"><button class="btn btn--ghost btn--sm" type="button" data-action="go" data-view="activity">السجل كامل</button></div></div>' +
-            '<div class="card__body">' +
-            (feed.length ? '<div class="up">' + feed.map(function (item, index) {
-                return upItem(relativeTime(item.at), item.text, dateFmt.format(new Date(item.at)), index === 0 ? '' : 'info');
-            }).join('') + '</div>'
-                : emptyState('clock', 'لا تحديثات بعد', 'كل إضافة أو تعديل سيظهر هنا تلقائياً.')) +
-            '</div></section>';
+        html += '<article class="card"><div class="card__head"><h2 class="card__title">' + icon('bot', 'icon') +
+            ' مهام بوت أثر <span class="card__sub">' + openTasks.length + ' مفتوحة</span></h2>' +
+            '<div class="card__tools"><button class="btn btn--sm btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button></div></div>' +
+            '<div class="card__body card__body--flush">' +
+            (openTasks.length ? '<ul class="list">' + openTasks.map(taskRow).join('') + '</ul>'
+                : emptyState('check', 'كل المهام مكتملة', 'ما في مهام مفتوحة الآن. أضف فكرة جديدة لما تجهز.', 'إضافة مهمة', 'new-task')) +
+            '</div>' +
+            '<div class="card__foot"><span class="ring ring--sm" style="--p:' + counts.percent + '" aria-hidden="true"><span class="ring__value">' + counts.percent + '<small>%</small></span></span>' +
+            '<span class="muted">تم إنجاز <b style="color:var(--text)">' + counts.done + '</b> من <b style="color:var(--text)">' + counts.total + '</b> مهمة</span>' +
+            '<span class="spacer"></span>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-action="go" data-view="bot">عرض الكل</button></div></article>';
 
-        html += '<section class="card"><div class="card__head"><div><h2 class="card__title">التالي في النشر</h2>' +
-            '<div class="card__sub">فيديوهات بموعد قادم</div></div>' +
-            '<div class="card__actions"><button class="btn btn--ghost btn--sm" type="button" data-action="go" data-view="videos">الفيديوهات</button></div></div>' +
-            '<div class="card__body">' +
-            (next.length ? '<div class="up">' + next.map(function (video) {
-                return upItem(formatDay(video.publishDate), video.title, video.platform + ' · ' + VIDEO_STATUS[video.status], 'gold',
-                    '<span class="badge badge--gold" style="margin-inline-start:auto">' + escapeHtml(VIDEO_STATUS[video.status]) + '</span>');
-            }).join('') + '</div>'
-                : emptyState('calendar', 'لا نشر مجدول', 'أضف فيديو بتاريخ نشر ليظهر هنا.')) +
-            '<hr class="divider">' +
-            '<div class="row row--between"><span class="tiny muted">إنجاز المهام</span><span class="tiny num" style="font-weight:700">' + counts.done + ' / ' + counts.total + '</span></div>' +
-            '<div class="progress" style="margin-block-start:8px"><div class="progress__bar progress__bar--gold" style="inline-size:' + counts.percent + '%"></div></div>' +
-            '</div></section>';
+        html += '<article class="card"><div class="card__head"><h2 class="card__title">' + icon('video', 'icon') + ' الفيديوهات القادمة</h2>' +
+            '<div class="card__tools"><button class="btn btn--ghost btn--sm" type="button" data-action="go" data-view="videos">عرض الكل</button></div></div>' +
+            '<div class="card__body card__body--flush">' +
+            (next.length ? '<ul class="list">' + next.map(videoListRow).join('') + '</ul>'
+                : emptyState('video', 'لا نشر مجدول', 'أضف فيديو بتاريخ نشر ليظهر هنا.', 'إضافة فيديو', 'new-video')) +
+            '</div>' +
+            '<div class="card__foot">' + icon('bell', 'icon icon--sm') +
+            '<span class="muted">' + plural(counts.scheduled, 'فيديو مجدول', 'فيديوهان مجدولان', 'فيديوهات مجدولة') + '</span>' +
+            '<span class="spacer"></span><button class="btn btn--sm btn--outline" type="button" data-action="new-video">إضافة فيديو</button></div></article>';
 
-        html += '</div>';
+        html += '</section>';
 
-        html += '<section class="card"><div class="card__head"><div><h2 class="card__title">مهام تحتاج انتباهك</h2>' +
-            '<div class="card__sub">مرتبة حسب الأولوية</div></div>' +
-            '<div class="card__actions"><button class="btn btn--outline btn--sm" type="button" data-action="new-task">' + icon('plus', 'icon icon--sm') + 'مهمة</button></div></div>' +
-            (open.length
-                ? '<div class="table-wrap"><table class="table table--cards"><thead><tr><th>المهمة</th><th>الأولوية</th><th>الحالة</th><th>آخر تعديل</th><th><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
-                open.map(function (task) {
-                    return '<tr><td><div class="cell-title">' + escapeHtml(task.title) + '</div>' +
-                        '<div class="cell-sub">' + escapeHtml(TASK_TYPES[task.type] || 'مهمة') + '</div></td>' +
-                        '<td data-label="الأولوية">' + priorityBadge(task.priority) + '</td>' +
-                        '<td data-label="الحالة">' + statusBadge(task.status, TASK_STATUS) + '</td>' +
-                        '<td data-label="آخر تعديل"><span class="cell-sub">' + escapeHtml(relativeTime(task.updatedAt)) + '</span></td>' +
-                        '<td class="cell-actions"><button class="icon-btn" type="button" data-action="edit-task" data-id="' + escapeHtml(task.id) + '" aria-label="تعديل المهمة">' + icon('edit', 'icon icon--sm') + '</button></td></tr>';
-                }).join('') + '</tbody></table></div>'
-                : emptyState('check-circle', 'كل المهام مكتملة', 'ما في مهام مفتوحة الآن. أضف فكرة جديدة لما تجهز.')) +
-            '</section>';
+        html += '<section class="grid grid--side">' +
+            '<article class="card"><div class="card__head"><h2 class="card__title">' + icon('calendar', 'icon') + ' التقويم</h2>' +
+            '<div class="card__tools">' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="cal-prev" aria-label="الشهر السابق" style="transform:scaleX(-1)">' + icon('chevron-start', 'icon icon--sm') + '</button>' +
+            '<button class="btn btn--outline btn--sm" type="button" data-action="cal-today">اليوم</button>' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="cal-next" aria-label="الشهر التالي">' + icon('chevron-start', 'icon icon--sm') + '</button>' +
+            '</div></div><div class="card__body">' + calendarHTML() + '</div>' +
+            '<div class="card__foot"><span class="row" style="gap:6px"><span class="chip__dot" style="background:var(--brand)"></span><span class="muted">فيديوهات</span></span>' +
+            '<span class="row" style="gap:6px;margin-inline-start:14px"><span class="chip__dot" style="background:var(--gold)"></span><span class="muted">منشورة</span></span></div></article>' +
+            '<article class="card"><div class="card__head"><h2 class="card__title">' + icon('pulse', 'icon') + ' آخر التحديثات</h2>' +
+            '<div class="card__tools"><span class="chip chip--outline">اليوم</span></div></div>' +
+            '<div class="card__body">' + timelineHTML(feed) + '</div></article></section>';
 
         return html;
     }
@@ -392,53 +425,35 @@
         });
     }
 
-    function taskCard(task) {
-        return '<article class="task-card' + (task.status === 'done' ? ' is-done' : '') + '" draggable="true" data-task-id="' + escapeHtml(task.id) + '">' +
-            '<button class="task-card__grip" type="button" aria-label="اسحب لإعادة الترتيب" tabindex="-1">' + icon('more', 'icon icon--sm') + '</button>' +
-            '<div class="task-card__main">' +
-            '<div class="task-card__title">' + escapeHtml(task.title) + '</div>' +
-            (task.details ? '<div class="task-card__details">' + escapeHtml(task.details) + '</div>' : '') +
-            '<div class="task-card__badges">' + typeBadge(task.type) + priorityBadge(task.priority) + statusBadge(task.status, TASK_STATUS) + '</div>' +
-            '<div class="task-card__meta">أُنشئت ' + escapeHtml(relativeTime(task.createdAt)) + ' · آخر تعديل ' + escapeHtml(relativeTime(task.updatedAt)) + '</div>' +
-            '</div>' +
-            '<div class="task-card__actions">' +
-            '<button class="icon-btn" type="button" data-action="toggle-task" data-id="' + escapeHtml(task.id) + '" aria-label="' + (task.status === 'done' ? 'إرجاع إلى قيد العمل' : 'تعليم كمكتمل') + '" title="' + (task.status === 'done' ? 'إرجاع إلى قيد العمل' : 'تعليم كمكتمل') + '">' + icon('check', 'icon icon--sm') + '</button>' +
-            '<button class="icon-btn" type="button" data-action="edit-task" data-id="' + escapeHtml(task.id) + '" aria-label="تعديل المهمة" title="تعديل">' + icon('edit', 'icon icon--sm') + '</button>' +
-            '<button class="icon-btn task-card__del" type="button" data-action="delete-task" data-id="' + escapeHtml(task.id) + '" aria-label="حذف المهمة" title="حذف">' + icon('trash', 'icon icon--sm') + '</button>' +
-            '</div></article>';
-    }
-
     function viewBot() {
         var counts = { all: state.tasks.length, new: 0, doing: 0, done: 0, postponed: 0 };
         state.tasks.forEach(function (task) {
             counts[task.status] = (counts[task.status] || 0) + 1;
         });
         var list = filteredTasks();
-        var chips = [['all', 'الكل'], ['new', 'جديد'], ['doing', 'قيد العمل'], ['done', 'مكتمل'], ['postponed', 'مؤجل']].map(function (pair) {
-            return '<button class="chip' + (ui.botStatus === pair[0] ? ' chip--active' : '') + '" type="button" data-action="bot-status" data-value="' + pair[0] + '">' +
-                pair[1] + ' <span class="badge badge--plain badge--todo">' + (counts[pair[0]] || 0) + '</span></button>';
+        var segs = [['all', 'الكل'], ['new', 'جديدة'], ['doing', 'قيد التنفيذ'], ['done', 'مكتملة'], ['postponed', 'مؤجلة']].map(function (pair) {
+            return '<button type="button" aria-pressed="' + (ui.botStatus === pair[0]) + '" data-action="bot-status" data-value="' + pair[0] + '">' + pair[1] + '</button>';
         }).join('');
 
-        var html = pageHead('مهام بوت أثر', 'أفكار التطوير والأخطاء والتحديثات المطلوبة، بأولوياتها وحالتها.',
-            '<button class="btn btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon icon--sm') + 'مهمة جديدة</button>');
-
-        html += '<div class="toolbar"><div class="chips">' + chips + '</div><span class="spacer"></span>' +
-            '<div class="field-inline"><label class="sr-only" for="bot-priority">تصفية بالأولوية</label>' +
-            '<select class="select" id="bot-priority" data-action="bot-priority">' +
+        var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('bot', 'icon') + ' مهام بوت أثر <span class="card__sub">' +
+            list.length + ' ' + plural(list.length, 'مهمة', 'مهمتان', 'مهام') + '</span></h2>' +
+            '<div class="card__tools"><div class="seg" role="group" aria-label="تصفية بالحالة">' + segs + '</div>' +
+            '<select class="select" data-action="bot-priority" aria-label="تصفية بالأولوية" style="min-inline-size:130px">' +
             '<option value="all"' + (ui.botPriority === 'all' ? ' selected' : '') + '>كل الأولويات</option>' +
             Object.keys(PRIORITIES).map(function (key) {
                 return '<option value="' + key + '"' + (ui.botPriority === key ? ' selected' : '') + '>' + escapeHtml(PRIORITIES[key]) + '</option>';
-            }).join('') + '</select></div></div>';
-
-        if (!list.length) {
-            html += '<section class="card">' + (state.tasks.length
-                ? emptyState('search', 'لا نتائج بهذه الفلاتر', 'جرّب حالة أو أولوية أخرى، أو امسح البحث.', 'إظهار الكل', 'clear-bot-filters')
-                : emptyState('bot', 'لا مهام بعد', 'أضف أول فكرة تطوير أو خطأ يصادفك في البوت.', 'إضافة مهمة', 'new-task')) + '</section>';
-        } else {
-            html += '<section class="card"><div class="card__head"><div><h2 class="card__title">' + list.length + ' ' +
-                plural(list.length, 'مهمة', 'مهمتان', 'مهام') + '</h2><div class="card__sub">اسحب من المقبض لإعادة الترتيب</div></div></div>' +
-                '<div class="task-list">' + list.map(taskCard).join('') + '</div></section>';
-        }
+            }).join('') + '</select>' +
+            '<button class="btn btn--sm btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button></div></div>' +
+            '<div class="card__body card__body--flush">' +
+            (list.length ? '<ul class="list">' + list.map(taskRow).join('') + '</ul>'
+                : (state.tasks.length
+                    ? emptyState('search', 'لا نتائج بهذه الفلاتر', 'جرّب حالة أو أولوية أخرى، أو امسح البحث.', 'إظهار الكل', 'clear-bot-filters')
+                    : emptyState('bot', 'لا مهام بعد', 'أضف أول فكرة تطوير أو خطأ يصادفك في البوت.', 'إضافة مهمة', 'new-task'))) +
+            '</div>' +
+            '<div class="card__foot"><span class="ring ring--sm" style="--p:' + (counts.all ? Math.round(counts.done / counts.all * 100) : 0) + '" aria-hidden="true"><span class="ring__value">' +
+            (counts.all ? Math.round(counts.done / counts.all * 100) : 0) + '<small>%</small></span></span>' +
+            '<span class="muted">مكتملة <b style="color:var(--text)">' + counts.done + '</b> · قيد التنفيذ <b style="color:var(--text)">' + counts.doing + '</b> · مؤجلة <b style="color:var(--text)">' + counts.postponed + '</b></span>' +
+            '<span class="spacer"></span><span class="tiny muted">اسحب الصف من مقبضه لإعادة الترتيب</span></div></section>';
         return html;
     }
 
@@ -451,33 +466,24 @@
         });
     }
 
-    function captionBlock(video) {
-        var text = video.caption || 'لا كابشن محفوظ لهذا الفيديو بعد.';
-        return '<div class="caption-box">' + escapeHtml(text) + '</div>' +
-            (video.hashtags ? '<div class="caption-tags">' + video.hashtags.split(/\s+/).filter(Boolean).map(function (tag) {
-                return '<span class="tag">' + escapeHtml(tag) + '</span>';
-            }).join('') + '</div>' : '');
-    }
-
-    function videoRow(video) {
+    function videoTableRow(video) {
         var captionReady = Boolean(video.caption);
         return '<tr>' +
-            '<td><div class="cell-title">' + escapeHtml(video.title) + '</div>' +
-            (video.idea ? '<div class="cell-sub">' + escapeHtml(video.idea) + '</div>' : '') +
-            '<details class="video-caption"><summary>عرض الكابشن</summary>' + captionBlock(video) + '</details></td>' +
-            '<td data-label="المنصة"><span class="badge badge--plain badge--todo">' + escapeHtml(video.platform) + '</span></td>' +
-            '<td data-label="النشر"><span class="num">' + escapeHtml(formatDay(video.publishDate)) + '</span></td>' +
+            '<td data-label="الفيديو"><span class="cell-title">' + escapeHtml(video.title) +
+            (video.idea ? '<span>' + escapeHtml(video.idea) + '</span>' : '') + '</span></td>' +
+            '<td data-label="المنصة"><span class="chip chip--brand">' + escapeHtml(video.platform) + '</span></td>' +
             '<td data-label="الحالة">' + statusBadge(video.status, VIDEO_STATUS) + '</td>' +
-            '<td data-label="آخر تعديل"><span class="cell-sub">' + escapeHtml(relativeTime(video.updatedAt)) + '</span></td>' +
-            '<td class="cell-actions">' +
-            '<button class="icon-btn" type="button" data-action="copy-caption" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن" title="نسخ الكابشن"' + (captionReady ? '' : ' disabled') + '>' + icon('copy', 'icon icon--sm') + '</button>' +
-            '<button class="icon-btn" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن والهاشتاجات" title="نسخ الكابشن والهاشتاجات"' + (captionReady ? '' : ' disabled') + '>' + icon('spark', 'icon icon--sm') + '</button>' +
-            '<button class="icon-btn" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" aria-label="تعديل الفيديو" title="تعديل">' + icon('edit', 'icon icon--sm') + '</button>' +
-            '<button class="icon-btn task-card__del" type="button" data-action="delete-video" data-id="' + escapeHtml(video.id) + '" aria-label="حذف الفيديو" title="حذف">' + icon('trash', 'icon icon--sm') + '</button>' +
-            '</td></tr>';
+            '<td data-label="النشر"><time>' + escapeHtml(formatDay(video.publishDate)) + '</time></td>' +
+            '<td data-label="الكابشن"><div class="caption-cell"><span class="caption-cell__text">' +
+            escapeHtml(video.caption || 'لا كابشن محفوظ بعد.') + '</span>' +
+            '<button class="copy-btn" type="button" data-action="copy-caption" data-id="' + escapeHtml(video.id) + '"' + (captionReady ? '' : ' disabled') + '>' +
+            icon('copy', 'icon') + '<span>نسخ</span></button></div></td>' +
+            '<td data-label=""><div class="row" style="gap:2px">' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن مع الهاشتاجات"' + (captionReady ? '' : ' disabled') + '>' + icon('tag', 'icon icon--sm') + '</button>' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" aria-label="تعديل الفيديو">' + icon('pencil', 'icon icon--sm') + '</button>' +
+            '<button class="icon-btn icon-btn--ghost" type="button" data-action="delete-video" data-id="' + escapeHtml(video.id) + '" aria-label="حذف الفيديو">' + icon('trash', 'icon icon--sm') + '</button>' +
+            '</div></td></tr>';
     }
-
-    var VIDEO_EV = { idea: '', preparing: 'ev--info', ready: '', published: 'ev--gold' };
 
     function calendarHTML() {
         var cursor = ui.calendar;
@@ -493,34 +499,37 @@
             if (!byDay[video.publishDate]) byDay[video.publishDate] = [];
             byDay[video.publishDate].push(video);
         });
-        var cells = '';
+        var cells = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'].map(function (day) {
+            return '<div class="cal__dow">' + day + '</div>';
+        }).join('');
+        var monthCount = 0;
         for (var index = 0; index < 42; index += 1) {
             var date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
             var key = isoDay(date);
             var outside = date.getMonth() !== month;
             var items = byDay[key] || [];
-            cells += '<div class="cal__day' + (outside ? ' is-out' : '') + (key === todayKey ? ' is-today' : '') + (date.getDay() === 5 ? ' is-fri' : '') + '">' +
-                '<span class="cal__num">' + date.getDate() + '</span>' +
-                items.slice(0, 3).map(function (video) {
-                    return '<button class="ev ' + (VIDEO_EV[video.status] || '') + '" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" title="' + escapeHtml(video.title) + '">' + escapeHtml(video.title) + '</button>';
-                }).join('') +
-                (items.length > 3 ? '<span class="cal__more">+' + (items.length - 3) + '</span>' : '') +
-                '</div>';
+            if (!outside && items.length) monthCount += items.length;
+            var dots = items.slice(0, 3).map(function (video) {
+                return '<i' + (video.status === 'published' ? ' class="v"' : '') + '></i>';
+            }).join('');
+            cells += '<button class="cal__day' + (outside ? ' is-out' : '') + (key === todayKey ? ' is-today' : '') + '" type="button"' +
+                (items.length ? ' data-action="edit-video" data-id="' + escapeHtml(items[0].id) + '" aria-label="' + escapeHtml(key) + ' — ' + items.length + ' فيديو"' : ' tabindex="-1" aria-hidden="true"') + '>' +
+                date.getDate() + (dots ? '<div class="cal__dots">' + dots + '</div>' : '') + '</button>';
         }
-        var weekdays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-        var monthCount = state.videos.filter(function (video) {
-            return video.publishDate && video.publishDate.indexOf(year + '-' + String(month + 1).padStart(2, '0')) === 0;
-        }).length;
-        return '<section class="card"><div class="cal"><div class="cal__head">' +
-            '<span class="cal__month">' + escapeHtml(monthFmt.format(cursor)) + '</span>' +
-            '<span class="badge badge--plain badge--gold">' + monthCount + ' ' + plural(monthCount, 'فيديو', 'فيديوهان', 'فيديوهات') + ' هذا الشهر</span>' +
-            '<div class="cal__nav">' +
-            '<button class="icon-btn" type="button" data-action="cal-prev" aria-label="الشهر السابق">' + icon('chevron-right', 'icon') + '</button>' +
-            '<button class="btn btn--outline btn--sm" type="button" data-action="cal-today">اليوم</button>' +
-            '<button class="icon-btn" type="button" data-action="cal-next" aria-label="الشهر التالي">' + icon('chevron-left', 'icon') + '</button>' +
-            '</div></div><div class="cal__dow">' + weekdays.map(function (day) {
-                return '<span>' + day + '</span>';
-            }).join('') + '</div><div class="cal__grid">' + cells + '</div></div></section>';
+        return '<div class="cal__head"><span class="cal__month">' + escapeHtml(monthFmt.format(cursor)) + '</span>' +
+            '<span class="chip chip--gold"><span class="chip__dot"></span>' + monthCount + ' ' + plural(monthCount, 'موعد', 'موعدان', 'مواعيد') + '</span></div>' +
+            '<div class="cal__grid" role="grid" aria-label="تقويم الشهر">' + cells + '</div>';
+    }
+
+    function timelineHTML(items) {
+        if (!items.length) {
+            return emptyState('pulse', 'لا تحديثات بعد', 'كل إضافة أو تعديل سيظهر هنا تلقائياً.');
+        }
+        return '<div class="tl">' + items.map(function (item) {
+            return '<div class="tl__item"><span class="tl__dot">' + icon('check', 'icon icon--sm') + '</span>' +
+                '<div class="tl__body"><p class="tl__text">' + escapeHtml(item.text) + '</p>' +
+                '<span class="tl__time">' + escapeHtml(relativeTime(item.at)) + '</span></div></div>';
+        }).join('') + '</div>';
     }
 
     function viewVideos() {
@@ -529,45 +538,42 @@
             counts[video.status] = (counts[video.status] || 0) + 1;
         });
         var list = filteredVideos();
-        var chips = [['all', 'الكل'], ['idea', 'فكرة'], ['preparing', 'تحضير'], ['ready', 'جاهز'], ['published', 'منشور']].map(function (pair) {
-            return '<button class="chip' + (ui.videoStatus === pair[0] ? ' chip--active' : '') + '" type="button" data-action="video-status" data-value="' + pair[0] + '">' +
-                pair[1] + ' <span class="badge badge--plain badge--todo">' + (counts[pair[0]] || 0) + '</span></button>';
+        var segs = [['all', 'الكل'], ['idea', 'فكرة'], ['preparing', 'قيد التجهيز'], ['ready', 'جاهز'], ['published', 'منشور']].map(function (pair) {
+            return '<button type="button" aria-pressed="' + (ui.videoStatus === pair[0]) + '" data-action="video-status" data-value="' + pair[0] + '">' + pair[1] + '</button>';
         }).join('');
 
-        var html = pageHead('الفيديوهات والكابشنات', 'خطّط النشر، واحفظ الكابشن والهاشتاجات، وانسخها بضغطة واحدة.',
-            '<button class="btn btn--primary" type="button" data-action="new-video">' + icon('plus', 'icon icon--sm') + 'فيديو جديد</button>');
-
-        html += '<div class="toolbar"><div class="chips">' + chips + '</div><span class="spacer"></span>' +
-            '<div class="segmented" role="group" aria-label="طريقة العرض">' +
-            '<button type="button" role="tab" aria-selected="' + (ui.videoLayout === 'table') + '" data-action="video-layout" data-value="table">جدول</button>' +
-            '<button type="button" role="tab" aria-selected="' + (ui.videoLayout === 'calendar') + '" data-action="video-layout" data-value="calendar">تقويم</button>' +
-            '</div></div>';
+        var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('video', 'icon') +
+            ' الفيديوهات والكابشنات <span class="card__sub">' + list.length + ' ' + plural(list.length, 'عنصر', 'عنصران', 'عناصر') + '</span></h2>' +
+            '<div class="card__tools"><div class="seg" role="group" aria-label="تصفية بالحالة">' + segs + '</div>' +
+            '<div class="seg" role="group" aria-label="طريقة العرض">' +
+            '<button type="button" aria-pressed="' + (ui.videoLayout === 'table') + '" data-action="video-layout" data-value="table">جدول</button>' +
+            '<button type="button" aria-pressed="' + (ui.videoLayout === 'calendar') + '" data-action="video-layout" data-value="calendar">تقويم</button>' +
+            '</div>' +
+            '<button class="btn btn--sm btn--primary" type="button" data-action="new-video">' + icon('plus', 'icon') + 'جديد</button></div></div>';
 
         if (ui.videoLayout === 'calendar') {
-            html += calendarHTML();
+            html += '<div class="card__body">' + calendarHTML() + '</div>';
         } else if (!list.length) {
-            html += '<section class="card">' + (state.videos.length
+            html += '<div class="card__body card__body--flush">' + (state.videos.length
                 ? emptyState('search', 'لا نتائج بهذه الفلاتر', 'جرّب حالة أخرى أو امسح البحث.', 'إظهار الكل', 'clear-video-filters')
-                : emptyState('video', 'لا فيديوهات بعد', 'أضف فيديو مع كابشن وهاشتاجات ليظهر هنا جاهزًا للنسخ.', 'إضافة فيديو', 'new-video')) + '</section>';
+                : emptyState('video', 'لا فيديوهات بعد', 'أضف فيديو مع كابشن وهاشتاجات ليظهر هنا جاهزًا للنسخ.', 'إضافة فيديو', 'new-video')) + '</div>';
         } else {
-            html += '<section class="card"><div class="card__head"><div><h2 class="card__title">' + list.length + ' ' +
-                plural(list.length, 'فيديو', 'فيديوهان', 'فيديوهات') + '</h2><div class="card__sub">انسخ الكابشن أو الكابشن مع الهاشتاجات من زر واحد</div></div></div>' +
-                '<div class="table-wrap"><table class="table table--cards"><thead><tr><th>الفيديو</th><th>المنصة</th><th>النشر</th><th>الحالة</th><th>آخر تعديل</th><th><span class="sr-only">إجراءات</span></th></tr></thead>' +
-                '<tbody>' + list.map(videoRow).join('') + '</tbody></table></div></section>';
+            html += '<div class="table-wrap"><table class="table"><thead><tr>' +
+                '<th scope="col">الفيديو</th><th scope="col">المنصة</th><th scope="col">الحالة</th><th scope="col">النشر</th><th scope="col">الكابشن</th>' +
+                '<th scope="col"><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
+                list.map(videoTableRow).join('') + '</tbody></table></div>' +
+                '<div class="card__foot"><span class="muted">نسخ الكابشن والوسوم معًا من زر واحد داخل الصف</span><span class="spacer"></span>' +
+                '<span class="tiny muted">' + counts.published + ' منشور · ' + counts.ready + ' جاهز · ' + counts.preparing + ' قيد التجهيز</span></div>';
         }
+        html += '</section>';
         return html;
     }
 
     function viewActivity() {
-        var html = pageHead('سجل النشاط', 'كل ما تم إضافته أو تعديله أو حذفه على هذا الجهاز.',
-            '<button class="btn btn--ghost" type="button" data-action="clear-activity">' + icon('trash', 'icon icon--sm') + 'تفريغ السجل</button>');
-        if (!state.activity.length) {
-            return html + '<section class="card">' + emptyState('clock', 'السجل فارغ', 'ستجد هنا كل إضافة أو تعديل تقوم به.') + '</section>';
-        }
-        html += '<section class="card"><div class="card__body"><div class="up">' + state.activity.map(function (item, index) {
-            return upItem(timeFmt.format(new Date(item.at)), item.text, relativeTime(item.at) + ' · ' + dateFmt.format(new Date(item.at)), index === 0 ? '' : 'info');
-        }).join('') + '</div></div></section>';
-        return html;
+        return '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('pulse', 'icon') + ' سجل النشاط <span class="card__sub">' +
+            state.activity.length + ' عنصر</span></h2>' +
+            '<div class="card__tools"><button class="btn btn--ghost btn--sm" type="button" data-action="clear-activity">' + icon('trash', 'icon') + 'تفريغ السجل</button></div></div>' +
+            '<div class="card__body">' + timelineHTML(state.activity) + '</div></section>';
     }
 
     function viewSearch() {
@@ -578,21 +584,17 @@
         var videos = state.videos.filter(function (video) {
             return (video.title + ' ' + video.idea + ' ' + video.caption + ' ' + video.hashtags).toLowerCase().indexOf(query) >= 0;
         });
-        var html = pageHead('نتائج البحث', 'بحثنا في المهام والفيديوهات والكابشنات عن: ' + ui.search);
-        html += '<div class="search-summary">' + tasks.length + ' ' + plural(tasks.length, 'مهمة', 'مهمتان', 'مهام') + ' و' +
-            videos.length + ' ' + plural(videos.length, 'فيديو', 'فيديوهان', 'فيديوهات') + '</div>';
+        var html = '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('search', 'icon') +
+            ' نتائج «' + escapeHtml(ui.search) + '»</h2><div class="card__tools"><span class="chip chip--outline">' +
+            tasks.length + ' ' + plural(tasks.length, 'مهمة', 'مهمتان', 'مهام') + ' · ' + videos.length + ' ' + plural(videos.length, 'فيديو', 'فيديوهان', 'فيديوهات') + '</span></div></div>';
         if (!tasks.length && !videos.length) {
-            return html + '<section class="card">' + emptyState('search', 'لا نتائج', 'جرّب كلمة أقصر أو مختلفة.') + '</section>';
+            return html + '<div class="card__body">' + emptyState('search', 'لا نتائج', 'جرّب كلمة أقصر أو مختلفة.') + '</div></section>';
         }
-        if (tasks.length) {
-            html += '<section class="card"><div class="card__head"><div><h2 class="card__title">المهام</h2></div></div>' +
-                '<div class="task-list">' + tasks.map(taskCard).join('') + '</div></section>';
-        }
-        if (videos.length) {
-            html += '<section class="card"><div class="card__head"><div><h2 class="card__title">الفيديوهات</h2></div></div>' +
-                '<div class="table-wrap"><table class="table table--cards"><thead><tr><th>الفيديو</th><th>المنصة</th><th>النشر</th><th>الحالة</th><th>آخر تعديل</th><th><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
-                videos.map(videoRow).join('') + '</tbody></table></div></section>';
-        }
+        html += '<div class="card__body card__body--flush">' +
+            (tasks.length ? '<ul class="list">' + tasks.map(taskRow).join('') + '</ul>' : '') +
+            (videos.length ? '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">الفيديو</th><th scope="col">المنصة</th><th scope="col">الحالة</th><th scope="col">النشر</th><th scope="col">الكابشن</th><th scope="col"><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
+                videos.map(videoTableRow).join('') + '</tbody></table></div>' : '') +
+            '</div></section>';
         return html;
     }
 
