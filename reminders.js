@@ -28,7 +28,7 @@ const ONCE_BASE = 10000000000000;
 function isOnce(row) { return String((row && row.mode) || '').startsWith('once:'); }
 function realUserId(row) {
   const n = Number(row && row.user_id);
-  return isOnce(row) && Number.isFinite(n) && n >= ONCE_BASE ? String(n - ONCE_BASE) : (row ? row.user_id : '');
+  return isOnce(row) && Number.isFinite(n) && n >= ONCE_BASE ? String(n % ONCE_BASE) : (row ? row.user_id : '');
 }
 function onceParts(mode) {
   const m = /^once:(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(mode || '')) ||
@@ -36,12 +36,23 @@ function onceParts(mode) {
   return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : '';
 }
 
+function everyLabel(n) {
+  n = Number(n);
+  const plural = (k, one, two, few, many) => k === 1 ? one : k === 2 ? two : k <= 10 ? `${k} ${few}` : `${k} ${many}`;
+  if (n >= 60 && n % 30 === 0 && n <= 720) {
+    const h = Math.floor(n / 60), half = n % 60 === 30;
+    if (!half) return 'كل ' + plural(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+    return 'كل ' + plural(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') + ' ونص';
+  }
+  return 'كل ' + plural(n, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
+}
+
 function modeLabel(mode) {
   const m = String(mode || '').trim();
   if (MODE_LABEL[m]) return MODE_LABEL[m];
   if (m.startsWith('once:')) { const t = onceParts(m); return t ? `مرة واحدة: ${t}` : 'مرة واحدة'; }
   const every = /^every:(\d+)$/.exec(m);
-  if (every) return `كل ${Number(every[1])} دقيقة`;
+  if (every) return everyLabel(every[1]);
   const at = /^at:(\d{1,2}):(\d{2})$/.exec(m);
   if (at) return `يوميًا ${at[1]}:${at[2]}`;
   const ev = /^ev:(\d{3,5}):(\d{2}):(\d{2})$/.exec(m);
@@ -282,13 +293,13 @@ export function mount(container, api = {}) {
         <div class="field" data-f="once"><label class="field__label" for="rm-when">الموعد (توقيت القاهرة)</label><input class="input" id="rm-when" type="datetime-local" dir="ltr"></div>
         <div class="field" data-f="every" hidden><label class="field__label" for="rm-every">كل كام؟ (بالأرقام أو بالكلام)</label><input class="input" id="rm-every" placeholder="مثال: 5 دقايق، كل ساعتين، خمس دقائق"><p class="field__hint" id="rm-every-hint">أقل فترة 5 دقايق.</p></div>
         <div class="field" data-f="at" hidden><label class="field__label" for="rm-at">الساعة</label><input class="input" id="rm-at" type="time" dir="ltr"></div>
-      </div><p class="error-text" id="rm-err" role="alert" hidden></p></div>
+      </div><div class="rm-warn" id="rm-warn" role="alert" hidden style="margin-top:12px;padding:12px;border:1px solid var(--gold,#c9a227);border-radius:12px;background:rgba(201,162,39,.12)"><p id="rm-warn-t" style="margin:0 0 10px;font-weight:700"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--gold btn--sm" type="button" id="rm-replace">استبدل</button><button class="btn btn--ghost btn--sm" type="button" id="rm-keep">إلغاء</button></div></div><p class="error-text" id="rm-err" role="alert" hidden></p></div>
       <div class="modal__foot"><button class="btn btn--ghost" type="button" data-x>إلغاء</button><span class="spacer"></span><button class="btn btn--primary" type="submit" id="rm-save">حفظ التذكير</button></div></form>`;
     document.body.appendChild(dlg); dlg.showModal();
     const $ = (s) => dlg.querySelector(s);
     const sync = () => dlg.querySelectorAll('[data-f]').forEach(f => f.hidden = f.dataset.f !== $('#rm-kind').value);
     $('#rm-kind').addEventListener('change', sync); sync();
-    $('#rm-every').addEventListener('input', () => { const n = parseMinutes($('#rm-every').value); $('#rm-every-hint').textContent = n ? `هيتكرر كل ${n} دقيقة` : 'أقل فترة 5 دقايق.'; });
+    $('#rm-every').addEventListener('input', () => { const n = parseMinutes($('#rm-every').value); $('#rm-every-hint').textContent = !n ? 'أقل فترة 5 دقايق.' : n > 720 ? 'أقصى فترة 12 ساعة. لأطول استخدم "يوميًا الساعة".' : 'هيتكرر ' + everyLabel(n); });
     dlg.querySelector('[data-x]').addEventListener('click', () => dlg.close());
     dlg.addEventListener('close', () => dlg.remove());
     dlg.querySelector('form').addEventListener('submit', async (e) => {
@@ -301,6 +312,16 @@ export function mount(container, api = {}) {
       else { mode = kind; hour = kind === 'friday' ? 8 : null; }
       // الطريق الآمن: الموقع يكتب أمر في dashboard_commands (سياسة المالك موجودة)، والبوت ينفّذه ويكتب
       // reminder_subs بـ service_role ويطبّق ترميز once (user_id + 10000000000000) بنفسه. مفيش كتابة على reminder_subs من المتصفح.
+      if (kind !== 'once' && !dlg._ok) {
+        const cur = st.rows.find((r) => !isOnce(r) && String(r.user_id) === '7264874455');
+        if (cur) {
+          $('#rm-warn-t').textContent = 'هيستبدل التذكير المتكرر الحالي: ' + modeLabel(cur.mode);
+          $('#rm-warn').hidden = false; $('#rm-err').hidden = true;
+          $('#rm-replace').onclick = () => { dlg._ok = true; $('#rm-warn').hidden = true; dlg.querySelector('form').requestSubmit(); };
+          $('#rm-keep').onclick = () => dlg.close();
+          return;
+        }
+      }
       const payload = { mode, hour, text: kind === 'every' ? $('#rm-every').value.trim() : '', source: 'dashboard' };
       $('#rm-save').disabled = true;
       try {
