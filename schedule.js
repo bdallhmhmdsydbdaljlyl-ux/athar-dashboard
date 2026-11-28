@@ -58,9 +58,15 @@ export function mount(container, api = {}) {
       const d = parseDay(e.date);
       return d && d.getFullYear() === current.y && d.getMonth() === current.m;
     });
-    if (hasCurrent || !entries.length) return current;
+    if (!entries.length) return current;
     const todayKey = dayKey(new Date());
     const upcoming = entries.map((e) => String(e.date || '')).filter((d) => d >= todayKey).sort()[0];
+    // يفتح على شهر أقرب موعد جاي (مش شهر فات كل مواعيده)؛ لو مفيش جاي: الشهر الحالي لو فيه مواعيد.
+    if (upcoming) {
+      const u = parseDay(upcoming);
+      if (u) return { y: u.getFullYear(), m: u.getMonth() };
+    }
+    if (hasCurrent) return current;
     const anyDate = upcoming || entries.map((e) => String(e.date || '')).sort().pop();
     const d = parseDay(anyDate);
     return d ? { y: d.getFullYear(), m: d.getMonth() } : current;
