@@ -1,0 +1,222 @@
+/* لوحة أثر — وحدة «اشتراكات التذكير» (ES module).
+   عرض فقط لمشتركي التذكير (نفس جدول البوت reminder_subs): الأعداد، الأنماط، آخر إرسال.
+   التفعيل والإيقاف من داخل البوت نفسه، فالوحدة هنا للعرض والمراقبة.
+
+   البيانات: Supabase عبر window.AtharRemote.
+   جدول: public.reminder_subs — (user_id bigint, mode text, hour int, last_key text, last_idx int, updated_at timestamptz)
+   أنماط: hourly | daily | friday | every:N (دقايق) | at:HH:MM
+
+   الاستخدام: import { mount } from './reminders.js'; mount(el, api); */
+
+import {
+  esc, icon, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
+  injectStyles, fmtStamp, fmtAgo, dayKey, toastOf
+} from './bot-common.js';
+
+const TABLE = 'reminder_subs';
+
+const MODE_LABEL = {
+  hourly: 'كل ساعة',
+  daily: 'يوميًا',
+  friday: 'الجمعة بس'
+};
+
+function modeLabel(mode) {
+  const m = String(mode || '').trim();
+  if (MODE_LABEL[m]) return MODE_LABEL[m];
+  const every = /^every:(\d+)$/.exec(m);
+  if (every) return `كل ${every[1]} دقيقة`;
+  const at = /^at:(\d{1,2}):(\d{2})$/.exec(m);
+  if (at) return `يوميًا ${at[1]}:${at[2]}`;
+  return m || 'غير معروف';
+}
+
+function modeBucket(mode) {
+  const m = String(mode || '');
+  if (m === 'hourly') return 'hourly';
+  if (m === 'daily' || m.startsWith('at:')) return 'daily';
+  if (m === 'friday') return 'friday';
+  if (m.startsWith('every:')) return 'interval';
+  return 'other';
+}
+
+function hourText(row) {
+  const mode = String(row.mode || '');
+  const h = row.hour === null || row.hour === undefined || row.hour === '' ? NaN : Number(row.hour);
+  const clock = (value) => {
+    const v = Number(value);
+    if (!Number.isFinite(v)) return '';
+    return `${v % 12 || 12}${v < 12 ? 'ص' : 'م'}`;
+  };
+  if (mode === 'hourly') return 'كل ساعة';
+  if (mode === 'friday') return 'الجمعة ' + (clock(h) || '8ص');
+  if (mode.startsWith('every:')) return 'كل ' + mode.slice(6) + ' د';
+  if (mode.startsWith('at:')) return mode.slice(3);
+  return clock(h) || '—';
+}
+
+export function mount(container, api = {}) {
+  if (!container || typeof container.appendChild !== 'function') {
+    throw new Error('reminders.mount: container element required');
+  }
+  injectStyles();
+  const toast = toastOf(api);
+
+  const host = document.createElement('div');
+  host.className = 'bb-reminders bb-module';
+  host.dir = 'rtl';
+  container.appendChild(host);
+
+  const st = { loading: true, error: '', rows: [], query: '', loadedAt: '', sort: 'updated' };
+
+  async function load() {
+    st.loading = true;
+    st.error = '';
+    render();
+    const issue = connectionIssue();
+    if (issue) {
+      st.loading = false;
+      st.error = issue;
+      render();
+      return;
+    }
+    try {
+      const rows = await remote().select(TABLE, 'select=*&order=updated_at.desc&limit=1000');
+      st.rows = (Array.isArray(rows) ? rows : []).filter(Boolean);
+      st.loadedAt = new Date().toISOString();
+      st.loading = false;
+    } catch (err) {
+      st.loading = false;
+      const status = err && err.status;
+      st.error = (status === 404 || /relation|does not exist/i.test(String(err.message)))
+        ? `جدول ${TABLE} غير متاح للوحة بعد. محتاج صلاحية select للمستخدم المسجّل (authenticated) على الجدول.`
+        : ((err && err.message) || 'تعذّر تحميل اشتراكات التذكير.');
+    }
+    render();
+  }
+
+  function stats() {
+    const out = { total: st.rows.length, hourly: 0, daily: 0, friday: 0, interval: 0, today: 0 };
+    const today = dayKey(new Date());
+    st.rows.forEach((r) => {
+      const b = modeBucket(r.mode);
+      if (b === 'hourly') out.hourly += 1;
+      else if (b === 'daily') out.daily += 1;
+      else if (b === 'friday') out.friday += 1;
+      else if (b === 'interval') out.interval += 1;
+      const key = String(r.last_key || '');
+      if (key.slice(0, 10) === today) out.today += 1;
+    });
+    return out;
+  }
+
+  function visible() {
+    const q = String(st.query || '').trim();
+    const rows = st.rows.slice();
+    if (st.sort === 'mode') rows.sort((a, b) => String(a.mode).localeCompare(String(b.mode)));
+    else rows.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+    if (!q) return rows;
+    return rows.filter((r) => String(r.user_id || '').includes(q) || String(r.mode || '').includes(q));
+  }
+
+  function rowHTML(r) {
+    return `<tr>
+      <td class="num-ltr">${esc(r.user_id)}</td>
+      <td><span class="chip chip--brand">${esc(modeLabel(r.mode))}</span></td>
+      <td>${esc(hourText(r))}</td>
+      <td class="num-ltr">${r.last_key ? esc(String(r.last_key).replace('T', ' · ')) : '—'}</td>
+      <td class="num-ltr" title="${esc(r.updated_at || '')}">${esc(fmtAgo(r.updated_at))}</td>
+    </tr>`;
+  }
+
+  function bodyHTML() {
+    if (st.error) return errorHTML(st.error, 'reload');
+    if (st.loading) return loadingHTML('جارٍ تحميل الاشتراكات…');
+    const s = stats();
+    const list = visible();
+    if (!st.rows.length) {
+      return stateHTML({
+        icon: 'bell',
+        title: 'لا مشتركين في التذكير',
+        text: 'مفيش أي مستخدم فعّل التذكير من البوت لحد الآن. لو فيه مشتركين في البوت والجدول فاضي، دي صلاحية قراءة ناقصة على reminder_subs.',
+        action: 'reload',
+        actionLabel: 'إعادة المحاولة'
+      });
+    }
+    return `<div class="bb-stats">
+        <div class="bb-stat"><span class="bb-stat__label">إجمالي المشتركين</span><span class="bb-stat__value">${s.total}</span></div>
+        <div class="bb-stat"><span class="bb-stat__label">كل ساعة / كل فترة</span><span class="bb-stat__value">${s.hourly + s.interval}</span></div>
+        <div class="bb-stat"><span class="bb-stat__label">يوميًا</span><span class="bb-stat__value">${s.daily}</span></div>
+        <div class="bb-stat bb-stat--gold"><span class="bb-stat__label">وصله تذكير النهارده</span><span class="bb-stat__value">${s.today}</span></div>
+      </div>
+      <div class="bb-bar">
+        <div class="bb-search">${icon('search')}<input class="input" type="search" data-el="q" value="${esc(st.query)}" placeholder="ابحث برقم المستخدم…" aria-label="بحث في المشتركين"></div>
+        <span class="bb-tag">${s.friday} على وضع «الجمعة بس»</span>
+      </div>
+      <div class="table-wrap">
+        <table class="bb-table">
+          <thead><tr>
+            <th>المستخدم</th><th>النمط</th><th>الوقت</th><th>آخر إرسال</th><th>آخر تحديث</th>
+          </tr></thead>
+          <tbody>${list.map(rowHTML).join('')}</tbody>
+        </table>
+      </div>
+      <p class="bb-note">العرض فقط: المستخدم بيفعّل ويوقف التذكير من البوت نفسه. «آخر إرسال» هو آخر موعد اتحجز له في جدول التذكيرات.</p>`;
+  }
+
+  function render() {
+    const s = st.loading ? null : stats();
+    const sub = st.loading ? 'جارٍ التحميل…' : `${s.total} مشترك`;
+    host.innerHTML = `<section class="card">
+      <div class="card__head">
+        <h2 class="card__title">${icon('bell')} اشتراكات التذكير <span class="card__sub">${esc(sub)}</span></h2>
+        <div class="card__tools">
+          ${st.loadedAt ? `<span class="tiny muted">تحديث ${esc(fmtAgo(st.loadedAt))}</span>` : ''}
+          <button class="btn btn--sm btn--ghost" type="button" data-act="reload">${icon('pulse')} تحديث</button>
+        </div>
+      </div>
+      <div class="card__body card__body--flush" data-el="body">${bodyHTML()}</div>
+    </section>`;
+    const q = host.querySelector('[data-el="q"]');
+    if (q && st.query) {
+      q.focus();
+      q.setSelectionRange(q.value.length, q.value.length);
+    }
+  }
+
+  function refreshBody() {
+    const body = host.querySelector('[data-el="body"]');
+    if (body) body.innerHTML = bodyHTML();
+  }
+
+  host.addEventListener('click', (ev) => {
+    const act = ev.target.closest('[data-act]');
+    if (!act) return;
+    if (act.getAttribute('data-act') === 'reload') load();
+  });
+
+  host.addEventListener('input', (ev) => {
+    const el = ev.target;
+    if (el && el.getAttribute('data-el') === 'q') {
+      st.query = el.value;
+      refreshBody();
+      const q = host.querySelector('[data-el="q"]');
+      if (q) {
+        q.focus();
+        q.setSelectionRange(q.value.length, q.value.length);
+      }
+    }
+  });
+
+  const onSession = (session) => { if (!session) render(); };
+  if (remote() && typeof remote().onSession === 'function') remote().onSession(onSession);
+
+  load();
+
+  return {
+    refresh() { load(); },
+    unmount() { if (host.parentNode) host.parentNode.removeChild(host); }
+  };
+}
+
+export default mount;
