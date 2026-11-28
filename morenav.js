@@ -43,3 +43,19 @@
   window.addEventListener('hashchange', mark); mark();
   setInterval(mark, 1000);
 })();
+
+/* مهلة التحميل: لو أي صفحة فضلت على «جارٍ التحميل…» أكتر من 20 ثانية نعرض رسالة واضحة بدل تحميل لا ينتهي. */
+(function () {
+  var since = 0;
+  setInterval(function () {
+    var view = document.getElementById('view');
+    if (!view) return;
+    var loadingEl = Array.prototype.find.call(view.querySelectorAll('p.muted'), function (p) { return p.textContent.trim() === 'جارٍ التحميل…'; });
+    if (!loadingEl) { since = 0; return; }
+    if (!since) { since = Date.now(); return; }
+    if (Date.now() - since > 20000) {
+      since = 0;
+      loadingEl.innerHTML = 'التحميل أخد وقت أطول من المعتاد. تأكد من الاتصال وسجّل الدخول بحساب المالك، وبعدين <a href="" onclick="location.reload();return false">حدّث الصفحة</a>.';
+    }
+  }, 2000);
+})();
