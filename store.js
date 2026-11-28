@@ -12,7 +12,8 @@
     var PRIORITIES = { high: 'عالية', med: 'متوسطة', low: 'منخفضة' };
     var TASK_STATUS = { new: 'جديدة', doing: 'قيد التنفيذ', done: 'مكتملة', postponed: 'مؤجلة' };
     var VIDEO_STATUS = { idea: 'فكرة', preparing: 'قيد التجهيز', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل النشر' };
-    var PLATFORMS = ['تيليجرام', 'يوتيوب', 'إنستجرام', 'إكس', 'تيك توك', 'أخرى'];
+    var PLATFORMS = ['تيليجرام'];
+    var LEGACY_PLATFORMS = ['يوتيوب', 'إنستجرام', 'إكس', 'تيك توك', 'أخرى']; /* قيم قديمة محفوظة: بتتقرأ زي ما هي، بس مش بتظهر في القايمة */
 
     var memoryOnly = false;
 
@@ -161,7 +162,7 @@
         if (!raw || typeof raw !== 'object') return null;
         var title = text(raw.title, 200);
         if (!title) return null;
-        var platform = PLATFORMS.indexOf(raw.platform) >= 0 ? raw.platform : 'تيليجرام';
+        var platform = PLATFORMS.concat(LEGACY_PLATFORMS).indexOf(raw.platform) >= 0 ? raw.platform : 'تيليجرام';
         return {
             id: text(raw.id, 80) || uid('video'),
             title: title,
@@ -171,7 +172,7 @@
             hashtags: text(raw.hashtags, 300),
             publishDate: dayOrEmpty(raw.publishDate),
             status: oneOf(raw.status, VIDEO_STATUS, 'idea'),
-            sourceKind: ['release_asset', 'telegram_file', 'url'].indexOf(raw.sourceKind) >= 0 ? raw.sourceKind : 'url',
+            sourceKind: ['release_asset', 'telegram_file', 'url', 'storage'].indexOf(raw.sourceKind) >= 0 ? raw.sourceKind : 'url',
             sourceRef: text(raw.sourceRef, 500),
             sheikh: text(raw.sheikh, 120),
             mosque: text(raw.mosque, 120),
