@@ -313,6 +313,13 @@
                             });
                         });
                     });
+                    var caps = [];
+                    (rawData && Array.isArray(rawData.captions) ? rawData.captions : []).slice(0, 500).forEach(function (c) {
+                        if (!c || typeof c.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(c.id) || typeof c.body !== 'string' || !c.body.trim()) return;
+                        caps.push({ id: c.id, title: String(c.title || '').slice(0, 200), category: String(c.category || 'عام').slice(0, 60),
+                            body: c.body.slice(0, 4000), is_draft: c.is_draft === true });
+                    });
+                    clean.captions = caps;
                     resolve(clean);
                 } catch (error) {
                     reject(new Error('الملف ليس بصيغة JSON صالحة.'));
