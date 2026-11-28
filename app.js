@@ -134,7 +134,16 @@
             toast('تعذّر الحفظ على هذا الجهاز. البيانات في الذاكرة فقط.', 'error');
             return;
         }
-        if (message) toast(message);
+        if (message) {
+            /* في الوضع المتصل: رسالة النجاح بعد ما الكتابة في قاعدة البيانات تنجح، مش قبلها. */
+            var pending = S.pending;
+            S.pending = null;
+            if (pending && typeof pending.then === 'function') {
+                pending.then(function (done) { if (done !== false) toast(message); });
+            } else {
+                toast(message);
+            }
+        }
     }
 
     function renderStorageState(ok) {
@@ -973,8 +982,20 @@
     }
 
     function exportData() {
+        var base = S.exportPayload(state);
+        var ops = window.AtharOps;
+        if (ops && window.AtharRemote && window.AtharRemote.signedIn()) {
+            ops.exportCaptions().then(function (caps) { base.captions = caps; doExport(base); }, function () {
+                toast('تعذّر قراءة الكابشنات للنسخة الاحتياطية. النسخة هتتصدّر من غيرها.', 'warn');
+                doExport(base);
+            });
+        } else {
+            doExport(base);
+        }
+    }
+
+    function doExport(payload) {
         try {
-            var payload = S.exportPayload(state);
             var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             var url = URL.createObjectURL(blob);
             var link = document.createElement('a');
@@ -1011,6 +1032,11 @@
                 state.activity = merged.slice(0, 150);
                 log('استيراد نسخة: ' + incoming.tasks.length + ' مهمة و' + incoming.videos.length + ' فيديو.');
                 persist('تم استيراد البيانات.');
+                if (incoming.captions && incoming.captions.length && window.AtharOps && window.AtharRemote && window.AtharRemote.signedIn()) {
+                    window.AtharOps.importCaptions(incoming.captions).then(function (n) {
+                        if (n) toast('اتضاف ' + n + ' كابشن ناقص من النسخة.');
+                    }, function (e) { toast('تعذّر استيراد الكابشنات: ' + e.message, 'error'); });
+                }
                 render();
             });
         }).catch(function (error) {
