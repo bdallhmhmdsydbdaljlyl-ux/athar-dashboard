@@ -124,7 +124,7 @@ export function mount(container, api = {}) {
   /* ─── عرض ─── */
 
   function recordingRow(r) {
-    const url = String(r.url || '');
+    const url = /^https:\/\//i.test(String(r.url || '')) ? String(r.url) : '';
     return `<div class="bb-row">
       <div class="bb-row__main">
         <p class="bb-row__title">${esc(r.title || 'بدون عنوان')}</p>
