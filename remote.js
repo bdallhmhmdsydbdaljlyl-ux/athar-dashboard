@@ -86,7 +86,7 @@
 
     var refreshing = null;
     function refresh() {
-        if (!session || !session.refresh_token) return Promise.reject(new Error('no-session'));
+        if (!session || !session.refresh_token) return Promise.reject(new Error('سجّل الدخول بحساب المالك لعرض البيانات الحقيقية.'));
         if (refreshing) return refreshing;
         refreshing = request('/auth/v1/token?grant_type=refresh_token', {
             method: 'POST', body: { refresh_token: session.refresh_token }, token: anon
@@ -107,7 +107,7 @@
     }
 
     function ensureFresh() {
-        if (!session) return Promise.reject(new Error('no-session'));
+        if (!session) return Promise.reject(new Error('سجّل الدخول بحساب المالك لعرض البيانات الحقيقية.'));
         if (session.expires_at - Date.now() < 60000) return refresh();
         return Promise.resolve(session);
     }
