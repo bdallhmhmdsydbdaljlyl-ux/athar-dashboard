@@ -297,7 +297,7 @@
             var PL = { pending: 'بانتظار التنفيذ', claimed: 'قيد التنفيذ', done: 'تم', cancelled: 'ملغي', draft: 'مسودة', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل' };
             html += '<h3 style="margin:18px 0 8px">النشر</h3><p>' + (Object.keys(pub).length ? Object.keys(pub).map(function (k) { return esc(PL[k] || k) + ': <b class="num">' + pub[k] + '</b>'; }).join(' · ') : '<span class="muted">لا فيديوهات منشورة بعد.</span>') + '</p>';
             var rem = s.reminders || {};
-            html += '<h3 style="margin:18px 0 8px">التذكيرات</h3><p>مجدولة: <b class="num">' + (rem.scheduled || 0) + '</b> · أُرسلت: <b class="num">' + (rem.done || 0) + '</b></p></div>';
+            html += '<h3 style="margin:18px 0 8px">اشتراكات التذكير</h3><p>مجدولة: <b class="num">' + (rem.scheduled || 0) + '</b> · أُرسلت: <b class="num">' + (rem.done || 0) + '</b></p></div>';
             return html + '</section>';
         }
     };
