@@ -702,6 +702,7 @@
         it.textContent = itemName || '';
         it.hidden = !itemName;
         openDialog($('#confirm-dialog'));
+        var cc = $('#confirm-cancel'); if (cc) cc.focus();
     }
 
     var cancelPending = null;
