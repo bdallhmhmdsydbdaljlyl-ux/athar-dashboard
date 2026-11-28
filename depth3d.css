@@ -1,0 +1,28 @@
+/* ── 2) كروت الإحصائيات بعمق ── */
+.grid--stats{perspective:900px}
+.stat{
+  transform:rotateX(6deg) rotateY(-6deg);transform-style:preserve-3d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),7px 9px 0 -3px var(--stat-base,rgba(15,107,75,.22)),14px 18px 22px rgba(16,36,28,.18);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.stat:nth-child(even){--stat-base:rgba(197,154,42,.3)}
+.stat .stat__value{transform:translateZ(22px)}
+.stat .stat__icon{transform:translateZ(30px)}
+.stat:hover,.stat:active{transform:rotateX(0) rotateY(0) translateY(-2px)}
+[data-theme="dark"] .stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),7px 9px 0 -3px rgba(0,0,0,.55),14px 18px 24px rgba(0,0,0,.5)}
+@media (max-width:560px){.stat{transform:rotateX(5deg) rotateY(-5deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),5px 7px 0 -3px var(--stat-base,rgba(15,107,75,.22)),9px 12px 16px rgba(16,36,28,.16)}}
+@media (prefers-reduced-motion:reduce){.stat{transform:none}}
+
+/* ── 3) هيرو بتوازي: طبقات خلف المحتوى بتتحرك مع الميل/اللمس/الماوس (--px,--py من plx.js) ── */
+.hero{--px:0;--py:0;overflow:hidden;isolation:isolate}
+.hero__plx{position:absolute;inset:0;z-index:-1;pointer-events:none;perspective:600px;overflow:hidden}
+.hero__plx i{position:absolute;inset:-12%;display:block;will-change:transform;transition:transform .2s ease-out}
+.hero__plx i:nth-child(1){background-image:radial-gradient(circle,rgba(216,176,74,.35) 1.5px,transparent 2.5px);background-size:38px 38px;transform:translate(calc(var(--px)*-6px),calc(var(--py)*-6px))}
+.hero__plx i:nth-child(2){background-image:conic-gradient(from 45deg,transparent 0 25%,rgba(23,160,112,.10) 0 50%,transparent 0 75%,rgba(23,160,112,.10) 0);background-size:84px 84px;transform:translate(calc(var(--px)*-14px),calc(var(--py)*-10px))}
+.hero__plx i:nth-child(3){inset:auto -8% -4% -8%;height:34%;background:linear-gradient(180deg,rgba(216,176,74,0),rgba(216,176,74,.28));clip-path:polygon(0 60%,15% 30%,30% 55%,50% 15%,70% 50%,85% 25%,100% 55%,100% 100%,0 100%);transform:translate(calc(var(--px)*-24px),calc(var(--py)*-8px))}
+.hero__plx i:nth-child(4){inset:auto -8% -8% -8%;height:22%;background:var(--brand,#0f6b4b);opacity:.16;clip-path:polygon(0 50%,20% 25%,40% 55%,60% 20%,80% 50%,100% 30%,100% 100%,0 100%);transform:translate(calc(var(--px)*-34px),0)}
+[data-theme="dark"] .hero__plx i:nth-child(4){background:#000;opacity:.35}
+@media (prefers-reduced-motion:reduce){.hero__plx i{transform:none!important;transition:none}}
+/* الشعار داخل hero__art بدل نجمة الكروت القديمة */
+.hero__art .emblem3d{--s:170px}
+@media (max-width:560px){.hero__art .emblem3d{--s:120px;height:140px}}
