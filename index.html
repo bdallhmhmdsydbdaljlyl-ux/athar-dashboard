@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="btn3d.css">
 <link rel="stylesheet" href="emblem.css">
 <link rel="stylesheet" href="depth3d.css">
+<link rel="stylesheet" href="videos.css">
 </head>
 <body>
 
@@ -365,6 +366,7 @@
         <div class="field">
           <label class="field__label" for="video-platform">المنصة</label>
           <select class="select" name="platform" id="video-platform"></select>
+          <span class="field__hint">النشر من اللوحة على تيليجرام بس.</span>
         </div>
         <div class="field">
           <label class="field__label" for="video-date">تاريخ النشر</label>
@@ -397,7 +399,14 @@
               <option value="url">رابط مباشر</option>
               <option value="release_asset">ملف مرفوع على جيت هاب (إصدار)</option>
               <option value="telegram_file">ملف على تيليجرام (معرّف الملف)</option>
+              <option value="storage">ملف من جهازك (رفع)</option>
             </select>
+          </div>
+          <div class="field vu" id="video-upload-field" hidden>
+            <label class="field__label" for="video-file">رفع فيديو من الجهاز</label>
+            <input class="input" type="file" id="video-file" accept="video/mp4,video/quicktime,video/webm">
+            <progress id="video-upload-bar" max="100" value="0" hidden></progress>
+            <span class="field__hint" id="video-upload-note">mp4 أو mov أو webm، لحد ٤٨ ميجا. بيترفع لمساحة خاصة بحسابك بس. النشر في القناة لسه مقفول لحد ما تفتحه.</span>
           </div>
           <div class="field">
             <label class="field__label" for="video-source-ref">اسم الملف أو الرابط</label>
@@ -470,5 +479,7 @@
 <script src="morenav.js"></script>
 <script src="statsdot.js"></script>
 <script src="ayahcard.js"></script>
+<script src="videoupload.js"></script>
+<script src="videospage.js"></script>
 </body>
 </html>
