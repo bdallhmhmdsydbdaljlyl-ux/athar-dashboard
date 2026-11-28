@@ -188,10 +188,22 @@
             else link.removeAttribute('aria-current');
         });
         closeMenu();
+        var tabsBar = document.querySelector('.bot-tabs');
+        var keep = !!(tabsBar && ['schedule','mosques','recitations','reminders','automessages'].indexOf(view) >= 0);
+        var tabTop = keep ? tabsBar.getBoundingClientRect().top : 0;
+        var tabLeft = keep ? tabsBar.scrollLeft : 0;
         render(options);
         var main = $('#view');
         if (main && options && options.focusView) main.focus({ preventScroll: true });
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (keep) {
+            var nb = document.querySelector('.bot-tabs');
+            if (nb) {
+                nb.scrollLeft = tabLeft;
+                var cur = nb.querySelector('[aria-current="page"]');
+                if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+                window.scrollTo({ top: window.scrollY + nb.getBoundingClientRect().top - tabTop, behavior: 'auto' });
+            }
+        } else window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     function viewFromHash() {
