@@ -16,7 +16,7 @@
         overlay.setAttribute('aria-labelledby', 'login-title');
         overlay.innerHTML =
             '<form class="login-card" id="login-form" novalidate>' +
-            '<p class="wordmark" aria-hidden="true">أثر</p>' +
+            '<p class="wordmark wordmark--long" aria-hidden="true">أثر الشيخ محمد عبد الجليل</p>' +
             '<h1 id="login-title" class="login-title">دخول المدير</h1>' +
             '<p class="login-sub">لوحة التحكم في بوت أثر. الدخول للمدير فقط.</p>' +
             '<label class="login-label" for="login-email">البريد الإلكتروني</label>' +
