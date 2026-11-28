@@ -100,6 +100,8 @@ export function mount(container, api = {}) {
         paused: Array.isArray(data.paused) ? data.paused.map(String) : [],
         seq: Number(data.seq) || 0
       };
+      st.rawData = data;
+      st.updatedAt = (row && row.updated_at) || '';
       st.loadedAt = new Date().toISOString();
       st.loading = false;
     } catch (err) {
@@ -113,11 +115,20 @@ export function mount(container, api = {}) {
   }
 
   async function persist(nextData) {
-    const payload = { data: nextData, updated_at: new Date().toISOString() };
-    const updated = await remote().update(TABLE, `id=eq.${ROW_ID}`, payload);
+    /* نحافظ على أي مفاتيح تانية كتبها البوت في data (مش بنمسحها)، ونرفض الكتابة لو الصف اتغيّر بعد التحميل. */
+    const merged = Object.assign({}, st.rawData || {}, nextData);
+    const payload = { data: merged, updated_at: new Date().toISOString() };
+    const guard = st.updatedAt ? `&updated_at=eq.${encodeURIComponent(st.updatedAt)}` : '';
+    const updated = await remote().update(TABLE, `id=eq.${ROW_ID}${guard}`, payload);
     if (!Array.isArray(updated) || updated.length === 0) {
+      const exists = await remote().select(TABLE, `select=id&id=eq.${ROW_ID}`).catch(() => []);
+      if (Array.isArray(exists) && exists.length) {
+        throw new Error('الرسائل اتعدّلت من مكان تاني بعد ما فتحت الصفحة. حدّث الصفحة وجرّب تاني.');
+      }
       await remote().insert(TABLE, Object.assign({ id: ROW_ID }, payload));
     }
+    st.rawData = merged;
+    st.updatedAt = payload.updated_at;
     st.data = nextData;
     st.exists = true;
   }
