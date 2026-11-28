@@ -80,7 +80,7 @@
     }
 
     /* ===== الأوامر ===== */
-    var KIND = { post_video: 'نشر فيديو', send_reminder: 'إرسال تذكير', check_status: 'فحص الحالة' };
+    var KIND = { post_video: 'نشر فيديو', sync_channel: 'مزامنة تلاوات القناة', check_status: 'فحص حالة البوت', send_reminder: 'إرسال تذكير', schedule_set: 'تسجيل جدول الشيخ', mosques_list: 'تجميع قائمة المساجد', reminder_update: 'تعديل تذكير مستخدم', reminder_delete: 'إلغاء اشتراك تذكير', auto_upsert: 'حفظ رسالة تلقائية', auto_delete: 'حذف رسالة تلقائية', auto_toggle: 'تشغيل/إيقاف رسالة تلقائية' };
     function cmdState(c) {
         if (c.status === 'pending') return new Date(c.run_at) > new Date() ? ['مجدول', 'brand'] : ['بانتظار التنفيذ', 'doing'];
         return { claimed: ['قيد التنفيذ', 'doing'], done: ['تم', 'done'], failed: ['فشل', 'high'], cancelled: ['ملغي', 'later'] }[c.status] || [c.status, 'later'];
