@@ -299,6 +299,8 @@
         else if (window.AtharViews && window.AtharViews[ui.view]) html = window.AtharViews[ui.view].render();
         else html = viewSearch();
         view.innerHTML = html;
+        var heroEm = document.getElementById('hero-emblem');
+        if (heroEm && window.AtharEmblem) window.AtharEmblem(heroEm);
         placeModules(view);
         if (window.AtharViews && window.AtharViews[ui.view] && window.AtharViews[ui.view].bind) window.AtharViews[ui.view].bind(view);
         renderStorageState(true);
@@ -311,6 +313,7 @@
             return task.status !== 'done';
         }).length;
         return '<section class="hero" aria-labelledby="heroTitle">' +
+            '<div class="hero__plx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
             '<div class="hero__copy">' +
             '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر الشيخ محمد عبد الجليل</span>' +
             '<p class="wordmark wordmark--long" aria-hidden="true">أثر الشيخ محمد عبد الجليل</p>' +
@@ -326,13 +329,7 @@
             '<div>' + icon('video', 'icon icon--sm') + ' <b>' + plural(counts.scheduled, 'فيديو مجدول', 'فيديوهان مجدولان', 'فيديوهات مجدولة') + '</b></div>' +
             '<div class="hide-sm">' + icon('tasks', 'icon icon--sm') + ' <b>' + plural(open, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') + '</b></div>' +
             '</div></div>' +
-            '<div class="hero__art" aria-hidden="true"><span class="star3d__shadow"></span>' +
-            '<div class="star3d"><div class="star3d__disc">' +
-            '<div class="star3d__layer" style="--i:0"></div><div class="star3d__layer" style="--i:1"></div>' +
-            '<div class="star3d__layer" style="--i:2"></div><div class="star3d__layer" style="--i:3"></div>' +
-            '<div class="star3d__layer" style="--i:4"></div><div class="star3d__layer" style="--i:5"></div>' +
-            '<div class="star3d__layer" style="--i:6"></div><div class="star3d__layer" style="--i:7"></div>' +
-            '</div></div></div></section>';
+            '<div class="hero__art" aria-hidden="true"><div id="hero-emblem"></div></div></section>';
     }
 
     function statHTML(iconName, deltaText, deltaClass, label, value, barPercent, gold) {
