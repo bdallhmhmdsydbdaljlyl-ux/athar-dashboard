@@ -20,7 +20,8 @@
     var ST_IN = { pending: 'new', in_progress: 'doing', cancelled: 'postponed' };
     var ACTION_LABEL = {
         task_created: 'إضافة مهمة', video_published: 'تم نشر فيديو', reminder_sent: 'أُرسل تذكير',
-        publish_failed: 'فشل نشر فيديو', status_checked: 'فحص الحالة', command_failed: 'فشل أمر'
+        publish_failed: 'فشل نشر فيديو', status_checked: 'فحص الحالة', command_failed: 'فشل أمر',
+        task_done: 'إكمال مهمة من البوت', task_added: 'إضافة مهمة من البوت', auto_sync_done: 'مزامنة تلاوات القناة تلقائيًا'
     };
 
     function taskIn(r) {
