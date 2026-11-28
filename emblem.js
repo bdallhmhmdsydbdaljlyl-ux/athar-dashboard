@@ -25,14 +25,15 @@
       if (document.hidden || !visible || !host.isConnected) return;
       var now = ts || performance.now();
       if (mode !== 'idle' && now > holdUntil) mode = 'idle';
-      if (COARSE) {   // موبايل: نطّة قصيرة ثابتة بعد كل لمسة (من غير إمالة تابعة للإصبع)، وبتتكرر بأمان
+      if (COARSE) {   // موبايل: نطّة واحدة ناعمة بعد كل لمسة (تكبير خفيف + ميل بسيط)، الشكل ما بيتغيّرش ولا بيغوص
         var bt = (now - bounceT0) / 1000;
-        if (bt >= 0 && bt < 0.9) { var am = Math.exp(-4 * bt) * Math.sin(bt * 11); tgt.x = 50 - 12 * am; tgt.z = -16 + bounceDir * 16 * am; }
-        else { tgt.x = 50; tgt.z = -16; if (Math.abs(cur.x - 50) < 0.05 && Math.abs(cur.z + 16) < 0.05) return; }
-        if (now < scrolling) { schedule(); return; }
-        cur.x += (tgt.x - cur.x) * 0.5; cur.z += (tgt.z - cur.z) * 0.5;
-        stage.style.transform = 'rotateX(' + cur.x.toFixed(2) + 'deg) rotateZ(' + cur.z.toFixed(2) + 'deg)';
-        schedule(); return;
+        if (bt >= 0 && bt < 0.7) {
+          var am = Math.exp(-5 * bt) * Math.sin(bt * 14);
+          stage.style.transform = 'rotateX(54deg) rotateZ(' + (-16 + bounceDir * 4 * am).toFixed(2) + 'deg) scale(' + (1 + 0.07 * am).toFixed(3) + ')';
+          schedule(); return;
+        }
+        if (bt >= 0.7 && bt < 0.75) stage.style.transform = 'rotateX(54deg) rotateZ(-16deg)';
+        return;
       }
       if (mode === 'idle' && COARSE) { tgt.x = 50; tgt.z = -16; if (Math.abs(cur.x - 50) < 0.05 && Math.abs(cur.z + 16) < 0.05) return; }
       else if (mode === 'idle') { var ph = now / 9000 * Math.PI * 2; tgt.x = 50 + Math.sin(ph) * 4; tgt.z = -1 + Math.sin(ph + 1.2) * 15; }
