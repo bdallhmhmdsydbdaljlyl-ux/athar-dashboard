@@ -89,17 +89,17 @@
     }
 
     function statusBadge(status, map) {
-        var tone = { new: '', doing: 'info', done: 'ok', postponed: 'warn', idea: '', preparing: 'info', ready: 'accent', published: 'ok' }[status] || '';
-        return '<span class="badge ' + tone + '"><span class="dot"></span>' + escapeHtml(map[status] || status) + '</span>';
+        var tone = { new: 'new', doing: 'doing', done: 'done', postponed: 'later', idea: 'later', preparing: 'doing', ready: 'brand', published: 'done' }[status] || 'later';
+        return '<span class="chip chip--' + tone + '"><span class="chip__dot"></span>' + escapeHtml(map[status] || status) + '</span>';
     }
 
     function priorityBadge(priority) {
-        var tone = { high: 'danger', med: 'warn', low: '' }[priority] || '';
-        return '<span class="badge ' + tone + '">' + escapeHtml(PRIORITIES[priority] || priority) + '</span>';
+        var tone = { high: 'high', med: 'med', low: 'low' }[priority] || 'low';
+        return '<span class="chip chip--' + tone + '">' + escapeHtml(PRIORITIES[priority] || priority) + '</span>';
     }
 
     function typeBadge(type) {
-        return '<span class="badge">' + escapeHtml(TASK_TYPES[type] || type) + '</span>';
+        return '<span class="chip">' + escapeHtml(TASK_TYPES[type] || type) + '</span>';
     }
 
     function plural(count, one, few, many) {
@@ -185,7 +185,7 @@
 
     function viewFromHash() {
         var name = (window.location.hash || '').replace(/^#\/?/, '');
-        return ['home', 'bot', 'videos', 'activity', 'search'].indexOf(name) >= 0 ? name : 'home';
+        return ['home', 'bot', 'videos', 'activity', 'data', 'search'].indexOf(name) >= 0 ? name : 'home';
     }
 
     function setDrawer(open) {
@@ -245,6 +245,7 @@
         bot: ['بوت أثر', 'مهام بوت أثر'],
         videos: ['الفيديوهات', 'الفيديوهات والكابشنات'],
         activity: ['سجل النشاط', 'سجل النشاط'],
+        data: ['البيانات', 'النسخ الاحتياطي والبيانات'],
         search: ['نتائج البحث', 'نتائج البحث']
     };
 
@@ -268,11 +269,10 @@
         else if (ui.view === 'bot') html = viewBot();
         else if (ui.view === 'videos') html = viewVideos();
         else if (ui.view === 'activity') html = viewActivity();
+        else if (ui.view === 'data') html = viewData();
         else html = viewSearch();
         view.innerHTML = html;
-        Object.keys(hostElements).forEach(function (name) {
-            view.appendChild(hostElements[name]);
-        });
+        placeModules(view);
         renderStorageState(true);
         var search = $('#global-search');
         if (search && search.value !== ui.search) search.value = ui.search;
@@ -552,7 +552,7 @@
             '<button class="btn btn--sm btn--primary" type="button" data-action="new-video">' + icon('plus', 'icon') + 'جديد</button></div></div>';
 
         if (ui.videoLayout === 'calendar') {
-            html += '<div class="card__body">' + calendarHTML() + '</div>';
+            html += '<div class="card__body"><div data-slot="calendar"></div></div>';
         } else if (!list.length) {
             html += '<div class="card__body card__body--flush">' + (state.videos.length
                 ? emptyState('search', 'لا نتائج بهذه الفلاتر', 'جرّب حالة أخرى أو امسح البحث.', 'إظهار الكل', 'clear-video-filters')
@@ -696,6 +696,7 @@
     /* ===== واجهة الوحدات الخارجية (mount(container, api)) ===== */
     var hostElements = {};
     var mountedModules = {};
+    var instances = {};
 
     function apiForModules() {
         return {
@@ -715,6 +716,32 @@
                 return confirmPromise(message);
             }
         };
+    }
+
+    function viewData() {
+        return '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('shield', 'icon') + ' النسخ الاحتياطي والبيانات</h2></div>' +
+            '<div class="card__body"><div data-slot="data"></div></div></section>';
+    }
+
+    function placeModules(view) {
+        var slots = { calendar: 'calendar', 'athar-data': 'data' };
+        Object.keys(hostElements).forEach(function (name) {
+            var slot = view.querySelector('[data-slot="' + slots[name] + '"]');
+            if (!slot) {
+                if (hostElements[name].parentNode) hostElements[name].parentNode.removeChild(hostElements[name]);
+                return;
+            }
+            slot.appendChild(hostElements[name]);
+            var inst = instances[name];
+            try {
+                if (inst && typeof inst.refresh === 'function') inst.refresh();
+                else if (typeof inst === 'function' && mountedModules[name]) {
+                    inst();
+                    hostElements[name].innerHTML = '';
+                    instances[name] = mountedModules[name].mount(hostElements[name], apiForModules());
+                }
+            } catch (e) { /* نتجاهل */ }
+        });
     }
 
     function moduleHost(name) {
@@ -738,9 +765,10 @@
                 mountedModules[name] = mod;
                 var host = moduleHost(name);
                 var view = $('#view');
-                if (view) view.appendChild(host);
                 try {
-                    mod.mount(host, apiForModules());
+                    var inst = mod.mount(host, apiForModules());
+                    instances[name] = inst;
+                    if (view) placeModules(view);
                 } catch (error) {
                     toast('تعذّر تشغيل وحدة ' + name + '.', 'error');
                 }
@@ -1092,6 +1120,14 @@
             }
             handleAction(action, target);
             return;
+        }
+        var taskRowEl = event.target.closest('.list__row[data-task-id]');
+        if (taskRowEl && !event.target.closest('a,button,input,select,textarea,label')) {
+            var checkBtn = taskRowEl.querySelector('[data-action="toggle-task"]');
+            if (checkBtn) {
+                handleAction('toggle-task', checkBtn);
+                return;
+            }
         }
         var navLink = event.target.closest('.nav-item');
         if (navLink) {
