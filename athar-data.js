@@ -321,7 +321,7 @@ export function mount(container, api) {
     '  </article>',
     '  <article class="ad-card ad-danger ad-wide">',
     '    <h3><span class="ad-icon" aria-hidden="true">⟲</span> إعادة ضبط كل البيانات</h3>',
-    '    <p>يحذف كل المهام والفيديوهات وسجل النشاط من هذا الجهاز. لا يمكن التراجع، صدّر نسخة احتياطية أولاً.</p>',
+    '    <p>يحذف كل المهام والفيديوهات وسجل النشاط من اللوحة ومن قاعدة البيانات المشتركة مع البوت (الكابشنات المحفوظة مش بتتمسح). لا يمكن التراجع، صدّر نسخة احتياطية أولاً.</p>',
     '    <div class="ad-actions"><button type="button" class="ad-btn-danger" id="ad-reset">حذف كل البيانات</button></div>',
     '  </article>',
     '  <article class="ad-card ad-wide">',
@@ -424,13 +424,18 @@ export function mount(container, api) {
   function renderAll() { renderLog(); renderExportNote(); }
 
   /* export */
-  function doExport() {
+  async function doExport() {
     const s = state();
     const payload = {
       tasks: Array.isArray(s.tasks) ? s.tasks : [],
       videos: Array.isArray(s.videos) ? s.videos : [],
       activity: Array.isArray(s.activity) ? s.activity : []
     };
+    try {
+      if (window.AtharOps && window.AtharRemote && window.AtharRemote.signedIn()) {
+        payload.captions = await window.AtharOps.exportCaptions();
+      }
+    } catch (err) { a.toast('تعذّر قراءة الكابشنات، النسخة هتتصدّر من غيرها', 'warn'); }
     const text = JSON.stringify(payload, null, 2);
     const name = 'athar-backup-' + todayKey() + '.json';
     const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
@@ -496,6 +501,13 @@ export function mount(container, api) {
       base.activity = mergeActivity(base.activity, result.data.activity);
       return base;
     });
+    try {
+      if (window.AtharOps && window.AtharStore && window.AtharRemote && window.AtharRemote.signedIn()) {
+        const parsed = await window.AtharStore.readImportFile(file);
+        const n = await window.AtharOps.importCaptions(parsed.captions || []);
+        if (n) a.toast('اتضاف ' + n + ' كابشن ناقص من النسخة', 'info');
+      }
+    } catch (err) { a.toast('تعذّر استيراد الكابشنات', 'error'); }
     addActivity('استيراد نسخة احتياطية (' + result.data.tasks.length + ' مهمة، ' + result.data.videos.length + ' فيديو) من ' + (file.name || 'ملف'));
     renderAll();
     showMsg('ok', 'تم الاستيراد بنجاح: ' + result.data.tasks.length + ' مهمة و' + result.data.videos.length + ' فيديو.');
