@@ -109,8 +109,13 @@ export function mount(container, api = {}) {
       entries: sorted,
       updated_at: new Date().toISOString()
     };
-    const updated = await R.update(TABLE, `id=eq.${ROW_ID}`, payload);
+    const guard = st.updatedAt ? `&updated_at=eq.${encodeURIComponent(st.updatedAt)}` : '';
+    const updated = await R.update(TABLE, `id=eq.${ROW_ID}${guard}`, payload);
     if (!Array.isArray(updated) || updated.length === 0) {
+      const exists = await R.select(TABLE, `select=id&id=eq.${ROW_ID}`).catch(() => []);
+      if (Array.isArray(exists) && exists.length) {
+        throw new Error('الجدول اتعدّل من مكان تاني (البوت أو جهاز آخر) بعد ما فتحته. حدّث الصفحة وراجع التعديلات قبل ما تحفظ.');
+      }
       await R.insert(TABLE, Object.assign({ id: ROW_ID }, payload));
     }
     st.entries = sorted;
