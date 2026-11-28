@@ -13,6 +13,7 @@
     var monthFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
     var weekdayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 
+    function connected() { return Boolean(window.AtharRemote && window.AtharRemote.configured()); }
     var state;
     var ui = {
         view: 'home',
@@ -89,7 +90,7 @@
     }
 
     function statusBadge(status, map) {
-        var tone = { new: 'new', doing: 'doing', done: 'done', postponed: 'later', idea: 'later', preparing: 'doing', ready: 'brand', published: 'done' }[status] || 'later';
+        var tone = { new: 'new', doing: 'doing', done: 'done', postponed: 'later', idea: 'later', preparing: 'doing', ready: 'brand', scheduled: 'brand', publishing: 'doing', published: 'done', failed: 'high' }[status] || 'later';
         return '<span class="chip chip--' + tone + '"><span class="chip__dot"></span>' + escapeHtml(map[status] || status) + '</span>';
     }
 
@@ -142,7 +143,7 @@
         var available = ok !== false && !S.isMemoryOnly();
         box.classList.toggle('is-warn', !available);
         box.innerHTML = icon(available ? 'check' : 'alert') +
-            '<span>' + (available ? 'يُحفظ على هذا الجهاز تلقائيًا' : 'التخزين غير متاح: البيانات تُفقد عند الإغلاق') + '</span>';
+            '<span>' + (available ? (connected() ? 'متزامن مع قاعدة البيانات' : 'يُحفظ على هذا الجهاز تلقائيًا') : 'التخزين غير متاح: البيانات تُفقد عند الإغلاق') + '</span>';
     }
 
     function log(body) {
@@ -185,7 +186,7 @@
 
     function viewFromHash() {
         var name = (window.location.hash || '').replace(/^#\/?/, '');
-        return ['home', 'bot', 'videos', 'activity', 'data', 'search'].indexOf(name) >= 0 ? name : 'home';
+        return ['home', 'bot', 'videos', 'activity', 'data', 'search'].concat(Object.keys(window.AtharViews || {})).indexOf(name) >= 0 ? name : 'home';
     }
 
     function setDrawer(open) {
@@ -258,7 +259,7 @@
         if (navBot) navBot.textContent = counts.total;
         if (navVideos) navVideos.textContent = counts.videos;
 
-        var meta = VIEW_META[ui.view] || VIEW_META.home;
+        var meta = VIEW_META[ui.view] || (window.AtharViews && window.AtharViews[ui.view] && window.AtharViews[ui.view].meta) || VIEW_META.home;
         var titleEl = $('#topbar-title');
         var crumbEl = $('#topbar-crumb');
         if (titleEl) titleEl.textContent = meta[1];
@@ -270,9 +271,11 @@
         else if (ui.view === 'videos') html = viewVideos();
         else if (ui.view === 'activity') html = viewActivity();
         else if (ui.view === 'data') html = viewData();
+        else if (window.AtharViews && window.AtharViews[ui.view]) html = window.AtharViews[ui.view].render();
         else html = viewSearch();
         view.innerHTML = html;
         placeModules(view);
+        if (window.AtharViews && window.AtharViews[ui.view] && window.AtharViews[ui.view].bind) window.AtharViews[ui.view].bind(view);
         renderStorageState(true);
         var search = $('#global-search');
         if (search && search.value !== ui.search) search.value = ui.search;
@@ -287,14 +290,14 @@
             '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر · مهام ومحتوى</span>' +
             '<p class="wordmark" aria-hidden="true">أثر</p>' +
             '<h2 class="hero__title" id="heroTitle">أثرٌ يبقى: مهامك ومحتواك ومواعيدك في مكان واحد</h2>' +
-            '<p class="hero__lede hide-sm">من فكرة تطوير في البوت إلى كابشن جاهز للنشر، كل شيء محفوظ على جهازك مع نسخة احتياطية تفتحها في أي وقت.</p>' +
+            '<p class="hero__lede hide-sm">من فكرة تطوير في البوت إلى كابشن جاهز للنشر، كل شيء ' + (connected() ? 'محفوظ في قاعدة البيانات المشتركة مع البوت' : 'محفوظ على جهازك مع نسخة احتياطية تفتحها في أي وقت') + '.</p>' +
             '<div class="hero__actions">' +
             '<button class="btn btn--primary" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button>' +
             '<button class="btn btn--gold" type="button" data-action="new-video">' + icon('video', 'icon') + 'جدولة فيديو</button>' +
             '<button class="btn btn--ghost hide-sm" type="button" data-action="export">' + icon('download', 'icon') + 'نسخة احتياطية</button>' +
             '</div>' +
             '<div class="hero__meta">' +
-            '<div>' + icon('shield', 'icon icon--sm') + ' البيانات محفوظة على جهازك</div>' +
+            '<div>' + icon('shield', 'icon icon--sm') + ' ' + (connected() ? 'البيانات في قاعدة البيانات' : 'البيانات محفوظة على جهازك') + '</div>' +
             '<div>' + icon('video', 'icon icon--sm') + ' <b>' + counts.scheduled + '</b> فيديوهات مجدولة</div>' +
             '<div class="hide-sm">' + icon('tasks', 'icon icon--sm') + ' <b>' + open + '</b> ' + plural(open, 'مهمة مفتوحة', 'مهمتان مفتوحتان', 'مهام مفتوحة') + '</div>' +
             '</div></div>' +
@@ -480,6 +483,7 @@
             icon('copy', 'icon') + '<span>نسخ</span></button></div></td>' +
             '<td data-label=""><div class="row" style="gap:2px">' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="copy-caption-tags" data-id="' + escapeHtml(video.id) + '" aria-label="نسخ الكابشن مع الهاشتاجات"' + (captionReady ? '' : ' disabled') + '>' + icon('tag', 'icon icon--sm') + '</button>' +
+            (connected() ? '<button class="icon-btn icon-btn--ghost" type="button" data-action="publish-video" data-id="' + escapeHtml(video.id) + '" aria-label="نشر الفيديو">' + icon('external', 'icon icon--sm') + '</button>' : '') +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="edit-video" data-id="' + escapeHtml(video.id) + '" aria-label="تعديل الفيديو">' + icon('pencil', 'icon icon--sm') + '</button>' +
             '<button class="icon-btn icon-btn--ghost" type="button" data-action="delete-video" data-id="' + escapeHtml(video.id) + '" aria-label="حذف الفيديو">' + icon('trash', 'icon icon--sm') + '</button>' +
             '</div></td></tr>';
@@ -538,7 +542,7 @@
             counts[video.status] = (counts[video.status] || 0) + 1;
         });
         var list = filteredVideos();
-        var segs = [['all', 'الكل'], ['idea', 'فكرة'], ['preparing', 'قيد التجهيز'], ['ready', 'جاهز'], ['published', 'منشور']].map(function (pair) {
+        var segs = [['all', 'الكل'], ['idea', 'فكرة'], ['preparing', 'قيد التجهيز'], ['ready', 'جاهز'], ['scheduled', 'مجدول'], ['published', 'منشور'], ['failed', 'فشل']].map(function (pair) {
             return '<button type="button" aria-pressed="' + (ui.videoStatus === pair[0]) + '" data-action="video-status" data-value="' + pair[0] + '">' + pair[1] + '</button>';
         }).join('');
 
@@ -644,7 +648,19 @@
         $('#video-topic').value = video ? video.idea : '';
         platformSelect.value = video ? video.platform : 'تيليجرام';
         $('#video-date').value = video ? video.publishDate : '';
-        $('#video-status').value = video ? video.status : 'idea';
+        var statusSelect = $('#video-status');
+        Array.prototype.slice.call(statusSelect.querySelectorAll('[data-dyn]')).forEach(function (o) { o.remove(); });
+        if (video && !statusSelect.querySelector('option[value="' + video.status + '"]')) {
+            var dyn = document.createElement('option');
+            dyn.value = video.status; dyn.textContent = S.VIDEO_STATUS[video.status] || video.status; dyn.setAttribute('data-dyn', '1');
+            statusSelect.appendChild(dyn);
+        }
+        statusSelect.value = video ? video.status : 'idea';
+        $('#video-source-field').hidden = !connected();
+        $('#video-source-kind').value = video && video.sourceKind ? video.sourceKind : 'url';
+        $('#video-source-ref').value = video && video.sourceRef ? video.sourceRef : '';
+        $('#video-sheikh').value = video && video.sheikh ? video.sheikh : '';
+        $('#video-mosque').value = video && video.mosque ? video.mosque : '';
         $('#video-caption').value = video ? video.caption : '';
         $('#video-hashtags').value = video ? video.hashtags : '';
         hideError('video-error');
@@ -714,7 +730,11 @@
             },
             confirm: function (message) {
                 return confirmPromise(message);
-            }
+            },
+            render: function () { render(); },
+            escapeHtml: escapeHtml,
+            icon: icon,
+            setView: function (v) { setView(v); }
         };
     }
 
@@ -861,6 +881,10 @@
             status: $('#video-status').value,
             caption: $('#video-caption').value.trim().slice(0, 4000),
             hashtags: $('#video-hashtags').value.trim().slice(0, 300),
+            sourceKind: $('#video-source-kind').value,
+            sourceRef: $('#video-source-ref').value.trim().slice(0, 500),
+            sheikh: $('#video-sheikh').value.trim().slice(0, 120),
+            mosque: $('#video-mosque').value.trim().slice(0, 120),
             updatedAt: S.nowISO()
         };
         if (ui.editingVideo) {
@@ -882,6 +906,10 @@
                 status: payload.status,
                 caption: payload.caption,
                 hashtags: payload.hashtags,
+                sourceKind: payload.sourceKind,
+                sourceRef: payload.sourceRef,
+                sheikh: payload.sheikh,
+                mosque: payload.mosque,
                 createdAt: S.nowISO(),
                 updatedAt: S.nowISO()
             });
