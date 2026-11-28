@@ -106,7 +106,8 @@
         var st = A().getState();
         var v = st.videos.filter(function (x) { return x.id === id; })[0];
         if (!v) return;
-        var key = uuid();
+        if (v.status === 'published') { toast('هذا الفيديو منشور بالفعل.', 'warn'); return; }
+        var key = 'post_video:' + v.id;
         var d = openForm('نشر: ' + v.title, 'سيُنشر الفيديو فعليًا في قناة بوت أثر عند التنفيذ، ولا يمكن التراجع بعد النشر.',
             '<p class="muted" style="margin:0 0 8px">المصدر: <bdi dir="ltr">' + esc(v.sourceRef || 'غير محدد') + '</bdi></p>' + whenHtml('انشر'),
             'تأكيد النشر', function (dd) {
@@ -118,8 +119,19 @@
                     toast(future ? 'تمت جدولة النشر.' : 'أُضيف أمر النشر، ينفّذه البوت خلال دقائق.');
                     loadCommands();
                 }, function (error) {
-                    if (error.status === 409) throw new Error('هذا الأمر أُرسل بالفعل. لم يُنشأ أمر مكرر.');
-                    throw error;
+                    if (error.status !== 409) throw error;
+                    /* أمر نشر لنفس الفيديو موجود: لو اتلغى أو فشل نعيد تفعيله، غير كده منمنعش التكرار. */
+                    return R.select('dashboard_commands', 'select=id,status&dedupe_key=eq.' + encodeURIComponent(key)).then(function (rows) {
+                        var old = rows && rows[0];
+                        if (old && (old.status === 'cancelled' || old.status === 'failed')) {
+                            return R.update('dashboard_commands', 'id=eq.' + encodeURIComponent(old.id) + '&status=eq.' + old.status, { status: 'pending', run_at: when, attempts: 0, error: '', result: null, claimed_at: null, done_at: null }).then(function () {
+                                if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' });
+                                toast(future ? 'تمت جدولة النشر.' : 'أُضيف أمر النشر، ينفّذه البوت خلال دقائق.');
+                                loadCommands();
+                            });
+                        }
+                        throw new Error('فيه أمر نشر لهذا الفيديو بالفعل (' + (old ? cmdState(old)[0] : 'موجود') + '). راجع صفحة الأوامر.');
+                    });
                 });
             });
         d.querySelector('#ops-at').addEventListener('focus', function () { d.querySelector('input[value="at"]').checked = true; });
@@ -135,8 +147,11 @@
                 return enqueue('send_reminder', { text: text }, when, key).then(function () { toast('أُضيف أمر التذكير.'); loadCommands(); });
             });
     }
+    var checking = false;
     function checkStatus() {
-        enqueue('check_status', {}, null, uuid()).then(function () { toast('أُضيف أمر فحص الحالة.'); loadCommands(); }, function (e) { toast(e.message, 'error'); });
+        if (checking) return;
+        checking = true;
+        enqueue('check_status', {}, null, uuid()).then(function () { toast('أُضيف أمر فحص الحالة.'); loadCommands(); }, function (e) { toast(e.message, 'error'); }).then(function () { setTimeout(function () { checking = false; }, 3000); });
     }
     function cancelCommand(id) {
         A().confirm('إلغاء هذا الأمر قبل تنفيذه؟').then(function (ok) {
@@ -266,7 +281,7 @@
             html += top.length ? top.map(function (x) { return '<div class="row" style="gap:10px;margin:6px 0"><bdi dir="ltr" style="min-width:110px">' + esc(x.command) + '</bdi><div style="flex:1;background:var(--surface-3);border-radius:6px;height:10px"><div style="width:' + Math.round(x.count / max * 100) + '%;height:10px;border-radius:6px;background:var(--brand)"></div></div><b class="num">' + x.count + '</b></div>'; }).join('') : '<p class="muted">لا بيانات.</p>';
             var pub = s.publish || {};
             var PL = { pending: 'بانتظار التنفيذ', claimed: 'قيد التنفيذ', done: 'تم', cancelled: 'ملغي', draft: 'مسودة', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل' };
-            html += '<h3 style="margin:18px 0 8px">النشر</h3><p>' + (Object.keys(pub).length ? Object.keys(pub).map(function (k) { return (PL[k] || k) + ': <b class="num">' + pub[k] + '</b>'; }).join(' · ') : '<span class="muted">لا فيديوهات منشورة بعد.</span>') + '</p>';
+            html += '<h3 style="margin:18px 0 8px">النشر</h3><p>' + (Object.keys(pub).length ? Object.keys(pub).map(function (k) { return esc(PL[k] || k) + ': <b class="num">' + pub[k] + '</b>'; }).join(' · ') : '<span class="muted">لا فيديوهات منشورة بعد.</span>') + '</p>';
             var rem = s.reminders || {};
             html += '<h3 style="margin:18px 0 8px">التذكيرات</h3><p>مجدولة: <b class="num">' + (rem.scheduled || 0) + '</b> · أُرسلت: <b class="num">' + (rem.done || 0) + '</b></p></div>';
             return html + '</section>';
