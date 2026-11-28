@@ -40,7 +40,9 @@
     var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
     return (dd ? '<div><b>' + AR(dd) + '</b><small>يوم</small></div>' : '') + '<div><b>' + two(h) + '</b><small>ساعة</small></div><div><b>' + two(mi) + '</b><small>دقيقة</small></div><div><b>' + two(se) + '</b><small>ثانية</small></div>';
   }
-  function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? AR(m) + ' دقيقة' : AR(Math.floor(m / 60)) + ' ساعة'; }
+  function unit(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? AR(n) + ' ' + few : AR(n) + ' ' + many; }
+  function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? unit(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : unit(Math.floor(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة'); }
+  function inT(ms) { var t = ago(ms); return t === 'الآن' ? 'بعد أقل من دقيقة' : 'بعد ' + t; }
   function paint() {
     if (!host || !document.body.contains(host)) return;
     var e = data.next, nr = nextReminder(), beatMs = data.beat ? Date.now() - new Date(data.beat) : Infinity;
@@ -50,7 +52,7 @@
       '<div class="today__next"><p class="today__k">' + (e ? 'الموعد الجاي · ' + esc(wd) : 'جدول الشيخ') + '</p>' +
       '<p class="today__t">' + (e ? esc(e.kind || 'موعد') + (e.title ? ' «' + esc(e.title) + '»' : '') : 'مفيش مواعيد جاية') + '</p>' +
       '<p class="today__m">' + (e ? esc(e.mosque || '') : 'ضيف موعد من صفحة جدول الشيخ') + '</p>' + (e ? '<div class="today__cd" id="today-cd">' + cdHTML() + '</div>' : '') + '</div>' +
-      '<div class="today__row"><div class="today__c"><small>البوت</small>' + bot + '</div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? 'بعد ' + ago(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
+      '<div class="today__row"><div class="today__c"><small>البوت</small>' + bot + '</div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
       '<div class="today__q"><button type="button" data-action="new-task">' + icon('plus') + 'مهمة</button><button type="button" data-action="new-video">' + icon('video') + 'فيديو</button><button type="button" data-ops="reminder">' + icon('bell') + 'تذكير</button></div>';
   }
   function mount() {
