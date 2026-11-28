@@ -267,7 +267,7 @@
 
     /* ===== العرض ===== */
     var VIEW_META = {
-        home: ['نظرة عامة', 'أهلاً بك، عبدالله'],
+        home: ['نظرة عامة', 'أهلًا بك، عبدالله'],
         bot: ['بوت أثر', 'مهام بوت أثر'],
         videos: ['الفيديوهات', 'الفيديوهات والكابشنات'],
         activity: ['سجل النشاط', 'سجل النشاط'],
@@ -315,9 +315,9 @@
         return '<section class="hero" aria-labelledby="heroTitle">' +
             '<div class="hero__plx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
             '<div class="hero__copy">' +
-            '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة أثر الشيخ محمد عبد الجليل</span>' +
+            '<span class="eyebrow">' + icon('sparkle', 'icon icon--sm') + 'لوحة التحكم</span>' +
             '<p class="wordmark wordmark--long" aria-hidden="true">أثر الشيخ محمد عبد الجليل</p>' +
-            '<h2 class="hero__title" id="heroTitle">أثرٌ يبقى: مهامك ومحتواك ومواعيدك في مكان واحد</h2>' +
+            '<h2 class="hero__title" id="heroTitle">مهامك ومحتواك ومواعيدك في مكان واحد</h2>' +
             '<p class="hero__lede hide-sm">من فكرة تطوير في البوت إلى كابشن جاهز للنشر، كل شيء ' + (connected() ? 'محفوظ في قاعدة البيانات المشتركة مع البوت' : 'محفوظ على جهازك مع نسخة احتياطية تفتحها في أي وقت') + '.</p>' +
             '<div class="hero__actions">' +
             '<button class="btn3d" type="button" data-action="new-task">' + icon('plus', 'icon') + 'مهمة جديدة</button>' +
@@ -391,7 +391,7 @@
         var html = heroHTML(counts);
 
         html += '<section class="grid grid--stats" aria-label="إحصائيات سريعة">' +
-            statHTML('tasks', 'الإجمالي', 'delta--flat', 'إجمالي المهام', counts.total, counts.total ? 100 : 0, false) +
+            statHTML('tasks', 'كل المهام', 'delta--flat', 'المهام', counts.total, counts.total ? 100 : 0, false) +
             statHTML('check', counts.percent + '%', 'delta--up', 'مكتملة', counts.done, counts.percent, false) +
             statHTML('clock', 'جارية الآن', 'delta--flat', 'قيد التنفيذ', counts.doing, counts.total ? Math.round(counts.doing / counts.total * 100) : 0, true) +
             statHTML('calendar', 'بانتظار قرار', 'delta--down', 'مؤجلة', counts.postponed, counts.total ? Math.round(counts.postponed / counts.total * 100) : 0, true) +
