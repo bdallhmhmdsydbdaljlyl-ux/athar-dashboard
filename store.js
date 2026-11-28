@@ -10,8 +10,8 @@
 
     var TASK_TYPES = { idea: 'فكرة تطوير', bug: 'خطأ', update: 'تحديث مطلوب' };
     var PRIORITIES = { high: 'عالية', med: 'متوسطة', low: 'منخفضة' };
-    var TASK_STATUS = { new: 'جديد', doing: 'قيد العمل', done: 'مكتمل', postponed: 'مؤجل' };
-    var VIDEO_STATUS = { idea: 'فكرة', preparing: 'تحضير', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل النشر' };
+    var TASK_STATUS = { new: 'جديدة', doing: 'قيد التنفيذ', done: 'مكتملة', postponed: 'مؤجلة' };
+    var VIDEO_STATUS = { idea: 'فكرة', preparing: 'قيد التجهيز', ready: 'جاهز', scheduled: 'مجدول', publishing: 'قيد النشر', published: 'منشور', failed: 'فشل النشر' };
     var PLATFORMS = ['تيليجرام', 'يوتيوب', 'إنستجرام', 'إكس', 'تيك توك', 'أخرى'];
 
     var memoryOnly = false;
@@ -84,7 +84,7 @@
                 title: 'سؤال تفاعلي للجمهور',
                 idea: 'منشور تفاعل يسأل الجمهور عن الميزة القادمة',
                 platform: 'تيليجرام',
-                caption: 'سؤال لأهل القناة:\nلو أضفنا ميزة واحدة جديدة إلى «أثر»، فماذا تختار؟\nمواعيد أدق، أم تذكيرات أذكى، أم بحث أوسع عن المساجد؟\nاكتب اختيارك وسببه، وسنبدأ بالأكثر طلبا.',
+                caption: 'سؤال لأهل القناة:\nلو أضفنا ميزة واحدة جديدة إلى «أثر»، فماذا تختار؟\nمواعيد أدق، أم تذكيرات أذكى، أم بحث أوسع عن المساجد؟\nاكتب اختيارك وسببه، وسنبدأ بالأكثر طلبًا.',
                 hashtags: '#أثر #تفاعل #تيليجرام',
                 publishDate: day(1),
                 status: 'ready',
@@ -289,7 +289,7 @@
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {
-                reject(new Error('حجم الملف أكبر من الحد المسموح (٢ ميغابايت).'));
+                reject(new Error('حجم الملف أكبر من الحد المسموح (2 ميجابايت).'));
                 return;
             }
             var reader = new FileReader();
