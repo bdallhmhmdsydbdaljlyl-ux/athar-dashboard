@@ -16,6 +16,7 @@ import {
 import { parseMinutes } from './parse-interval.js';
 
 const TABLE = 'reminder_subs';
+const OWNER_NAMES = { '7264874455': 'المشرف' };
 
 const MODE_LABEL = {
   hourly: 'كل ساعة',
@@ -91,10 +92,8 @@ export function mount(container, api = {}) {
 
   const st = { loading: true, error: '', rows: [], query: '', loadedAt: '', sort: 'updated', beat: '', names: new Map(), beatSource: '' };
 
-  async function load() {
-    st.loading = true;
-    st.error = '';
-    render();
+  async function load(silent) {
+    if (!silent) { st.loading = true; st.error = ''; render(); }
     const issue = connectionIssue();
     if (issue) {
       st.loading = false;
@@ -149,7 +148,7 @@ export function mount(container, api = {}) {
     if (st.sort === 'mode') rows.sort((a, b) => String(a.mode).localeCompare(String(b.mode)));
     else rows.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
     if (!q) return rows;
-    return rows.filter((r) => String(realUserId(r) || '').includes(q) || String(st.names.get(String(realUserId(r))) || '').includes(q) || String(r.mode || '').includes(q));
+    return rows.filter((r) => String(realUserId(r) || '').includes(q) || String(OWNER_NAMES[String(realUserId(r))] || st.names.get(String(realUserId(r))) || '').includes(q) || String(r.mode || '').includes(q));
   }
 
   /* last_key الحقيقي من البوت مركّب: «موعد عادي» أو «موعد عادي_Fتاريخ الجمعة».
@@ -211,8 +210,8 @@ export function mount(container, api = {}) {
   const exactT = (iso) => new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
   function ownerHTML(r) {
     const id = String(realUserId(r));
-    const n = st.names.get(id);
-    return n ? `<b>${esc(n)}</b><span class="bb-stamp bb-stamp--muted num-ltr">${esc(id)}</span>` : `<span class="num-ltr">${esc(id)}</span>`;
+    const n = OWNER_NAMES[id] || st.names.get(id);
+    return n ? `<b>${esc(n)}</b>${OWNER_NAMES[id] ? '<span class="chip chip--gold">المشرف</span>' : ''}<span class="bb-stamp bb-stamp--muted num-ltr">${esc(id)}</span>` : `<span class="num-ltr">${esc(id)}</span>`;
   }
   function pulseHTML() {
     if (!st.beat) return '<span class="bot-pulse" role="status" title="جدول نبض البوت لسه ما اتفعّلش">نبض البوت غير متاح بعد</span>';
@@ -361,12 +360,13 @@ export function mount(container, api = {}) {
   const onSession = (session) => { if (!session) render(); };
   if (remote() && typeof remote().onSession === 'function') remote().onSession(onSession);
 
-  const pulseTimer = setInterval(() => { if (!st.loading && !st.error && host.isConnected) { const p = host.querySelector('.bot-pulse'); if (p) p.outerHTML = pulseHTML(); } }, 30000);
+  const pulseTimer = setInterval(() => { if (!st.loading && !st.error && host.isConnected) { const p = host.querySelector('.bot-pulse'); if (p) p.outerHTML = pulseHTML(); refreshBody(); } }, 30000);
+  const fetchTimer = setInterval(() => { if (!document.hidden && host.isConnected) load(true); }, 300000);
   load();
 
   return {
     refresh() { load(); },
-    unmount() { clearInterval(pulseTimer); if (host.parentNode) host.parentNode.removeChild(host); }
+    unmount() { clearInterval(pulseTimer); clearInterval(fetchTimer); if (host.parentNode) host.parentNode.removeChild(host); }
   };
 }
 
