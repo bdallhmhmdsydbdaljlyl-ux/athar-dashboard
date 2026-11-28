@@ -167,3 +167,13 @@
 
 /* سطر آخر تحديث أكبر وأوضح */
 .bb-note{font-size:12px;line-height:1.7}
+
+/* صفوف جدول الشيخ على الموبايل: أزرار أصغر عشان اسم المسجد ياخد عرض أكبر، والشيبس أنحف */
+@media (max-width: 560px) {
+  .bb-row { align-items: center; padding: 10px 12px; gap: 10px; }
+  .bb-when { padding: 4px 2px; }
+  .bb-row__actions { gap: 0; }
+  .bb-row__actions .icon-btn { inline-size: 36px; block-size: 36px; }
+  .bb-row__meta { margin-top: 2px; }
+  .bb-row__meta .chip { padding-block: 1px; font-size: 11px; }
+}
