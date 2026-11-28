@@ -10,7 +10,7 @@
 
 import {
   SERIES, esc, norm, icon, remote, connectionIssue, stateHTML, errorHTML, loadingHTML,
-  injectStyles, fmtDayShort, parseDay, fmtAgo, toastOf
+  injectStyles, fmtDayShort, parseDay, fmtAgo, toastOf, arCount
 } from './bot-common.js';
 
 const CATALOG = 'dashboard_catalog';
@@ -182,7 +182,7 @@ export function mount(container, api = {}) {
 
   function render() {
     const all = groups();
-    const sub = st.loading ? 'جارٍ التحميل…' : `${all.length} مسجد · ${st.rows.length} تسجيل`;
+    const sub = st.loading ? 'جارٍ التحميل…' : `${arCount(all.length, 'مسجد', 'مسجدان', 'مساجد')} · ${arCount(st.rows.length, 'تسجيل', 'تسجيلان', 'تسجيلات')}`;
     host.innerHTML = `<section class="card">
       <div class="card__head">
         <h2 class="card__title">${icon('grid')} المساجد والبحث <span class="card__sub">${esc(sub)}</span></h2>
