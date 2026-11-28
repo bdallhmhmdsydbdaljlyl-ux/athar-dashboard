@@ -333,6 +333,29 @@
         if (LOADERS[v] && R.signedIn()) LOADERS[v]();
     }
     window.addEventListener('hashchange', function () { setTimeout(onView, 0); });
+    /* النسخة الاحتياطية: الكابشنات بتتصدّر وبتتستورد مع باقي البيانات (الاستيراد يضيف الناقص بس، مابيمسحش ولا يعدّل). */
+    window.AtharOps = {
+        exportCaptions: function () {
+            return R.select('dashboard_captions', 'select=id,title,category,body,is_draft&order=created_at.desc&limit=1000').then(function (rows) {
+                return Array.isArray(rows) ? rows : [];
+            });
+        },
+        importCaptions: function (list) {
+            var items = (Array.isArray(list) ? list : []).slice(0, 500);
+            if (!items.length) return Promise.resolve(0);
+            return R.select('dashboard_captions', 'select=id&limit=2000').then(function (existing) {
+                var have = {};
+                (existing || []).forEach(function (r) { have[r.id] = 1; });
+                var added = 0;
+                return items.reduce(function (p, c) {
+                    return p.then(function () {
+                        if (!c || !c.id || have[c.id]) return;
+                        return R.insert('dashboard_captions', c).then(function () { added += 1; });
+                    });
+                }, Promise.resolve()).then(function () { return added; });
+            });
+        }
+    };
     document.addEventListener('athar:synced', onView);
     document.addEventListener('DOMContentLoaded', function () { addNav(); setTimeout(onView, 300); });
     if (document.readyState !== 'loading') addNav();
