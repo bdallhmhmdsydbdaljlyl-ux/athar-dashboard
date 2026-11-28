@@ -174,7 +174,7 @@ function validateBackup(raw) {
   const errors = [];
   let data;
   try { data = JSON.parse(raw); }
-  catch (err) { return { ok: false, errors: ['الملف ليس JSON صالحاً: ' + (err && err.message ? err.message : 'خطأ في الصياغة')] }; }
+  catch (err) { return { ok: false, errors: ['الملف ليس نسخة احتياطية صالحة: ' + (err && err.message ? err.message : 'خطأ في الصياغة')] }; }
 
   if (!isObj(data)) return { ok: false, errors: ['جذر الملف يجب أن يكون كائناً { } وليس مصفوفة أو قيمة مفردة'] };
   if (!('tasks' in data)) errors.push('الحقل ' + L('"tasks"') + ' مفقود من الملف');
@@ -306,7 +306,7 @@ export function mount(container, api) {
     '<div class="ad-grid">',
     '  <article class="ad-card">',
     '    <h3><span class="ad-icon" aria-hidden="true">⬇</span> تصدير نسخة احتياطية</h3>',
-    '    <p>ملف JSON واحد يحتوي كل المهام والفيديوهات وسجل النشاط.</p>',
+    '    <p>ملف نسخة احتياطية واحد (بصيغة .json) يحتوي كل المهام والفيديوهات وسجل النشاط.</p>',
     '    <p class="ad-note" id="ad-export-note"></p>',
     '    <div class="ad-actions"><button type="button" class="ad-btn-primary" id="ad-export">تنزيل الملف</button></div>',
     '  </article>',
@@ -315,7 +315,7 @@ export function mount(container, api) {
     '    <p>يُفحص الملف أولاً. لا تُستبدل بياناتك إلا إذا كان الملف سليماً وبعد تأكيدك.</p>',
     '    <input type="file" id="ad-file" class="ad-sr" accept="application/json,.json" />',
     '    <div class="ad-actions">',
-    '      <button type="button" class="ad-btn-ghost" id="ad-pick">اختيار ملف JSON</button>',
+    '      <button type="button" class="ad-btn-ghost" id="ad-pick">اختيار ملف النسخة الاحتياطية</button>',
     '    </div>',
     '    <div class="ad-msg" id="ad-import-msg" role="status" aria-live="polite"></div>',
     '  </article>',
