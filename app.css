@@ -116,7 +116,7 @@
   inset-block-end: 2px;
   inset-inline-start: 50%;
   transform: translateX(50%);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--gold);
 }
@@ -134,3 +134,28 @@
   .modal__body { padding: 16px; }
   .modal__head, .modal__foot { padding-inline: 16px; }
 }
+
+/* ===== ربط وحدات التقويم والبيانات بألوان التصميم ===== */
+:root{--accent:var(--brand);--accent-soft:var(--brand-soft)}
+html .module-host .athar-data,html .module-host .athar-data.dark,html .module-host .athar-data:not(.light){
+  --ad-bg:transparent;--ad-surface:var(--surface);--ad-surface-2:var(--bg-deep);--ad-text:var(--text);--ad-muted:var(--muted);
+  --ad-border:var(--border);--ad-accent:var(--brand);--ad-accent-ink:var(--brand-on);--ad-radius:var(--r-md);
+  font-family:var(--font-ui);padding:0;
+}
+html .module-host .athar-data button{min-height:44px}
+
+/* ===== إصلاحات عبود: خطوط وأهداف لمس وأولوية أوضح ===== */
+.bottomnav a,.bottomnav button{min-height:48px;font-size:12px}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;padding:6px 2px;border:0;border-radius:12px;background:transparent;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.bottomnav button .icon{width:21px;height:21px}
+.list__row[data-task-id]{cursor:pointer}
+.chip{font-size:12px}
+.chip--high{background:var(--danger);color:#fff;border-color:var(--danger);font-weight:700}
+.chip--med{font-weight:700;border-color:var(--gold)}
+.chip--low{font-weight:500;background:transparent;border:1px solid var(--border-strong)}
+@media (max-width:760px){
+  .topbar{flex-wrap:wrap}
+  .topbar .search.hide-sm{display:flex !important;order:5;flex:1 1 100%}
+}
+:root{--fs-2xs:.75rem}
+.ring__value small{font-size:12px}
