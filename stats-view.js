@@ -175,7 +175,7 @@
     if (sc === 'owner') {
       h += '<div class="sv-kpis">' + kpiN('استخدمت البوت النهارده', s.events_today, 'مرة', true) + kpiN('استخدمت البوت الأسبوع ده', s.events_7d, 'مرة') + '</div>';
       h += extra(v, state.ev);
-      return h + '<p class="sv-note">أرقام بس، من غير نصوص الرسائل.</p>';
+      return h + '<p class="sv-note">من غير نصوص الرسائل.</p>';
     }
     var o2 = (state.v2 && state.v2.overview) || o;
     var total = Math.max(o2.users_total || 0, o.users_total || 0, users.length || 0);
@@ -200,7 +200,7 @@
       '<div class="sv-sort"><button class="btn btn--sm ' + (sort === 'recent' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="recent">الأحدث نشاطًا</button><button class="btn btn--sm ' + (sort === 'events' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="events">الأكثر استخدامًا</button></div>' +
       '<div class="sv-users">' + (users.length ? usersHTML(users, sort) : '<p class="muted">لا مستخدمين.</p>') + '</div>',
       { labels: uLabels, isNew: listIsNew('users', uLabels) });
-    return h + '<p class="sv-note">أرقام بس، من غير نصوص الرسائل.</p>';
+    return h + '<p class="sv-note">من غير نصوص الرسائل.</p>';
   }
 
 
