@@ -45,6 +45,15 @@
     '.sv-hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;direction:ltr;height:96px}.sv-hr{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.sv-hr i{display:block;width:100%;border-radius:3px;background:var(--gold,#d4a72c)}.sv-hr span{font-size:.6rem;color:var(--muted);height:14px}' +
     '.sv-note{font-size:var(--fs-2xs);color:var(--muted);margin-top:14px}' +
     '.sv-lead{margin:14px 2px 16px;font-size:var(--fs-sm);line-height:1.7;color:var(--text)}' +
+    '.sv-sec{margin:22px 0 0;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}' +
+    '.sv-sec__t{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:var(--fs-sm);font-weight:800;color:var(--brand-strong)}' +
+    '.sv-sec__lead{margin:0 0 8px;font-size:var(--fs-sm);font-weight:700}' +
+    '.sv-sub{margin:16px 0 6px;font-size:var(--fs-xs);font-weight:700;color:var(--muted)}' +
+    '.sv-days{display:grid;gap:6px;margin-top:12px}' +
+    '.sv-day{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:var(--fs-xs);padding:7px 10px;border-radius:12px;background:var(--surface-2,#f6f2ea)}' +
+    '.sv-day b{font-size:var(--fs-xs)}.sv-day small{color:var(--muted);min-width:20px;text-align:left}' +
+    '.sv-more--in{margin:8px 0 0;border:none;background:transparent}.sv-more--in>summary{padding:8px 0;font-size:var(--fs-2xs)}' +
+    '.sv-sec .sv-kpis{gap:12px}' +
     '.sv-line{display:flex;gap:16px;margin:10px 0 0;font-size:var(--fs-xs);color:var(--muted)}.sv-line b{color:var(--text);font-size:var(--fs-sm);margin-inline-start:4px}' +
     '.sv-kpi__n{display:block;font-size:var(--fs-2xs);color:var(--muted);line-height:1.5;margin-top:4px;font-weight:400}' +
     '.sv-more{margin-top:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}' +
@@ -190,27 +199,41 @@
     return Object.keys(g).map(function (k) { return g[k]; }).sort(function (x, y) { return y.count - x.count; }).slice(0, 10);
   }
 
-  function extra(v, ev) {
-    if (!v) return '';
-    var e = evStats(ev);
-    var days = (v.daily || []).filter(function (x) { return (x.events || 0) > 0 || (e.firstDay && String(x.day).slice(0, 10) >= e.firstDay); });
-    var mxd = days.reduce(function (m, x) { return Math.max(m, x.events || 0); }, 1);
-    var cols = days.map(function (x) {
-      var dd = new Date(String(x.day).slice(0, 10) + 'T12:00:00');
-      var lb = new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(dd);
-      return '<div class="sv-col" title="' + esc(String(x.day).slice(0, 10)) + ': ' + (x.events || 0) + ' حدث، ' + (x.users || 0) + ' مستخدم"><b class="num">' + (x.events || 0) + '</b><i style="height:' + Math.max(3, Math.round((x.events || 0) / mxd * 90)) + 'px"></i><span class="num">' + esc(lb) + '</span></div>';
-    }).join('');
-    var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
-    var mxh = Math.max.apply(null, [1].concat(Object.keys(hrs).map(function (k) { return hrs[k]; })));
-    var hc = ''; for (var i = 0; i < 24; i++) { var n = hrs[i] || 0; hc += '<div class="sv-hr" title="' + hour12(i) + ' = ' + n + '"><i style="height:' + Math.max(2, Math.round(n / mxh * 72)) + 'px;opacity:' + (n ? 1 : .25) + '"></i><span class="num">' + ((i === 0 || i === 12 || i === 23) ? hour12(i) : '') + '</span></div>'; }
-    var use = mergedUsage(v);
-    var h = '<h3 class="sv-h">' + icon('chart') + ' ' + (peakLine(hrs) || 'الساعات اللي الناس بتستخدم فيها البوت') + '</h3>';
-    h += '<p class="sv-note" style="margin:-6px 0 6px">بتوقيت الإسماعيلية</p><div class="sv-hrs">' + hc + '</div>';
-    h += det('use', 'chart', 'أكتر حاجة الناس بتستخدمها', use.length, use.length ? barList(use) : '<p class="muted">لا بيانات.</p>', listDot('use', use));
-    h += det('rec', 'video', 'أكتر تلاوات الناس بتفتحها', (v.top_recordings || []).length, barList(v.top_recordings), listDot('rec', v.top_recordings));
-    h += det('mq', 'chart', 'أكتر المساجد اللي الناس بتفتح تسجيلاتها', (v.top_mosques || []).length, barList(v.top_mosques), listDot('mq', v.top_mosques));
-    h += det('days', 'chart', 'استخدامات الأزرار كل يوم', days.length, days.length ? '<div class="sv-cols">' + cols + '</div>' : '<p class="muted">لا بيانات.</p>', null);
+  /* ------- بناء الأقسام: كل قسم سؤال واحد، أعلى 5 والباقي مطوي ------- */
+  function sec(id, title, inner, dot) {
+    return '<section class="sv-sec" data-sv-sec="' + id + '"><h3 class="sv-sec__t">' + title + (dot && dot.isNew ? '<span class="sv-ldot" aria-label="في جديد"></span>' : '') + '</h3>' + inner + '</section>';
+  }
+  function topRest(arr, key) {
+    var top = (arr || []).slice(0, 5), rest = (arr || []).slice(5);
+    var h = top.length ? barList(top, key) : '<p class="muted">لا بيانات.</p>';
+    if (rest.length) h += '<details class="sv-more sv-more--in"><summary>الباقي (' + rest.length + ')</summary><div class="sv-more__body">' + barList(rest, key) + '</div></details>';
     return h;
+  }
+  function dayName(d) { return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(String(d).slice(0, 10) + 'T12:00:00')); }
+  function peaksPerDay(ev) {
+    var m = {};
+    (ev || []).forEach(function (x) {
+      var d = String(x.at).slice(0, 10), hh = Number(String(x.at).slice(11, 13));
+      m[d] = m[d] || {}; m[d][hh] = (m[d][hh] || 0) + 1;
+    });
+    return Object.keys(m).sort().reverse().slice(0, 5).map(function (d) {
+      var best = -1, top = 0;
+      Object.keys(m[d]).forEach(function (h) { if (m[d][h] > top) { top = m[d][h]; best = Number(h); } });
+      return { day: d, hour: best, count: top };
+    });
+  }
+  function wroteList(ev) {
+    var g = {}, who = {}, n = 0;
+    (ev || []).forEach(function (x) {
+      if (x.kind !== 'text') return;
+      n++; who[x.user_id] = 1;
+      var t = String(x.detail || '').trim();
+      if (!t) return;
+      var k = t.slice(0, 80);
+      if (!g[k]) g[k] = { label: t.slice(0, 90), count: 0 };
+      g[k].count++;
+    });
+    return { total: n, people: Object.keys(who).length, items: Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.count - a.count; }) };
   }
 
   function body(s, users, sort) {
@@ -218,28 +241,56 @@
     var h = tabsHTML();
     if (sc === 'owner') {
       h += '<div class="sv-kpis">' + kpiN('استخدمت البوت النهارده', s.events_today, 'مرة', true) + kpiN('استخدمت البوت الأسبوع ده', s.events_7d, 'مرة') + '</div>';
-      h += extra(v, state.ev);
+      h += sec('use', 'بيدوس على إيه', topRest(mergedUsage(v)));
       return h + '<p class="sv-note">من غير نصوص الرسائل.</p>';
     }
-    var o2 = (state.v2 && state.v2.overview) || o;
     var total = users.length || o.users_total || 0;
-    h += '<div class="sv-kpis">' + kpiN('في البوت', total, 'كل اللي مسجلين', true) + kpiN('دخلوا النهارده', o2.active_today || 0, 'فتحوا البوت النهارده') + '</div>';
-
-    h += '<div class="sv-kpis">' + kpiN('كام ضغطة ضغطوها', e.taps, 'آخر أسبوع', true) + kpiN('كام بحث عملوه', e.searches, 'آخر أسبوع') + '</div>';
-    h += '<div class="sv-kpis" style="grid-template-columns:1fr;margin-top:16px">' + kpiN('كام واحد رجع أكتر من مرة في نفس اليوم', e.backSameDay, 'من ' + total + ' مسجل') + '</div>';
-    if (e.miss.length) h += det('miss', 'chart', 'كلمات دوّرت عليها ومالقتهاش', e.miss.length, barList(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
-    /* قايمة واحدة بس: طلبات المساجد بقت جوّه نفس القايمة، مش قايمة تانية */
-    h += extra(v, state.ev);
-    var rem = (state.v2 && state.v2.reminders) || v.reminders || {};
-    h += '<p class="sv-line"><span>مشتركين التذكير <b class="num">' + (rem.subscribers || 0) + '</b></span><span>اتبعت النهارده <b class="num">' + (rem.sent_today || 0) + '</b></span></p>';
+    /* ١) كام واحد */
+    h += sec('who', 'كام واحد في البوت',
+      '<div class="sv-kpis">' + kpiN('في البوت', total, 'كل اللي مسجلين', true) + kpiN('دخلوا النهارده', (state.v2 && state.v2.overview && state.v2.overview.active_today) || 0, 'فتحوا البوت النهارده') + '</div>' +
+      '<div class="sv-kpis" style="grid-template-columns:1fr;margin-top:16px">' + kpiN('كام واحد رجع أكتر من مرة في نفس اليوم', e.backSameDay, 'من ' + total + ' مسجل') + '</div>');
+    /* ٢) بيدوسوا على إيه */
+    h += sec('use', 'بيدوسوا على إيه', topRest(mergedUsage(v)), listDot('use', mergedUsage(v)));
+    /* ٣) بيدوّروا على إيه ومالقوهوش */
+    h += sec('miss', 'بيدوّروا على إيه ومالقوهوش',
+      topRest(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
+    /* ٤) كتبوا إيه */
+    var w = wroteList(state.ev);
+    var wInner = '<div class="sv-kpis">' + kpiN('كام واحد كتب', w.people, 'بعتوا رسالة للبوت بدل ما يدوسوا', true) + kpiN('كام رسالة', w.total, 'آخر أسبوع') + '</div>';
+    if (w.items.length) wInner += '<h4 class="sv-sub">كتبوا إيه</h4>' + topRest(w.items.map(function (x) { return { label: x.label, count: x.count }; }));
+    h += sec('wrote', 'كتبوا إيه', wInner, listDot('wrote', w.items));
+    /* ٥) أنهي ساعات */
+    var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
+    var mxh = Math.max.apply(null, [1].concat(Object.keys(hrs).map(function (k) { return hrs[k]; })));
+    var hc = ''; for (var i = 0; i < 24; i++) { var n = hrs[i] || 0; hc += '<div class="sv-hr" title="' + hour12(i) + ' = ' + n + '"><i style="height:' + Math.max(2, Math.round(n / mxh * 72)) + 'px;opacity:' + (n ? 1 : .25) + '"></i><span class="num">' + ((i === 0 || i === 12 || i === 23) ? hour12(i) : '') + '</span></div>'; }
+    var pk = peaksPerDay(state.ev);
+    h += sec('hours', 'أنهي ساعات',
+      '<p class="sv-sec__lead">' + (peakLine(hrs) || 'لسه مفيش بيانات كفاية') + ' <span class="muted">(بتوقيت الإسماعيلية)</span></p>' +
+      '<div class="sv-hrs">' + hc + '</div>' +
+      (pk.length ? '<div class="sv-days">' + pk.map(function (x) {
+        return '<div class="sv-day"><span>' + esc(dayName(x.day)) + '</span><b class="num">' + hour12(x.hour) + '</b><small class="num">' + x.count + '</small></div>';
+      }).join('') + '</div><p class="sv-note">أكتر ساعة في كل يوم (آخر ' + pk.length + ' يوم).</p>' : ''));
+    /* ٦) استخدامات الأزرار كل يوم — مطوي */
+    var days = (v.daily || []).filter(function (x) { return (x.events || 0) > 0 || (e.firstDay && String(x.day).slice(0, 10) >= e.firstDay); });
+    if (days.length) {
+      var mxd = days.reduce(function (m, x) { return Math.max(m, x.events || 0); }, 1);
+      var cols = days.map(function (x) {
+        var dd = new Date(String(x.day).slice(0, 10) + 'T12:00:00');
+        var lb = new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(dd);
+        return '<div class="sv-col" title="' + esc(String(x.day).slice(0, 10)) + ': ' + (x.events || 0) + ' حدث"><b class="num">' + (x.events || 0) + '</b><i style="height:' + Math.max(3, Math.round((x.events || 0) / mxd * 90)) + 'px"></i><span class="num">' + esc(lb) + '</span></div>';
+      }).join('');
+      h += '<details class="sv-more"><summary>استخدامات الأزرار كل يوم</summary><div class="sv-more__body"><div class="sv-cols">' + cols + '</div></div></details>';
+    }
+    /* كل الناس — مطوي */
     var uLabels = users.map(function (u) { return String(u.user_id); });
     h += det('users', 'users', 'كل الناس (' + users.length + ' مسجل)', users.length,
       '<div class="sv-sort"><button class="btn btn--sm ' + (sort === 'recent' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="recent">الأحدث نشاطًا</button><button class="btn btn--sm ' + (sort === 'events' ? 'btn--primary' : 'btn--ghost') + '" data-sv-sort="events">الأكثر استخدامًا</button></div>' +
       '<div class="sv-users">' + (users.length ? usersHTML(users, sort) : '<p class="muted">لا مستخدمين.</p>') + '</div>',
       { labels: uLabels, isNew: listIsNew('users', uLabels) });
+    var rem = (state.v2 && state.v2.reminders) || v.reminders || {};
+    h += '<p class="sv-line"><span>مشتركين التذكير <b class="num">' + (rem.subscribers || 0) + '</b></span><span>اتبعت النهارده <b class="num">' + (rem.sent_today || 0) + '</b></span></p>';
     return h + '<p class="sv-note">من غير نصوص الرسائل.</p>';
   }
-
 
   var state = { m: null, v: null, v2: null, s: null, base: null, users: null, ev: [], err: '', sort: 'recent', scope: 'users', canScope: false };
   var OWNER_ID = '7264874455';
