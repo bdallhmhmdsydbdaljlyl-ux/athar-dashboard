@@ -8,7 +8,10 @@
   function icon(n) { return '<svg class="icon icon--sm" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   function hour12(h) { var v = h % 12; if (v === 0) v = 12; return v + (h < 12 ? ' ص' : ' م'); }
   var OWNER_ID = '7264874455';
+  var ADMIN = { '7264874455': 'المشرف' };
   function ago(iso) { if (!iso) return '—'; var m = Math.floor((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' دقيقة' : m < 1440 ? 'منذ ' + Math.floor(m / 60) + ' ساعة' : 'منذ ' + Math.floor(m / 1440) + ' يوم'; }
+  function nameOf(u) { var id = String(u.user_id); return ADMIN[id] || u.first_name || (u.username ? '@' + u.username : '') || ('مستخدم ' + id); }
+  function nameHTML(u) { var id = String(u.user_id); if (ADMIN[id]) return esc(ADMIN[id]); if (u.first_name) return esc(u.first_name) + (u.username ? ' <bdi dir="ltr" class="muted">@' + esc(u.username) + '</bdi>' : ''); if (u.username) return '<bdi dir="ltr">@' + esc(u.username) + '</bdi>'; return 'مستخدم ' + esc(id); }
   function times(n) { return n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n >= 3 && n <= 10 ? n + ' مرات' : n + ' مرة'; }
 
   var STYLE = '' +
@@ -60,6 +63,12 @@
     '.sv3-quote q::before,.sv3-quote q::after{color:var(--gold,#C99F33);font-weight:700}' +
     '.sv3-quote b{flex:0 0 auto;font-size:12.5px;color:#A97F1F;font-variant-numeric:tabular-nums}' +
     /* عرض الكل */
+    '.sv3-allbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:8px;border:none;border-top:1px solid var(--border);background:transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#0B5D46;transition:transform .12s ease}' +
+    '.sv3-allbtn:active{transform:scale(.98)}' +
+    '.sv3-chev{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .25s ease}' +
+    '.sv3-chev.is-up{transform:rotate(225deg);margin-top:2px}' +
+    '.sv3-rest{padding-top:2px}' +
+    '.sv3-dir{align-items:flex-start}.sv3-dir small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:3px}.sv3-dir b small{text-align:end}' +
     '.sv3-all{border-top:1px solid var(--border);margin-top:8px}' +
     '.sv3-all>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-size:13px;font-weight:700;color:#0B5D46}' +
     '.sv3-all>summary::-webkit-details-marker{display:none}' +
@@ -109,11 +118,25 @@
   function emptyBox() {
     return '<div class="sv3-empty"><span class="sv3-star-e">✦</span><b>لسه مفيش بيانات كفاية</b><span>أول ما الناس تستخدم البوت، الأرقام هتظهر هنا.</span></div>';
   }
-  function topRest(arr, quote) {
+  /* عرض الكل: بيعرض الباقي بس (من السادس) كصفوف عادية تحت بعضها، ومن غير صندوق جوّه صندوق. */
+  var OPEN = {};
+  function restRows(list, quote) {
+    var rest = (list || []).slice(5), shown = rest.slice(0, ALL_CAP);
+    var h = quote ? shown.map(function (x) { return '<div class="sv3-quote"><q>' + esc(x.label) + '</q><b>' + times(x.count || 0) + '</b></div>'; }).join('')
+                  : shown.map(function (x) { return '<div class="sv3-prow"><span>' + esc(x.label) + '</span><b>' + (x.count || 0) + '</b></div>'; }).join('');
+    if (rest.length > ALL_CAP) h += '<p class="sv3-note">وفيه ' + (rest.length - ALL_CAP) + ' كمان مش ظاهرين هنا.</p>';
+    return h;
+  }
+  function topRest(arr, quote, id) {
     var all = arr || [], top = all.slice(0, 5);
     if (!all.length) return emptyBox();
     var h = rowsHTML(top, quote);
-    if (all.length > 5) h += '<details class="sv3-all"><summary>عرض الكل (' + all.length + ')</summary>' + (quote ? '<div class="sv3-plain">' + all.slice(0, ALL_CAP).map(function (x) { return '<div class="sv3-quote"><q>' + esc(x.label) + '</q><b>' + times(x.count || 0) + '</b></div>'; }).join('') + '</div>' : plainList(all)) + '</details>';
+    if (all.length > 5) {
+      var open = !!OPEN[id];
+      h += '<button type="button" class="sv3-allbtn" data-sv3-more="' + esc(id) + '" aria-expanded="' + open + '">' +
+        (open ? 'اخفي' : 'عرض الكل (' + all.length + ')') + '<span class="sv3-chev' + (open ? ' is-up' : '') + '"></span></button>' +
+        (open ? '<div class="sv3-rest">' + restRows(all, quote) + '</div>' : '');
+    }
     return h;
   }
   function sec(id, title, inner, gold, dot) {
@@ -253,6 +276,19 @@
     return '<div class="sv3-err"><p>مش قادرين نجيب البيانات دلوقتي</p>' + stale + '<button class="sv3-retry" type="button" data-sv3-retry>حاول تاني</button></div>';
   }
 
+  function dirList() {
+    var users = (state.users || []).slice().sort(function (a, b) {
+      var la = a.last_seen ? new Date(a.last_seen).getTime() : 0, lb = b.last_seen ? new Date(b.last_seen).getTime() : 0;
+      return lb - la;
+    });
+    if (!users.length) return emptyBox();
+    return users.map(function (u) {
+      var left = u.status === 'left';
+      return '<div class="sv3-prow sv3-dir"><span><b>' + nameHTML(u) + '</b><small>' + (left ? 'وقّف البوت' : 'آخر نشاط ' + ago(u.last_seen)) + (u.top_command ? ' · الأكثر: <bdi dir="ltr">' + esc(u.top_command) + '</bdi>' : '') + '</small></span>' +
+        '<b>' + (u.events_total || 0) + '<small>حدث · ' + (u.events_7d || 0) + ' آخر 7 أيام</small></b></div>';
+    }).join('') + '<p class="sv3-note">' + users.length + ' مسجل. الأسماء هنا بس، ومش بتظهر في «كتبوا إيه».</p>';
+  }
+
   function body() {
     var v = state.v || {}, e = evStats(state.ev), s = state.s || {};
     var total = (state.users && state.users.length) || s.users_total || 0;
@@ -264,11 +300,11 @@
     h += '<div class="sv3-head"><div><small>بوت أثر</small><h2>الإحصائيات</h2></div>' +
       '<span class="sv3-stamp"><span class="sv3-pulse"></span>اتحدّث ' + ago(new Date(state.loadedAt).toISOString()) + '</span></div>';
     if (state.canScope) {
-      h += '<div class="sv3-tabs">' +
-        '<button type="button" role="tab" aria-selected="' + (state.scope === 'users') + '" class="btn btn--sm ' + (state.scope === 'users' ? 'btn--primary' : 'btn--ghost') + '" data-sv3-scope="users">المستخدمون</button>' +
-        '<button type="button" role="tab" aria-selected="' + (state.scope === 'owner') + '" class="btn btn--sm ' + (state.scope === 'owner' ? 'btn--primary' : 'btn--ghost') + '" data-sv3-scope="owner">حسابي</button></div>';
+      function tab(k, l) { return '<button type="button" role="tab" aria-selected="' + (state.scope === k) + '" class="btn btn--sm ' + (state.scope === k ? 'btn--primary' : 'btn--ghost') + '" data-sv3-scope="' + k + '">' + l + '</button>'; }
+      h += '<div class="sv3-tabs">' + tab('users', 'المستخدمون') + tab('dir', 'دليل المستخدمين') + tab('owner', 'حسابي') + '</div>';
     }
     /* البطل */
+    if (state.scope === 'dir') { h += sec('dir', 'دليل المستخدمين', dirList(), false, null); return '<div class="sv3">' + h + '</div>'; }
     h += '<section class="sv3-hero sv3-in" style="--i:0">' +
       '<svg class="sv3-star" style="inset-inline-start:14px;top:14px" width="26" height="26" viewBox="0 0 24 24" fill="#E7CE7E" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>' +
       '<svg class="sv3-star" style="inset-inline-end:20px;bottom:18px" width="16" height="16" viewBox="0 0 24 24" fill="#E7CE7E" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>' +
@@ -281,16 +317,16 @@
       '<div class="sv3-mini"><span>رجعوا أكتر من مرة النهارده</span><b>' + e.backSameDay + '</b></div></div>';
     /* الأسئلة */
     var use = mergedUsage(v);
-    h += sec('use', 'بيدوسوا على إيه', topRest(use), false, listDot('use', use));
-    h += sec('miss', 'بيدوّروا على إيه ومالقوهوش', topRest(e.miss) + '<p class="sv3-note">من غير التحيات والأدعية وتجارب المشرف.</p>', true, listDot('miss', e.miss));
+    h += sec('use', 'بيدوسوا على إيه', topRest(use, false, 'use'), false, listDot('use', use));
+    h += sec('miss', 'بيدوّروا على إيه ومالقوهوش', topRest(e.miss, false, 'miss') + '<p class="sv3-note">من غير التحيات والأدعية وتجارب المشرف.</p>', true, listDot('miss', e.miss));
     var ms = mosqueSearch(state.ev);
-    h += sec('mosq', 'أكتر مسجد الناس بتدوّر عليه', topRest(ms) + '<p class="sv3-note">من كلام الناس في البحث نفسه، مش من فتح التسجيلات.</p>', false, listDot('mosq', ms));
+    h += sec('mosq', 'أكتر مسجد الناس بتدوّر عليه', topRest(ms, false, 'mosq') + '<p class="sv3-note">من كلام الناس في البحث نفسه، مش من فتح التسجيلات.</p>', false, listDot('mosq', ms));
     var w = wroteList(state.ev);
     h += sec('wrote', 'كتبوا إيه',
       '<div class="sv3-grid" style="margin-bottom:10px">' +
       '<div class="sv3-mini" style="background:var(--gold-soft,#FBF6E9)"><span>واحد كتب للبوت</span><b>' + w.people + '</b></div>' +
       '<div class="sv3-mini" style="background:var(--gold-soft,#FBF6E9)"><span>رسالة (آخر أسبوع)</span><b>' + w.total + '</b></div></div>' +
-      (w.items.length ? topRest(w.items, true) + '<p class="sv3-note">نصوص بس، من غير أسماء.</p>' : emptyBox()), false, listDot('wrote', w.items));
+      (w.items.length ? topRest(w.items, true, 'wrote') + '<p class="sv3-note">نصوص بس، من غير أسماء.</p>' : emptyBox()), false, listDot('wrote', w.items));
     var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
     var mxh = Math.max.apply(null, [1].concat(Object.keys(hrs).map(function (k) { return hrs[k]; })));
     var hbars = '';
@@ -328,8 +364,8 @@
   }
 
   function load() {
-    var sc = state.scope;
-    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_scope', { p_scope: sc }).catch(function () { return null; }), R.rpc('dashboard_stats_v2').catch(function () { return null; }), R.select('usage_events', 'select=user_id,kind,detail,at&at=gte.' + encodeURIComponent(new Date(Date.now() - 7 * 864e5).toISOString()) + '&order=at.desc&limit=20000').catch(function () { return []; })]).then(function (r) {
+    var sc = state.scope, rpcScope = sc === 'dir' ? 'users' : sc;
+    Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_scope', { p_scope: rpcScope }).catch(function () { return null; }), R.rpc('dashboard_stats_v2').catch(function () { return null; }), R.select('usage_events', 'select=user_id,kind,detail,at&at=gte.' + encodeURIComponent(new Date(Date.now() - 7 * 864e5).toISOString()) + '&order=at.desc&limit=20000').catch(function () { return []; })]).then(function (r) {
       if (sc !== state.scope) return;
       var base = Array.isArray(r[0]) ? r[0][0] : r[0], sx = r[2] && (Array.isArray(r[2]) ? r[2][0] : r[2]);
       var all = r[1] || [];
@@ -355,6 +391,8 @@
   };
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-sv3-retry]')) { state.err = ''; state.s = null; paint(); load(); return; }
+    var mb = e.target.closest && e.target.closest('[data-sv3-more]');
+    if (mb) { var mid = mb.getAttribute('data-sv3-more'); OPEN[mid] = !OPEN[mid]; var y = window.scrollY; paint(); window.scrollTo(0, y); return; }
     var sb = e.target.closest && e.target.closest('[data-sv3-scope]');
     if (sb && sb.getAttribute('data-sv3-scope') !== state.scope) { state.scope = sb.getAttribute('data-sv3-scope'); state.s = null; paint(); load(); }
   });
