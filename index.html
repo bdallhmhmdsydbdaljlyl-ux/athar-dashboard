@@ -108,7 +108,65 @@ html.dark .toast{background:#0F7558}
 .item.ser .sn{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--gd);display:flex;align-items:center;justify-content:center;font:800 15px Cairo,sans-serif;flex:none}
 .item.ser .tt{flex:1;min-width:0}.item.ser .tt small{display:block;color:var(--mut);margin-top:2px}
 .pbs{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden;direction:rtl}.pbs i{display:block;height:100%;background:var(--g);border-radius:4px}
-#cn{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #0a3a2b45;padding:12px 14px;max-width:560px;margin:0 auto}#cn p{font-size:13px;line-height:1.7;margin-bottom:10px;color:var(--ink)}#cn div{display:flex;gap:8px}#cn .btn{flex:1;padding:10px}.pvl{display:block;margin:18px auto 8px;background:none;border:0;color:var(--mut);font:600 12px Cairo,sans-serif;text-decoration:underline}.qbadge{background:var(--g);color:#fff;font:700 11px Cairo,sans-serif;padding:2px 8px;border-radius:999px;margin-inline-end:4px;white-space:nowrap}.slo{display:grid;gap:8px;margin-top:8px}.slo .btn{width:100%;padding:13px}.sheet{z-index:60}body.hasp #cn{bottom:calc(150px + env(safe-area-inset-bottom))}</style></head><body>
+#cn{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #0a3a2b45;padding:12px 14px;max-width:560px;margin:0 auto}#cn p{font-size:13px;line-height:1.7;margin-bottom:10px;color:var(--ink)}#cn div{display:flex;gap:8px}#cn .btn{flex:1;padding:10px}.pvl{display:block;margin:18px auto 8px;background:none;border:0;color:var(--mut);font:600 12px Cairo,sans-serif;text-decoration:underline}.qbadge{background:var(--g);color:#fff;font:700 11px Cairo,sans-serif;padding:2px 8px;border-radius:999px;margin-inline-end:4px;white-space:nowrap}.slo{display:grid;gap:8px;margin-top:8px}.slo .btn{width:100%;padding:13px}.sheet{z-index:60}body.hasp #cn{bottom:calc(150px + env(safe-area-inset-bottom))}
+/* player v2 */
+html.nolock #cn{display:none!important}
+html.nolock,html.nolock body{overflow:hidden}
+#mini{padding:0;overflow:hidden;border-radius:16px;bottom:calc(72px + env(safe-area-inset-bottom))}
+#mini .pbar{height:3px;margin:0;border-radius:0;background:var(--line);direction:ltr;transform:scaleX(-1)}
+#pbi{display:block;height:100%;width:0;background:linear-gradient(90deg,#0F7558,#C79A2B)}
+#mini .l1{height:47px;padding:0 10px;gap:9px}
+#mini #pp{width:33px;height:33px;font-size:0;display:flex;align-items:center;justify-content:center}#mini #pp svg{width:15px;height:15px}
+#mini .tt b#bn{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .tt small{font-size:9.5px;color:#7E8A84;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}#mini .tt small b{display:inline;font-size:9.5px;font-weight:600}
+#mini .qpill{display:flex;align-items:center;gap:4px;border:0;background:var(--soft);color:var(--gd);border-radius:12px;padding:5px 8px;font:700 11px Cairo,sans-serif}#mini .qpill[hidden]{display:none}
+#mini .xb{border:0;background:none;color:#7E8A84;font-size:15px;width:30px;height:30px;flex:none}
+#pp.ld{font-size:0}#pp.ld::after,.cplay.ld::after{content:"";width:16px;height:16px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#fp{position:fixed;inset:0;z-index:55;background:linear-gradient(170deg,#12805F,#0F7558 45%,#084A38);color:#fff;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);visibility:hidden;transition:transform .28s,visibility .28s;overflow-y:auto}
+#fp.on{transform:none;visibility:visible}
+#fp::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff14 1.2px,transparent 1.4px);background-size:18px 18px;pointer-events:none}
+#fp>*{position:relative}
+.fgrip{width:40px;height:4px;border-radius:4px;background:#fff5;margin:0 auto 8px;flex:none}
+.ftop{display:flex;align-items:center;justify-content:space-between;flex:none}
+.fbtn{width:38px;height:38px;border-radius:50%;border:0;background:#ffffff22;color:#fff;display:flex;align-items:center;justify-content:center}
+.flab{font-size:12px;font-weight:700;color:#E9C979;display:flex;align-items:center;gap:6px}.flab i{width:7px;height:7px;border-radius:50%;background:#E9C979}
+#fp.playing .flab i{animation:pul 1.2s infinite}@keyframes pul{50%{opacity:.3}}
+.fcard{background:#F7F4EC;color:#22302B;border-radius:22px;margin-top:12px;padding:16px 14px 14px;text-align:center;box-shadow:0 10px 30px #0004;flex:none}
+.fic{width:84px;height:84px;margin:0 auto;border-radius:20px;background:#E9F4EF;color:#0F7558;display:flex;align-items:center;justify-content:center;overflow:hidden}.fic svg{width:50px;height:50px}
+.wv{display:flex;align-items:center;justify-content:center;gap:3px;height:34px;margin:12px 0 8px;direction:ltr}.wv i{width:3px;height:var(--h);border-radius:3px;background:#0F7558;opacity:.85}.wv i.g{background:#C79A2B}
+#fp.playing .wv i{animation:wvb 1s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes wvb{to{height:calc(var(--h)*.35)}}
+.fcard h2{font:400 21px/1.5 Norsal,Cairo,serif;color:#084A38;margin:0}
+.fmq{display:flex;align-items:center;justify-content:center;gap:5px;color:#7E8A84;font-size:12.5px;margin-top:4px}
+.fch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.fch span{font-size:11px;padding:4px 10px;border-radius:12px;background:#E9F4EF;color:#084A38;font-weight:600}.fch .k{background:#0F7558;color:#fff}
+.fprog{margin-top:18px;flex:none}
+#fp #sk{width:100%;-webkit-appearance:none;appearance:none;height:22px;background:none;direction:rtl;accent-color:#E9C979;display:block}
+#fp #sk::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to left,#E9C979 var(--p,0%),#ffffff35 var(--p,0%))}
+#fp #sk::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #C79A2B;margin-top:-6px}
+#fp #sk::-moz-range-track{height:6px;border-radius:6px;background:#ffffff35}#fp #sk::-moz-range-progress{height:6px;border-radius:6px;background:#E9C979}#fp #sk::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #C79A2B}
+.ftm{display:flex;justify-content:space-between;font-size:12px;color:#ffffffcc;margin-top:2px;direction:rtl}
+.fctl{display:flex;align-items:center;justify-content:space-between;margin:14px 6px 0;flex:none;direction:ltr}
+.cb{width:56px;height:56px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:flex;align-items:center;justify-content:center}
+.cplay{width:84px;height:84px;border-radius:50%;border:0;background:#fff;color:#0F7558;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px #0005}.cplay svg{width:36px;height:36px}.cplay.ld::after{border-color:#0F755844;border-top-color:#0F7558;width:30px;height:30px}
+.cnx{width:50px;height:50px;border-radius:50%;border:2px dashed #ffffff77;background:none;color:#fff;display:flex;align-items:center;justify-content:center}
+.ftools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:auto;padding-top:18px;flex:none}
+.tb{position:relative;border:0;background:#ffffff1a;color:#fff;border-radius:14px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 10px/1.35 Cairo,sans-serif;min-width:0}
+.tb span{text-align:center}.tb b{color:#E9C979;font-weight:700}
+.tb.act{background:#E9C97933;outline:1.5px solid #E9C979}
+.tbg{position:absolute;top:-6px;inset-inline-start:-2px;background:#C79A2B;color:#fff;font:700 10px Cairo,sans-serif;font-style:normal;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center}.tbg[hidden]{display:none}
+@media(max-height:700px){.fcard{padding:10px}.fic{width:64px;height:64px}.wv{margin:8px 0 4px}.cplay{width:72px;height:72px}.cb{width:48px;height:48px}.fctl{margin-top:8px}.fprog{margin-top:10px}}
+@media(min-width:700px){#fp{left:50%;right:auto;width:480px;transform:translate(-50%,100%)}#fp.on{transform:translateX(-50%)}}
+.slh{display:flex;align-items:center;justify-content:space-between;gap:8px}.slp{background:#E9F4EF;color:#0F7558;font:700 12px Cairo,sans-serif;padding:4px 10px;border-radius:12px}.slp[hidden]{display:none}
+.slg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.slg button{border:2px solid #E4DED0;background:#fff;color:#084A38;border-radius:14px;padding:10px 0;font:600 11px Cairo,sans-serif}.slg b{display:block;font-size:20px}.slg .on,.slr.on{border-color:#0F7558;background:#E9F4EF}
+.slr{display:block;width:100%;text-align:right;border:2px solid #E4DED0;background:#fff;color:#084A38;border-radius:14px;padding:12px 14px;margin-top:8px;font:700 13.5px Cairo,sans-serif}.slr.stop{color:#B4452F;border-color:#B4452F33}
+.slnote{font-size:11.5px;color:#7E8A84;margin-top:10px;line-height:1.7}
+.qh2{display:flex;align-items:center;gap:8px}.qh2 h3{margin:0}.qh2 .btn{margin-inline-start:auto;padding:6px 12px;font-size:12px}.qn{background:#0F7558;color:#fff;font:700 12px Cairo,sans-serif;min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center}
+.ql{margin-top:10px;max-height:52vh;overflow-y:auto}.qr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #E4DED0;background:var(--card);position:relative}.qr.drag{z-index:2;box-shadow:0 6px 18px #0003;border-radius:12px;background:#fff}
+.qr.now{background:#E9F4EF;border-radius:12px;padding:10px;border:0;margin-bottom:4px}.qr.now em{font-style:normal;font-size:10.5px;color:#0F7558;font-weight:700}.qic{width:34px;height:34px;border-radius:10px;background:#fff;color:#0F7558;display:flex;align-items:center;justify-content:center;flex:none}.qic svg{width:22px;height:22px}
+.qno{width:24px;height:24px;border-radius:50%;background:#E9F4EF;color:#0F7558;font:700 12px Cairo,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.qt{flex:1;min-width:0}.qt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt small{font-size:10.5px;color:#7E8A84;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qh{touch-action:none;color:#7E8A84;font-size:18px;padding:8px 6px;letter-spacing:-3px;cursor:grab}.qx{border:0;background:none;color:#B4452F;font-size:15px;width:32px;height:32px}
+.qe{text-align:center;color:#7E8A84;padding:22px 0;font-size:13px}.qnote{font-size:11.5px;color:#7E8A84;margin-top:8px}
+</style></head><body>
 <header class="top"><h1>أثر الشيخ محمد عبد الجليل</h1><button class="acc" id="acc">دخول</button></header>
 <main>
 <section class="view on" id="v-home">
@@ -131,12 +189,14 @@ html.dark .toast{background:#0F7558}
 <div class="row" style="margin-top:10px" id="ik"><button class="chip on" data-k="invite">دعوة للشيخ</button><button class="chip" data-k="site">اقتراح للموقع</button><button class="chip" data-k="bot">اقتراح للبوت</button></div>
 <textarea class="ta" id="im" maxlength="1000" placeholder="اكتب رسالتك هنا…"></textarea><input class="ta" id="in" maxlength="60" placeholder="اسمك (اختياري)" style="min-height:0"><button class="btn" id="is" style="width:100%;margin-top:6px">إرسال</button><p class="ft" id="ist">رسالتك توصل للشيخ في لوحة الإدارة.</p></div></section>
 </main>
-<div id="mscrim"></div>
-<div id="mini"><div class="grip" id="grip"></div><div class="l1"><button id="pp" aria-label="تشغيل/إيقاف">▶</button><div class="tt" id="tt"><b id="bn"></b><small id="bs"></small></div><span class="qbadge" id="qbd" hidden></span><span class="eq" id="eq"><i></i><i></i><i></i><i></i></span><button class="qb" id="xp" aria-label="إغلاق المشغل">✕</button></div>
-<div class="pbar"><i id="pbi"></i></div>
-<div class="l2"><span class="tm" id="t1">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span class="tm" id="t2">0:00</span></div>
-<div class="ex" id="ex"><div class="bt"><button id="bk">-15 ث</button><button id="fw">+15 ث</button><button id="nxb">التالي</button><button id="dl">⬇ تحميل MP3</button><button id="sh">مشاركة الدقيقة</button><button id="sp">السرعة 1x</button><button id="sl">مؤقت النوم: إيقاف</button></div><ul class="q" id="qu"></ul></div>
-<audio id="au" preload="none"></audio></div>
+<div id="mini"><div class="pbar"><i id="pbi"></i></div><div class="l1"><button id="pp" aria-label="تشغيل/إيقاف"></button><div class="tt" id="tt"><b id="bn"></b><small><b id="mt1">0:00</b> / <span id="mt2">0:00</span> · <span id="bs"></span></small></div><button class="qpill" id="qbd" hidden aria-label="قائمة الانتظار"></button><button class="xb" id="xp" aria-label="إغلاق المشغل">✕</button></div></div>
+<div id="fp" role="dialog" aria-label="المشغل" aria-hidden="true"><div class="fgrip"></div>
+<div class="ftop"><button class="fbtn" id="fpc" aria-label="طي المشغل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="flab"><i></i><span id="flb">قيد التشغيل</span></span><button class="fbtn" id="fpx" aria-label="إغلاق المشغل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="fcard"><div class="fic" id="fic"></div><div class="wv" id="wv"></div><h2 id="fbn"></h2><div class="fmq"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="fbm"></span></div><div class="fch" id="fch"></div></div>
+<div class="fprog"><input type="range" id="sk" min="0" max="1000" value="0" aria-label="موضع التشغيل"><div class="ftm"><span><b id="t1">0:00</b> / <span id="t2">0:00</span></span><span id="trem"></span></div></div>
+<div class="fctl"><button class="cb" id="bk" aria-label="تأخير 15 ثانية"></button><button class="cplay" id="fpp" aria-label="تشغيل/إيقاف"></button><button class="cb" id="fw" aria-label="تقديم 15 ثانية"></button><button class="cnx" id="nxb" aria-label="التالي"></button></div>
+<div class="ftools"><button class="tb" id="sp"><i></i><span>السرعة<br><b id="spl">1x</b></span></button><button class="tb" id="sl"><i></i><span>مؤقت<br><b id="slt">النوم</b></span></button><button class="tb" id="qbtn"><i></i><span>قائمة<br><b id="qbl">الانتظار</b></span><em class="tbg" id="qbg" hidden></em></button><button class="tb" id="sh"><i></i><span>مشاركة<br>الدقيقة</span></button><button class="tb" id="dl"><i></i><span>تحميل<br>MP3</span></button></div></div>
+<audio id="au" preload="none"></audio>
 <nav class="nav" id="nav"></nav>
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
