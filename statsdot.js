@@ -3,39 +3,35 @@
    بنقرأ عدّادات بس كل 5 دقايق والصفحة ظاهرة. أول مرة من غير زيارة سابقة: بنسجّل الحالي كخط أساس من غير نقطة.
 
    تعديل 2026-11-29 (سبب النقطة اللي مش بتظهر):
-   1) الإحصائيات بقت بتعد أحداث كل الحسابات + أحداث حساب المالك. قبل كده كانت بتقرأ نطاق users بس،
-      وأحداث المالك (تجربته للبوت) كانت مستثناة، فالنقطة ما كانتش بتتحرك لما هو بنفسه يستخدم البوت.
-   2) الفحص مش بيعمل خط أساس جديد لمجرد إن الصفحة الحالية هي نفس القايمة. قبل كده، لو الداشبورد فتح على
-      #/stats (كروم بيرجّع آخر صفحة)، أول فحص كان بيصفّر النقطة قبل ما تترسم، فالجديد كان بيضيع.
-      دلوقتي التصفير بيحصل بس لما المالك يدوس على القايمة أو يروحلها (hashchange/click).
-   مفتاح التخزين اتغيّر لـv4 (شكل العدّادات اتغيّر)، ونسخة الحساب بقت athar_seen2. */
+   الفحص مش بيعمل خط أساس جديد لمجرد إن الصفحة الحالية هي نفس القايمة. قبل كده، لو الداشبورد فتح على
+   #/stats (كروم بيرجّع آخر صفحة)، أول فحص كان بيصفّر النقطة قبل ما تترسم، فالجديد كان بيضيع.
+   دلوقتي التصفير بيحصل بس لما المالك يدوس على القايمة أو يروحلها (hashchange/click).
+   في نقطتين منفصلتين للإحصائيات: واحدة لنشاط المستخدمين (على القايمة)، وواحدة لنشاط حساب المالك نفسه
+   (على تاب «حسابي» جوه صفحة الإحصائيات). العدّادين منفصلين ومش بيتجمعوا، زي ما المستخدم طلب. */
 (function () {
   'use strict';
   var R = window.AtharRemote;
   if (!R || !R.configured()) return;
-  var KEY = 'athar.newdots.v4', META = 'athar_seen2', EVERY = 5 * 60 * 1000, timer = 0, busy = false;
-  function ov(x) { x = Array.isArray(x) ? x[0] : x; return x && x.overview ? x.overview : null; }
+  var KEY = 'athar.newdots.v3', META = 'athar_seen', EVERY = 5 * 60 * 1000, timer = 0, busy = false;
   var SOURCES = {
     stats: {
       read: function () {
-        return Promise.all([
-          R.rpc('dashboard_stats_scope', { p_scope: 'users' }).catch(function () { return null; }),
-          R.rpc('dashboard_stats_scope', { p_scope: 'owner' }).catch(function () { return null; })
-        ]).then(function (a) {
-          var u = ov(a[0]), o = ov(a[1]);
-          if (!u && !o) {
-            return R.rpc('dashboard_stats').then(function (s) {
-              s = Array.isArray(s) ? s[0] : s;
-              return { e: Number(s && s.events_total) || 0, u: Number(s && s.users_total) || 0 };
-            });
-          }
-          return {
-            e: (u ? Number(u.events_total) || 0 : 0) + (o ? Number(o.events_total) || 0 : 0),
-            u: (u ? Number(u.users_total) || 0 : 0) + (o ? Number(o.users_total) || 0 : 0)
-          };
-        });
+        return R.rpc('dashboard_stats_scope', { p_scope: 'users' }).then(function (s) {
+          s = Array.isArray(s) ? s[0] : s; var o = s && s.overview; if (!o) throw new Error('no scope');
+          return { e: Number(o.events_total) || 0, u: Number(o.users_total) || 0 };
+        }).catch(function () { return R.rpc('dashboard_stats').then(function (s) { s = Array.isArray(s) ? s[0] : s; return { e: Number(s && s.events_total) || 0, u: Number(s && s.users_total) || 0 }; }); });
       },
       delta: function (b, c) { var d = c.e - b.e; return (d > 0 || c.u !== b.u) ? Math.max(d, 0) : -1; }
+    },
+    /* نقطة تانية منفصلة: نشاط حساب المالك نفسه (تجاربه على البوت) — بتظهر على تاب «حسابي» */
+    mine: {
+      read: function () {
+        return R.rpc('dashboard_stats_scope', { p_scope: 'owner' }).then(function (s) {
+          s = Array.isArray(s) ? s[0] : s; var o = s && s.overview; if (!o) throw new Error('no scope');
+          return { e: Number(o.events_total) || 0 };
+        });
+      },
+      delta: function (b, c) { var d = c.e - b.e; return d > 0 ? d : -1; }
     },
     commands: {
       read: function () { return R.select('dashboard_commands', 'select=created_at&order=created_at.desc&limit=1').then(function (r) { return { t: r && r[0] ? r[0].created_at : '' }; }); },
@@ -88,9 +84,12 @@
     '#moreBtn{position:relative}#moreBtn .sd-dot{position:absolute;top:3px;inset-inline-start:calc(50% + 10px);box-shadow:0 0 0 2px var(--surface,#fff)}' +
     '.moresheet__item{position:relative}.moresheet__item .sd-dot{position:absolute;top:8px;inset-inline-end:8px}' +
     '.sd-new{position:absolute;top:-8px;inset-inline-start:8px;font-size:.62rem;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:var(--danger,#c0392b);color:#fff}' +
-    '.sd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
+    '.sd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}' +
+    'html.sd-mine-new [data-sv-scope="owner"]{position:relative}' +
+    'html.sd-mine-new [data-sv-scope="owner"]::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:9px;height:9px;border-radius:99px;background:var(--danger,#c0392b);box-shadow:0 0 0 2px var(--surface,#fff)}';
   document.head.appendChild(st);
   function clearDom() {
+    document.documentElement.classList.remove('sd-mine-new');
     var old = document.querySelectorAll('.sd-dot,.sd-new,.sd-sr');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
   }
@@ -102,6 +101,7 @@
     var mine = load()[uid()] || {}, any = 0;
     Object.keys(SOURCES).forEach(function (k) {
       var f = mine[k] && mine[k].flag; if (!f) return;
+      if (k === 'mine') { document.documentElement.classList.add('sd-mine-new'); return; }
       any++;
       var items = document.querySelectorAll('[data-view="' + k + '"]');
       for (var i = 0; i < items.length; i++) {
@@ -110,6 +110,7 @@
         var n = document.createElement('span'); n.className = 'sd-new'; n.textContent = 'جديد' + (f.n > 0 ? ' +' + f.n : ''); items[i].appendChild(n);
       }
     });
+    if (!(mine.mine && mine.mine.flag)) document.documentElement.classList.remove('sd-mine-new');
     var more = document.getElementById('moreBtn');
     if (any && more) {
       var d = document.createElement('span'); d.className = 'sd-dot'; d.setAttribute('aria-hidden', 'true'); more.appendChild(d);
@@ -151,6 +152,7 @@
   function stop() { if (timer) { clearInterval(timer); timer = 0; } clearDom(); }
   R.onSession(function () { if (R.signedIn()) start(); else stop(); });
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-sv-scope="owner"]')) { markSeen('mine'); return; }
     var t = e.target.closest && e.target.closest('[data-view]'); if (!t) { if (e.target.closest && e.target.closest('#moreBtn')) setTimeout(paint, 80); return; }
     var k = t.getAttribute('data-view'); if (SOURCES[k]) markSeen(k);
   }, true);
