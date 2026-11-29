@@ -601,7 +601,7 @@
     function viewActivity() {
         return '<section class="card"><div class="card__head"><h2 class="card__title">' + icon('pulse', 'icon') + ' سجل النشاط <span class="card__sub">' +
             plural(state.activity.length, 'عنصر', 'عنصران', 'عناصر') + '</span></h2>' +
-            '<div class="card__tools"><button class="btn btn--ghost btn--sm" type="button" data-action="clear-activity">' + icon('trash', 'icon') + 'تفريغ السجل</button></div></div>' +
+            '</div>' +
             '<div class="card__body">' + timelineHTML(state.activity) + '</div></section>';
     }
 
