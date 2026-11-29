@@ -31,7 +31,8 @@
     '.sv-kpi.is-gold{background:var(--gold-soft)}' +
     '.sv-h{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:var(--fs-md);font-weight:700}.sv-h .icon{color:var(--brand)}' +
     '.sv-bar{display:grid;grid-template-columns:96px 1fr 38px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-sm)}' +
-    '.sv-bar i{display:block;height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden}.sv-bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--gold))}' +
+    '.sv-bar i{display:block;height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden}.sv-bar--who{grid-template-columns:1fr 72px 34px;row-gap:2px}.sv-bar--who small{grid-column:1/2;font-size:var(--fs-2xs)}' +
+    '.sv-bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--gold))}' +
     '.sv-users{display:grid;gap:8px}' +
     '.sv-user{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}' +
     '.sv-av{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--brand),#0b4d36)}' +
@@ -89,7 +90,7 @@
     if (id in NEWC) return NEWC[id];
     if (!labels || !labels.length) { NEWC[id] = false; return false; }
     var m = lstore(), seen = m[id], res = false;
-    if (!seen) { m[id] = labels; lsave(m); res = true; }
+    if (!seen) { m[id] = labels; lsave(m); res = false; }
     else { for (var i = 0; i < labels.length; i++) if (seen.indexOf(labels[i]) < 0) { res = true; break; } }
     NEWC[id] = res;
     return res;
@@ -196,7 +197,7 @@
     var mxd = days.reduce(function (m, x) { return Math.max(m, x.events || 0); }, 1);
     var cols = days.map(function (x) {
       var dd = new Date(String(x.day).slice(0, 10) + 'T12:00:00');
-      var lb = new Intl.DateTimeFormat('ar-EG', { day: 'numeric' }).format(dd);
+      var lb = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(dd);
       return '<div class="sv-col" title="' + esc(String(x.day).slice(0, 10)) + ': ' + (x.events || 0) + ' حدث، ' + (x.users || 0) + ' مستخدم"><b class="num">' + (x.events || 0) + '</b><i style="height:' + Math.max(3, Math.round((x.events || 0) / mxd * 90)) + 'px"></i><span class="num">' + esc(lb) + '</span></div>';
     }).join('');
     var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
@@ -208,7 +209,7 @@
     h += det('use', 'chart', 'أكتر حاجة الناس بتستخدمها', use.length, use.length ? barList(use) : '<p class="muted">لا بيانات.</p>', listDot('use', use));
     h += det('rec', 'video', 'أكتر تلاوات الناس بتفتحها', (v.top_recordings || []).length, barList(v.top_recordings), listDot('rec', v.top_recordings));
     h += det('mq', 'chart', 'أكتر المساجد اللي الناس بتفتح تسجيلاتها', (v.top_mosques || []).length, barList(v.top_mosques), listDot('mq', v.top_mosques));
-    h += det('days', 'chart', 'البوت كل يوم', days.length, days.length ? '<div class="sv-cols">' + cols + '</div>' : '<p class="muted">لا بيانات.</p>', null);
+    h += det('days', 'chart', 'كام استخدام كل يوم', days.length, days.length ? '<div class="sv-cols">' + cols + '</div>' : '<p class="muted">لا بيانات.</p>', null);
     return h;
   }
 
@@ -221,7 +222,7 @@
       return h + '<p class="sv-note">من غير نصوص الرسائل.</p>';
     }
     var o2 = (state.v2 && state.v2.overview) || o;
-    var total = Math.max(o2.users_total || 0, o.users_total || 0, users.length || 0);
+    var total = users.length || o.users_total || 0;
     h += '<div class="sv-kpis">' + kpiN('في البوت', total, 'كل اللي مسجلين', true) + kpiN('دخلوا النهارده', o2.active_today || 0, 'فتحوا البوت النهارده') + '</div>';
 
     h += '<div class="sv-kpis">' + kpiN('كام ضغطة ضغطوها', e.taps, 'آخر أسبوع', true) + kpiN('كام بحث عملوه', e.searches, 'آخر أسبوع') + '</div>';
@@ -232,9 +233,9 @@
     var actList = (users || []).slice().sort(function (a, b) { return (b.events_total || 0) - (a.events_total || 0); }).slice(0, 10);
     var actIds = actList.map(function (u) { return String(u.user_id); });
     var actInner = actList.length ? actList.map(function (u, i) {
-      return '<div class="sv-bar"><span>مستخدم ' + (i + 1) + '</span><i><b style="width:' + Math.max(4, Math.round((u.events_total || 0) / (actList[0].events_total || 1) * 100)) + '%"></b></i><span class="num">' + (u.events_total || 0) + '</span></div>';
+      return '<div class="sv-bar sv-bar--who"><span>' + nameHTML(u) + '</span><i><b style="width:' + Math.max(4, Math.round((u.events_total || 0) / (actList[0].events_total || 1) * 100)) + '%"></b></i><span class="num">' + (u.events_total || 0) + '</span><small class="muted">' + esc(ago(u.last_seen)) + '</small></div>';
     }).join('') : '<p class="muted">لا بيانات.</p>';
-    h += det('act', 'users', 'أنشط الناس (عدّادات بس)', actList.length, actInner, { labels: actIds, isNew: listIsNew('act', actIds) });
+    h += det('act', 'users', 'أنشط الناس', actList.length, actInner, { labels: actIds, isNew: listIsNew('act', actIds) });
     var rem = (state.v2 && state.v2.reminders) || v.reminders || {};
     h += '<p class="sv-line"><span>مشتركين التذكير <b class="num">' + (rem.subscribers || 0) + '</b></span><span>اتبعت النهارده <b class="num">' + (rem.sent_today || 0) + '</b></span></p>';
     var uLabels = users.map(function (u) { return String(u.user_id); });
@@ -269,7 +270,7 @@
         var o = sx.overview;
         state.canScope = true; state.v = sx;
         state.s = { users_total: o.users_total, events_total: o.events_total, events_today: o.events_today, events_7d: o.events_7d, m_join: o.m_join, m_left: o.m_left, top_commands: sx.top_commands || [], publish: base.publish, reminders: base.reminders };
-        state.users = all.filter(function (u) { var own = String(u.user_id) === OWNER_ID; return sc === 'owner' ? own : true; });
+        state.users = all.filter(function (u) { var own = String(u.user_id) === OWNER_ID; return sc === 'owner' ? own : !own; });
       } else {
         state.canScope = false; state.s = base; state.v = (r[3] && !Array.isArray(r[3])) ? r[3] : (r[3] && r[3][0]) || null;
       }
