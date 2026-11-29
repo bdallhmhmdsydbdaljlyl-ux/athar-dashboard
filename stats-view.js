@@ -185,7 +185,7 @@
     (ev || []).forEach(function (x) {
       if (x.kind !== 'choose') return;
       var d = String(x.detail || '').replace(/[\uD800-\uDFFF]/g, '').replace(/^قائمة\s*:?\s*/, '').trim();
-      var m = d.match(/^مسجد\s*:?\s*(.+)$/); if (m) d = 'مسجد ' + m[1].trim();
+      var m = d.match(/^مسجد\s*:?\s*(.+)$/); if (m) d = 'مسجد ' + m[1].trim().replace(/^مسجد\s*:?\s*/, '');
       if (!d) return;
       g[d] = g[d] || { label: d, count: 0, last: 0 }; g[d].count++; var t2 = +new Date(x.at); if (t2 > g[d].last) g[d].last = t2;
     });
@@ -233,7 +233,7 @@
   }
 
   /* ---------- الفترة الزمنية ---------- */
-  var PERIODS = [{ k: 'today', l: 'اليوم', s: '' }, { k: '7d', l: '٧ أيام', s: '' }, { k: '30d', l: '٣٠ يوم', s: 'غير متاح' }, { k: 'all', l: 'الكل', s: 'من ٢٦/١١' }];
+  var PERIODS = [{ k: 'today', l: 'اليوم', s: '' }, { k: '7d', l: '7 أيام', s: '' }, { k: '30d', l: '30 يوم', s: 'غير متاح' }, { k: 'all', l: 'الكل', s: 'من 26/11' }];
   function periodRange(p, ev) {
     var now = Date.now(), todayKey = dayKey(new Date());
     if (p === 'today') { var s0 = dayStart(todayKey); return { start: s0, end: now, prevStart: s0 - (now - s0), prevEnd: s0, days: 1, key: p }; }
@@ -257,7 +257,7 @@
   /* ---------- الحالة ---------- */
   var state = { tab: 'overview', period: '7d', s: null, users: [], ev: [], err: '', loadedAt: 0, q: '', cover: null };
   var OPEN = {};
-  var TABS = [['overview', 'نظرة عامة'], ['users', 'المستخدمون'], ['usage', 'الاستخدام'], ['miss', 'غير متاح'], ['msgs', 'الرسائل'], ['health', 'صحة البوت'], ['me', 'حسابي']];
+  var TABS = [['overview', 'نظرة عامة'], ['users', 'المستخدمون'], ['usage', 'الاستخدام'], ['miss', 'طلبات غير متاحة'], ['msgs', 'الرسائل'], ['health', 'صحة البوت'], ['me', 'حسابي']];
 
   function naBox(t, s) { return '<div class="sv4-na-box"><b>' + esc(t || 'غير متاح حاليًا') + '</b><span>' + esc(s || 'البوت مش بيسجّل الرقم ده لسه.') + '</span></div>'; }
   function emptyBox() { return '<div class="sv4-empty"><span style="color:var(--gold,#D4A72C);font-size:18px">✦</span><b>لسه مفيش بيانات كفاية</b><span>أول ما الناس تستخدم البوت، الأرقام هتظهر هنا.</span></div>'; }
@@ -327,9 +327,9 @@
   }
   function trimPts(pts) { var covK = state.cover ? dayKey(new Date(state.cover)) : null; if (!covK) return pts; var f = pts.filter(function (p) { return p.key >= covK; }); return (f.length && f.length < pts.length) ? f : pts; }
   function naPanel() {
-    return '<section class="sv4-sec sv4-in"><h3>آخر ٣٠ يوم</h3>' +
-      naBox('غير متاح حاليًا', 'قاعدة البيانات بتحتفظ بالأحداث من ' + (state.cover ? shortDate(dayKey(new Date(state.cover))) : '٢٦/١١') + ' بس. عشان نعرض ٣٠ يوم هنحتاج جدول تجميع يومي، وده محتاج موافقة صاحب البوت.') +
-      '<p class="sv4-note">الفلتر بيفضل شغال على «اليوم» و«٧ أيام» و«الكل» بنفس التعريف وبنفس المصدر.</p></section>';
+    return '<section class="sv4-sec sv4-in"><h3>آخر 30 يوم</h3>' +
+      naBox('غير متاح حاليًا', 'قاعدة البيانات بتحتفظ بالأحداث من ' + (state.cover ? shortDate(dayKey(new Date(state.cover))) : '26/11') + ' بس. عشان نعرض 30 يوم هنحتاج جدول تجميع يومي، وده محتاج موافقة صاحب البوت.') +
+      '<p class="sv4-note">الفلتر بيفضل شغال على «اليوم» و«7 أيام» و«الكل» بنفس التعريف وبنفس المصدر.</p></section>';
   }
 
   /* ---------- مساعدات البيانات ---------- */
@@ -392,8 +392,8 @@
 
   function periodLabel() {
     if (state.period === 'today') return 'النهارده';
-    if (state.period === '7d') return 'آخر ٧ أيام';
-    if (state.period === '30d') return 'آخر ٣٠ يوم';
+    if (state.period === '7d') return 'آخر 7 أيام';
+    if (state.period === '30d') return 'آخر 30 يوم';
     return 'كل المحفوظ';
   }
 
@@ -505,7 +505,7 @@
     var wN = own.filter(function (x) { return inR(x, weekR.start, weekR.end); }).length;
     var g = {};
     own.forEach(function (x) { if (x.kind !== 'choose' && x.kind !== 'cmd' && x.kind !== 'open') return; var d = String(x.detail || '').replace(/[\uD800-\uDFFF]/g, '').replace(/^قائمة\s*:?\s*/, '').trim(); if (!d) return; g[d] = g[d] || { label: d, count: 0 }; g[d].count++; });
-    var h = '<div class="sv4-kpis sv4-in" style="--i:0">' + kpi('النهارده', tN, 'مرة') + kpi('آخر ٧ أيام', wN, 'مرة') + '</div>';
+    var h = '<div class="sv4-kpis sv4-in" style="--i:0">' + kpi('النهارده', tN, 'مرة') + kpi('آخر 7 أيام', wN, 'مرة') + '</div>';
     h += sec('بتدوس على إيه', topRest(sortDesc(g), { id: 'me' }), { lead: 'ده حسابك انت بس، ومش داخل في أرقام المستخدمين.' });
     return h;
   }
@@ -551,7 +551,7 @@
     var host = document.getElementById('sv-host'); if (!host) return;
     if (state.err && !state.s) host.innerHTML = errBox();
     else if (!state.s) host.innerHTML = skeleton();
-    else { host.innerHTML = (state.err ? errBox() : '') + body(); grow(); }
+    else { host.innerHTML = (state.err ? errBox() : '') + body(); grow(); var st = host.querySelector('.sv4-tab[aria-selected="true"]'); if (st) { var tb = st.parentNode; tb.scrollLeft = st.offsetLeft - (tb.clientWidth - st.offsetWidth) / 2; } }
   }
   function grow() {
     requestAnimationFrame(function () {
