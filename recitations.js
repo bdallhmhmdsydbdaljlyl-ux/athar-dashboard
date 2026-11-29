@@ -188,6 +188,11 @@ export function mount(container, api = {}) {
 
   /* ─── عرض ─── */
 
+  /* اسم المسجد للعرض: «مسجدالتوحيد» بتظهر «مسجد التوحيد» (نفس تجميع صفحة المساجد). */
+  function mosqueName(name) {
+    return String(name || '').trim().replace(/^مسجد(?!\s)/, 'مسجد ');
+  }
+
   function visible() {
     const q = norm(st.query);
     const idNum = (x) => Number(String(x.id || '').replace(/\D+/g, '')) || 0;
@@ -198,7 +203,7 @@ export function mount(container, api = {}) {
       return idNum(a) - idNum(b);
     });
     if (!q) return list;
-    return list.filter((r) => norm(`${r.title} ${r.mosque} ${r.surah || ''}`).includes(q));
+    return list.filter((r) => norm(`${r.title} ${mosqueName(r.mosque)} ${r.surah || ''}`).includes(q));
   }
 
   function rowHTML(r) {
@@ -207,7 +212,7 @@ export function mount(container, api = {}) {
       <div class="bb-row__main">
         <p class="bb-row__title">${esc(r.title || 'بدون عنوان')}</p>
         <p class="bb-row__meta">
-          ${r.mosque ? `<span>${esc(r.mosque)}</span>` : ''}
+          ${r.mosque ? `<span>${esc(mosqueName(r.mosque))}</span>` : ''}
           ${r.recorded_on ? `<span class="bb-tag">${esc(fmtDayShort(r.recorded_on))}</span>` : ''}
           ${r.surah ? `<span>· ${esc(r.surah)}</span>` : ''}
         </p>
