@@ -3,7 +3,7 @@
   'use strict';
   var GROUPS = [
     ['النشر والمحتوى', [['videos', 'video', 'الفيديوهات'], ['captions', 'quote', 'الكابشنات'], ['commands', 'clock', 'الأوامر والجدولة']]],
-    ['البوت', [['schedule', 'calendar', 'جدول الشيخ'], ['mosques', 'grid', 'المساجد'], ['recitations', 'pulse', 'التلاوات'], ['reminders', 'bell', 'اشتراكات التذكير'], ['automessages', 'bot', 'الرسائل التلقائية']]],
+    ['البوت', [['schedule', 'calendar', 'جدول الشيخ'], ['mosques', 'grid', 'المساجد'], ['recitations', 'pulse', 'التلاوات'], ['reminders', 'bell', 'اشتراكات التذكير'], ['automessages', 'bot', 'الرسائل التلقائية'], ['sendperson', 'bot', 'رسالة لشخص']]],
     ['الأرقام', [['stats', 'chart', 'الإحصائيات'], ['activity', 'pulse', 'سجل النشاط']]],
     ['البيانات', [['data', 'database', 'النسخ الاحتياطي والبيانات']]]
   ];
