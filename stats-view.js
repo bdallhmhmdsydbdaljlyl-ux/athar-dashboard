@@ -209,7 +209,7 @@
     h += det('use', 'chart', 'أكتر حاجة الناس بتستخدمها', use.length, use.length ? barList(use) : '<p class="muted">لا بيانات.</p>', listDot('use', use));
     h += det('rec', 'video', 'أكتر تلاوات الناس بتفتحها', (v.top_recordings || []).length, barList(v.top_recordings), listDot('rec', v.top_recordings));
     h += det('mq', 'chart', 'أكتر المساجد اللي الناس بتفتح تسجيلاتها', (v.top_mosques || []).length, barList(v.top_mosques), listDot('mq', v.top_mosques));
-    h += det('days', 'chart', 'البوت كل يوم', days.length, days.length ? '<div class="sv-cols">' + cols + '</div>' : '<p class="muted">لا بيانات.</p>', null);
+    h += det('days', 'chart', 'استخدامات الأزرار كل يوم', days.length, days.length ? '<div class="sv-cols">' + cols + '</div>' : '<p class="muted">لا بيانات.</p>', null);
     return h;
   }
 
@@ -230,12 +230,6 @@
     if (e.miss.length) h += det('miss', 'chart', 'كلمات دوّرت عليها ومالقتهاش', e.miss.length, barList(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
     /* قايمة واحدة بس: طلبات المساجد بقت جوّه نفس القايمة، مش قايمة تانية */
     h += extra(v, state.ev);
-    var actList = (users || []).slice().sort(function (a, b) { return (b.events_total || 0) - (a.events_total || 0); }).slice(0, 10);
-    var actIds = actList.map(function (u) { return String(u.user_id); });
-    var actInner = actList.length ? actList.map(function (u, i) {
-      return '<div class="sv-bar"><span>مستخدم ' + (i + 1) + '</span><i><b style="width:' + Math.max(4, Math.round((u.events_total || 0) / (actList[0].events_total || 1) * 100)) + '%"></b></i><span class="num">' + (u.events_total || 0) + '</span></div>';
-    }).join('') : '<p class="muted">لا بيانات.</p>';
-    h += det('act', 'users', 'أنشط الناس (عدّادات بس)', actList.length, actInner, { labels: actIds, isNew: listIsNew('act', actIds) });
     var rem = (state.v2 && state.v2.reminders) || v.reminders || {};
     h += '<p class="sv-line"><span>مشتركين التذكير <b class="num">' + (rem.subscribers || 0) + '</b></span><span>اتبعت النهارده <b class="num">' + (rem.sent_today || 0) + '</b></span></p>';
     var uLabels = users.map(function (u) { return String(u.user_id); });
