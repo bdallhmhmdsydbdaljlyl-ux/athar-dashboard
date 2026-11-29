@@ -1,0 +1,7 @@
+Norsal license record (captured 2026-11-29 from harflibrary.com)
+Page: https://harflibrary.com/fonts/52935c3d-a846-4c2b-aecc-a824e24fbeb2
+Page shows: License = "commercial & personal" (تجاري & شخصي), free, version 1.0, designer Baianat, 17 weights.
+API data (n.json, same folder): license_type=both, is_free=true, listing_type=free, license_pdf=null, license=[] (no license text file).
+Official specimen image: norsal-spec.jpg
+Caveats: no license text/file exists on the page; one third-party site (freefontdownload.org) lists Norsal as personal use only; baianat.com has no Norsal page.
+Font file used for preview: Norsal.ttf (variable, from mehbarah.com, not from harflibrary which needs login). Preview only, not live.
