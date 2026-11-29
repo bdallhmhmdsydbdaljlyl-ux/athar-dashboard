@@ -12,6 +12,7 @@
   function times(n) { return n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n >= 3 && n <= 10 ? n + ' مرات' : n + ' مرة'; }
   function nameOf(u) { var id = String(u.user_id); return ADMIN[id] || u.first_name || (u.username ? '@' + u.username : '') || ('مستخدم ' + id); }
   function nameHTML(u) { var id = String(u.user_id); if (ADMIN[id]) return esc(ADMIN[id]); if (u.first_name) return esc(u.first_name) + (u.username ? ' <bdi dir="ltr" class="sv4-muted">@' + esc(u.username) + '</bdi>' : ''); if (u.username) return '<bdi dir="ltr">@' + esc(u.username) + '</bdi>'; return 'مستخدم ' + esc(id); }
+  function nq(t) { return String(t == null ? '' : t).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
   function initial(u) { var n = String(u.first_name || u.username || '').trim(); return n ? n.slice(0, 1) : '؟'; }
 
   /* ---------- تواريخ القاهرة ---------- */
@@ -153,7 +154,7 @@
     '.sv5-tab[aria-selected="true"]{color:#0F7558;border-bottom-color:#0F7558}' +
     '.sv5-kpis .sv5-kpi{position:relative;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;min-height:118px}' +
     '.sv5-ico{width:44px;height:44px;border-radius:14px;background:#EAF7F1;color:#0F7558;display:flex;align-items:center;justify-content:center}' +
-    '.sv5-kpi.is-tap{cursor:pointer}.sv5-kpi.is-tap:focus-visible{outline:2px solid var(--brand,#0F7A5A);outline-offset:2px}.sv5-tapi{font-style:normal;font-size:12px;color:var(--brand,#0F7A5A);font-weight:600}' +
+    '[data-sv5-act]{scroll-margin-top:120px}.sv5-kpi.is-tap{cursor:pointer}.sv5-kpi.is-tap:focus-visible{outline:2px solid var(--brand,#0F7A5A);outline-offset:2px}.sv5-tapi{font-style:normal;font-size:12px;color:var(--brand,#0F7A5A);font-weight:600}' +
     '.sv5-kpi.is-gold .sv5-ico{background:#F6EBD3;color:#A97F1F}' +
     '.sv5-kpi b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--text)}' +
     '.sv5-kpi small{font-size:13px;color:var(--muted);line-height:1.4}' +
@@ -457,12 +458,12 @@
     h += sec('معدل العودة', rate == null ? naBox() : '<b style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)">' + rate + '٪</b><p class="sv4-note" style="margin-top:6px">نسبة اللي استخدموا البوت في أكتر من يوم واحد من إجمالي النشطين في الفترة (' + ret + ' من ' + act + ').</p>');
     var hrs = hoursArr(ev);
     h += sec('أوقات النشاط', hoursHTML(hrs) + '<p class="sv4-note">' + (peakLine(hrs) || 'لسه مفيش نشاط') + ' (بتوقيت القاهرة)</p>');
-    var q = state.q.trim().toLowerCase();
+    var q = nq(state.q);
     var list = users.map(function (u) {
       var id = String(u.user_id), s2 = m[id] || { n: 0, last: 0, active: 0 };
       return { u: u, n: s2.n, last: s2.last || (u.last_seen ? +new Date(u.last_seen) : 0), active: s2.active };
     }).sort(function (a, b) { return b.n - a.n || b.last - a.last; });
-    var filtered = q ? list.filter(function (r) { return (String(r.u.first_name || '') + ' ' + String(r.u.username || '')).toLowerCase().indexOf(q) >= 0; }) : list;
+    var filtered = q ? list.filter(function (r) { return nq(String(r.u.first_name || '') + ' ' + String(r.u.username || '')).indexOf(q) >= 0; }) : list;
     var rows = filtered.slice(0, q ? 50 : (OPEN['users:dir'] ? 300 : 5)).map(function (r) {
       var left = r.u.status === 'left';
       return '<div class="sv4-u"><span class="sv4-av">' + esc(initial(r.u)) + '</span>' +
@@ -470,7 +471,7 @@
         '<em>' + r.n + '<small> حدث</small></em></div>';
     }).join('');
     var inner = '<div class="sv4-search">' + icon('search') + '<input type="search" inputmode="search" placeholder="دوّر بالاسم" value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في المستخدمين"></div>';
-    inner += rows || emptyBox();
+    inner += rows || (q ? naBox('مفيش مستخدم بالاسم ده', 'جرّب جزء تاني من الاسم.') : emptyBox());
     if (!q && list.length > 5) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="users:dir" aria-expanded="' + !!OPEN['users:dir'] + '">' + (OPEN['users:dir'] ? 'اطويها' : 'عرض الكل (' + list.length + ')') + '<span class="sv4-chev2' + (OPEN['users:dir'] ? ' is-up' : '') + '"></span></button>';
     inner += '<p class="sv4-note">الأسماء هنا بس. الأرقام من غير أي معرّفات حساب. عدد الأحداث = كل تفاعلاته في الفترة.</p>';
     h += sec('المستخدمون (' + act + ' نشط)', inner, { sub: total + ' مسجل', wide: true });
@@ -510,8 +511,8 @@
     var todayN = typedList(nonOwner(state.ev).filter(function (x) { return inR(x, todayR.start, todayR.end); })).total;
     var h = '';
     h += '<div class="sv4-kpis sv4-in" style="--i:0">' + kpi('عدد الرسائل', tl.total, 'رسالة') + kpi('الجديدة النهارده', todayN, 'رسالة') + '</div>';
-    var q = state.q.trim().toLowerCase();
-    var items = q ? tl.items.filter(function (x) { return x.label.toLowerCase().indexOf(q) >= 0; }) : tl.items;
+    var q = nq(state.q);
+    var items = q ? tl.items.filter(function (x) { return nq(x.label).indexOf(q) >= 0; }) : tl.items;
     var inner = '<div class="sv4-search">' + icon('search') + '<input type="search" inputmode="search" placeholder="دوّر في نص الرسائل" value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في الرسائل"></div>';
     inner += items.length ? topRest(items.slice(0, 200).map(function (x) { return { label: x.label, at: x.at }; }), { id: 'msgs', quote: true }) : emptyBox();
     inner += '<p class="sv4-note">نصوص بس، من غير أسماء. الرسائل بتتسجل مرة واحدة كل دقيقة كحد أقصى.</p>';
@@ -617,7 +618,7 @@
       var tm = {}; todayEv.forEach(function (x) { if (!ACTIVE_KINDS[x.kind]) return; var id = String(x.user_id), t = +new Date(x.at); var o = tm[id] || (tm[id] = { n: 0, last: 0 }); o.n++; if (t > o.last) o.last = t; });
       var an = users.filter(function (u) { return tm[String(u.user_id)]; }).map(function (u) { var o = tm[String(u.user_id)]; return { u: u, n: o.n, last: o.last }; }).sort(function (a, b) { return b.last - a.last; });
       var arows = an.map(function (r) { return '<div class="sv4-u"><span class="sv4-av">' + esc(initial(r.u)) + '</span><div><b>' + nameHTML(r.u) + '</b><small>آخر نشاط ' + ago(new Date(r.last).toISOString()) + '</small></div><em>' + r.n + '<small> حدث</small></em></div>'; }).join('');
-      h += card('', 'نشطون النهارده', an.length ? an.length + ' مستخدم · الأسماء دي ليك بس' : '', arows || emptyBox());
+      h += card('', 'نشطون النهارده', an.length ? an.length + ' مستخدم · الأسماء دي ليك بس' : '', arows || emptyBox()).replace('<section class="', '<section data-sv5-act class="');
     }
     /* الأحداث اليومية: آخر 14 يوم (الأحدث على اليمين) */
     var all = nonOwner(state.ev), tk = dayKey(new Date()), covK = state.cover ? dayKey(new Date(state.cover)) : null;
@@ -636,14 +637,14 @@
     h += card('', 'ساعات النشاط', 'بتوقيت القاهرة · ' + (bmx > 0 ? 'ذروة الاستخدام ' + hour12(peak * 3) : 'لسه مفيش نشاط في الفترة'),
       '<div class="sv4-tipwrap"><div class="sv5-hbs">' + hb + '</div></div>');
     /* دليل المستخدمين (الأسماء هنا بس) */
-    var m = rangeUsers(range), q = state.q.trim().toLowerCase();
+    var m = rangeUsers(range), q = nq(state.q);
     var list = users.map(function (u) { var s2 = m[String(u.user_id)] || { n: 0, last: 0 }; return { u: u, n: s2.n, last: s2.last || (u.last_seen ? +new Date(u.last_seen) : 0) }; }).sort(function (a, b) { return b.n - a.n || b.last - a.last; });
-    var f = q ? list.filter(function (r) { return (String(r.u.first_name || '') + ' ' + String(r.u.username || '')).toLowerCase().indexOf(q) >= 0; }) : list;
+    var f = q ? list.filter(function (r) { return nq(String(r.u.first_name || '') + ' ' + String(r.u.username || '')).indexOf(q) >= 0; }) : list;
     var open = !!OPEN['users:dir5'];
     var rows = f.slice(0, q ? 50 : (open ? 300 : 5)).map(function (r) {
       return '<div class="sv4-u"><span class="sv4-av">' + esc(initial(r.u)) + '</span><div><b>' + nameHTML(r.u) + '</b><small>' + (r.u.status === 'left' ? 'وقّف البوت' : (r.last ? 'آخر نشاط ' + ago(new Date(r.last).toISOString()) : 'مفيش نشاط')) + '</small></div><em>' + r.n + '<small> حدث</small></em></div>';
     }).join('');
-    var inner = '<div class="sv4-search">' + icon('search') + '<input type="search" inputmode="search" placeholder="دوّر بالاسم" value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في المستخدمين"></div>' + (rows || emptyBox());
+    var inner = '<div class="sv4-search">' + icon('search') + '<input type="search" inputmode="search" placeholder="دوّر بالاسم" value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في المستخدمين"></div>' + (rows || (q ? naBox('مفيش مستخدم بالاسم ده', 'جرّب جزء تاني من الاسم.') : emptyBox()));
     if (!q && list.length > 5) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="users:dir5" aria-expanded="' + open + '">' + (open ? 'اطويها' : 'عرض الكل (' + list.length + ')') + '<span class="sv4-chev2' + (open ? ' is-up' : '') + '"></span></button>';
     h += card('', 'المستخدمون', 'الأسماء هنا بس، والعدد = تفاعلاته في ' + esc(periodLabel()), inner);
     h += '<p class="sv4-note" style="margin:0;text-align:center">كل الأرقام حقيقية من قاعدة البيانات (من 26/11) ومن غير حسابك. «وقفوا البوت» = حدث الحظر أو الإيقاف المسجل من تيليجرام، وده مش معناه إنهم بطّلوا يستخدموه.</p>';
@@ -698,14 +699,14 @@
       g[k].count++; if (new Date(x.at) > new Date(g[k].at)) g[k].at = x.at;
     });
     items.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
-    var f = state.msgf, q = state.q.trim().toLowerCase();
-    var list = items.filter(function (x) { return (f === 'all' || x.kind === f) && (!q || x.label.toLowerCase().indexOf(q) >= 0); });
+    var f = state.msgf, q = nq(state.q);
+    var list = items.filter(function (x) { return (f === 'all' || x.kind === f) && (!q || nq(x.label).indexOf(q) >= 0); });
     var open = !!OPEN['msgs5'], shown = open ? list.slice(0, 200) : list.slice(0, 5);
     var chips = [['all', 'الكل'], ['ask', 'استفسارات'], ['thanks', 'شكر وتحيات']].map(function (c) { return '<button type="button" class="sv5-fc" aria-pressed="' + (f === c[0]) + '" data-sv5-filter="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     var h = '<div class="sv4-search sv5-s">' + icon('search') + '<input type="search" inputmode="search" placeholder="ابحث في الرسائل..." value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في الرسائل"></div><div class="sv5-fcs">' + chips + '</div>';
     var inner = shown.map(function (x) {
       return '<div class="sv5-m"><span class="sv5-mi">' + (x.kind === 'thanks' ? '♡' : '؟') + '</span><div><div class="sv5-mt"><span class="sv5-tag ' + (x.kind === 'thanks' ? 'is-thx' : '') + '">' + (x.kind === 'thanks' ? 'شكر وتحيات' : 'استفسار') + '</span><small>' + ago(x.at) + '</small></div><q>' + esc(x.label) + '</q></div>' + (x.count > 1 ? '<b class="sv5-x">×' + x.count + '</b>' : '') + '</div>';
-    }).join('') || naBox('مفيش رسائل مطابقة', 'جرب فلتر تاني أو فترة أطول.');
+    }).join('') || naBox('مفيش رسالة بالنص ده', q ? 'جرّب كلمة تانية.' : 'جرب فلتر تاني أو فترة أطول.');
     if (list.length > 5) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="msgs5" aria-expanded="' + open + '">' + (open ? 'اطويها' : 'عرض المزيد (' + (list.length - 5) + ')') + '<span class="sv4-chev2' + (open ? ' is-up' : '') + '"></span></button>';
     h += card('', 'أحدث الرسائل', 'المتكرر مدمج بشارة عداد · نصوص من غير أسماء', inner);
     h += '<p class="sv4-note" style="margin:0;text-align:center">الرسالة بتتسجل مرة واحدة كل دقيقة كحد أقصى. التصنيف تقريبي حسب الكلمات.</p>';
@@ -811,7 +812,7 @@
       return;
     }
     var mb = t.closest('[data-sv5-more]');
-    if (mb) { var id = mb.getAttribute('data-sv5-more'); OPEN[id] = !OPEN[id]; var y = window.scrollY; state.still = true; paint(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
+    if (mb) { var id = mb.getAttribute('data-sv5-more'); OPEN[id] = !OPEN[id]; var y = window.scrollY; state.still = true; paint(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); if (id === 'active:today' && OPEN[id]) { var ac = document.querySelector('[data-sv5-act]'); if (ac) { var rr = ac.getBoundingClientRect(); if (rr.bottom > window.innerHeight - 80 || rr.top < 0) ac.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
     var rb = t.closest('[data-sv5-row]');
     if (rb) { var rk = rb.getAttribute('data-sv5-row'), rd = document.getElementById('rd-' + rk); if (rd) { var on = rd.hasAttribute('hidden'); if (on) rd.removeAttribute('hidden'); else rd.setAttribute('hidden', ''); rb.setAttribute('aria-expanded', on ? 'true' : 'false'); } return; }
     var tb = t.closest('[data-sv5-tab]');
