@@ -10,6 +10,7 @@
   if (!V || !V.stats) return;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n) { return '<svg class="icon icon--sm" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
+  function hour12(h) { var v = h % 12; if (v === 0) v = 12; return v + (h < 12 ? ' ص' : ' م'); }
   var ADMIN = { '7264874455': 'المشرف' };
   function nameOf(u) { var id = String(u.user_id); return ADMIN[id] || (u.username ? '@' + u.username : '') || u.first_name || id; }
   function ago(iso) { if (!iso) return '—'; var m = Math.floor((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' دقيقة' : m < 1440 ? 'منذ ' + Math.floor(m / 60) + ' ساعة' : 'منذ ' + Math.floor(m / 1440) + ' يوم'; }
@@ -69,11 +70,13 @@
     }).join('');
     var hrs = {}; (v.hours || []).forEach(function (x) { hrs[x.hour] = x.events; });
     var mxh = Math.max.apply(null, [1].concat(Object.keys(hrs).map(function (k) { return hrs[k]; })));
-    var hc = ''; for (var h = 0; h < 24; h++) { var n = hrs[h] || 0; hc += '<div class="sv-hr" title="' + h + ':00 = ' + n + '"><i style="height:' + Math.max(2, Math.round(n / mxh * 60)) + 'px;opacity:' + (n ? 1 : .25) + '"></i><span class="num">' + (h % 6 === 0 ? h : '') + '</span></div>'; }
+    var hc = ''; for (var h = 0; h < 24; h++) { var n = hrs[h] || 0; hc += '<div class="sv-hr" title="' + hour12(h) + ' = ' + n + ' حدث"><i style="height:' + Math.max(2, Math.round(n / mxh * 60)) + 'px;opacity:' + (n ? 1 : .25) + '"></i><span class="num">' + (h % 6 === 0 ? hour12(h) : '') + '</span></div>'; }
     var o = v.overview || {};
     return '<h3 class="sv-h">' + icon('chart') + ' آخر 14 يوم <span class="tiny muted">(أحداث لكل يوم)</span></h3><div class="sv-cols">' + cols + '</div>' +
       '<h3 class="sv-h">' + icon('chart') + ' ساعات النشاط <span class="tiny muted">(بتوقيت القاهرة)</span></h3><div class="sv-hrs">' + hc + '</div>' +
-      '<div class="sv-kpis" style="margin-top:14px">' + kpi('نشطون آخر 7 أيام', o.active_7d || 0) + kpi('رجعوا أكتر من يوم', o.returning_users || 0) + '</div>' +
+      '<p class="sv-note" style="margin:6px 0 0">الساعات اللي الناس بتستخدم فيها البوت أكتر، من ١٢ الصبح لـ١١ بالليل بتوقيت القاهرة.</p>' +
+      '<div class="sv-kpis" style="margin-top:14px">' + kpi('نشطون آخر 7 أيام', o.active_7d || 0) + kpi('رجعوا للبوت في أكتر من يوم', o.returning_users || 0) + '</div>' +
+      '<p class="sv-note" style="margin:6px 0 0">«رجعوا للبوت في أكتر من يوم» = عدد الناس اللي استخدموا البوت في أكتر من يوم واحد خلال آخر ٧ أيام (مش عدد الزيارات).</p>' +
       det('btn', 'chart', 'أكثر الأزرار ضغطًا', (v.top_buttons || []).length, barList(v.top_buttons)) +
       det('rec', 'video', 'أكثر التسجيلات فتحًا', (v.top_recordings || []).length, barList(v.top_recordings)) +
       det('mq', 'chart', 'أكثر المساجد بحثًا', (v.top_mosques || []).length, barList(v.top_mosques));
