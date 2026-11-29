@@ -43,5 +43,6 @@
   }
   /* غير المدير: الواجهة العامة (site.html) مع الحفاظ على الرابط والـ ?t= */
   try { if (R && R.signedIn && R.signedIn()) R.signOut(); } catch (e) {}
-  location.replace('site.html' + (location.search || '') + (location.hash && /^#(home|arch|fav|inv)/.test(location.hash) ? location.hash : (/archive/.test(location.hash) ? '#arch' : '')));
+  try { sessionStorage.setItem('athar.noadm', '1'); } catch (e) {}
+  location.replace('index.html' + (location.search || '') + (location.hash && /^#(home|arch|fav|inv)/.test(location.hash) ? location.hash : (/archive/.test(location.hash) ? '#arch' : '')));
 })();
