@@ -107,7 +107,49 @@
   }
   /* --- حساب من الأحداث الخام (قراءة بس) --- */
   var NOISE = /اللهم صل|صلى الله|جزاك|أسعد الله|السلام عليكم|سبحان|الحمد لله|اختبار|تجرب|test/i;
-  function cleanLabel(s) { return String(s || '').replace(/[0-9\u0660-\u0669][0-9\u0660-\u0669\/\.\-]*/g, ' ').replace(/\s+/g, ' ').trim(); }
+  /* تطبيع الكلام: نشيل التشكيل والتطويل، نوحّد الألف والياء والتاء المربوطة،
+     نشيل الأرقام والتواريخ، والكلمات الزايدة (محتاجين/بتاريخ/الشيخ...)،
+     عشان «محتاجين خطبة الشيخ من مسجد التوحيد بتاريخ 27/11» و«محتاجين خطبه مسجد التوحيد بتاريخ11/27»
+     يبقوا مفتاح واحد. */
+  function cleanLabel(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[0-9\u0660-\u0669][0-9\u0660-\u0669\/\.\-:]*/g, ' ')
+      .replace(/(محتاجين|محتاج|عايزين|عايز|عاوز|من فضلكم|لو سمحتم|بتاريخ|الشيخ|شيخنا|شيخ|الجمعه|الجمعة)/g, ' ')
+      .replace(/[^\u0621-\u064A\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function topicOf(k) { var m = String(k).match(/(خطب|درس|تلاو|سور|تفسير|اذان|أذان)/); return m ? m[1] : ''; }
+  function mosqueOf(k) { var m = String(k).match(/مسجد\s+(\S+(?:\s+\S+)?)/); return m ? m[1] : ''; }
+  /* دمج تاني: نفس الموضوع، واحد فيهم فيه مسجد والتاني من غير مسجد، ومفيش غير مسجد واحد -> سطر واحد */
+  function mergeTopicGroups(list) {
+    var out = [], byTopic = {};
+    list.forEach(function (x) {
+      var t = x.topic;
+      if (!t) { out.push(x); return; }
+      byTopic[t] = byTopic[t] || [];
+      byTopic[t].push(x);
+    });
+    Object.keys(byTopic).forEach(function (t) {
+      var g = byTopic[t].slice().sort(function (a, b) { return b.count - a.count; });
+      var mosques = {};
+      g.forEach(function (x) { if (x.mosque) mosques[x.mosque] = (mosques[x.mosque] || 0) + x.count; });
+      var names = Object.keys(mosques);
+      if (names.length === 1) {
+        var main = g.filter(function (x) { return x.mosque === names[0]; });
+        var rest = g.filter(function (x) { return x.mosque !== names[0]; });
+        if (main.length) {
+          var merged = { label: main[0].label, count: 0, mosque: names[0], topic: t };
+          g.forEach(function (x) { merged.count += x.count; });
+          out.push(merged);
+          return;
+        }
+      }
+      g.forEach(function (x) { out.push(x); });
+    });
+    return out.sort(function (a, b) { return b.count - a.count; });
+  }
   function evStats(ev) {
     var o = { taps: 0, searches: 0, backSameDay: 0, people: 0, miss: [], mosqueMiss: [], firstDay: '' };
     if (!ev || !ev.length) return o;
@@ -125,17 +167,18 @@
     Object.keys(per).forEach(function (k) { if (per[k] >= 2) back[k.split('|')[1]] = 1; });
     o.backSameDay = Object.keys(back).length;
     o.people = Object.keys(days).length;
-    var g = {}, gm = {};
+    var g = {};
     ev.forEach(function (x) {
       if (x.kind !== 'miss') return;
       var raw = String(x.detail || '').trim();
       if (!raw || NOISE.test(raw)) return;
       var k = cleanLabel(raw) || raw;
-      if (!g[k]) g[k] = { label: raw, count: 0 }; g[k].count++;
-      if (/مسجد|خطب|جامع/.test(raw)) { if (!gm[k]) gm[k] = { label: raw, count: 0 }; gm[k].count++; }
+      if (!g[k]) g[k] = { label: raw, count: 0, mosque: mosqueOf(k), topic: topicOf(k) };
+      g[k].count++;
     });
-    o.miss = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.count - a.count; });
-    o.mosqueMiss = Object.keys(gm).map(function (k) { return gm[k]; }).sort(function (a, b) { return b.count - a.count; });
+    var all = mergeTopicGroups(Object.keys(g).map(function (k) { return g[k]; }));
+    o.miss = all; o.mosqueMiss = [];
+
     return o;
   }
   function hideUtil(l) { return /مسح رسائل|إحصائيات|احصائيات|طلب المساعدة|^stats$/i.test(String(l || '')); }
@@ -184,8 +227,8 @@
     h += '<p class="sv-lead">أغلب اللي جرّبوا استخدموه يوم واحد بس (' + oneDay + ' من ' + total + ')، و' + ret + ' بس رجعوا في يوم تاني.</p>';
     h += '<div class="sv-kpis">' + kpiN('كام ضغطة ضغطوها', e.taps, 'آخر أسبوع', true) + kpiN('كام بحث عملوه', e.searches, 'آخر أسبوع') + '</div>';
     h += '<div class="sv-kpis" style="grid-template-columns:1fr;margin-top:16px">' + kpiN('كام واحد رجع أكتر من مرة في نفس اليوم', e.backSameDay, 'من ' + total + ' مسجل') + '</div>';
-    h += det('miss', 'chart', 'كلمات دوّرت عليها ومالقتهاش', e.miss.length, e.miss.length ? barList(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>' : '<p class="muted">مفيش بحث فاشل لسه.</p>', listDot('miss', e.miss));
-    h += det('mqmiss', 'chart', 'مساجد طلبوها وملهاش تسجيلات', e.mosqueMiss.length, e.mosqueMiss.length ? barList(e.mosqueMiss) : '<p class="muted">مفيش.</p>', listDot('mqmiss', e.mosqueMiss));
+    if (e.miss.length) h += det('miss', 'chart', 'كلمات دوّرت عليها ومالقتهاش', e.miss.length, barList(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
+    /* قايمة واحدة بس: طلبات المساجد بقت جوّه نفس القايمة، مش قايمة تانية */
     h += extra(v, state.ev);
     var actList = (users || []).slice().sort(function (a, b) { return (b.events_total || 0) - (a.events_total || 0); }).slice(0, 10);
     var actIds = actList.map(function (u) { return String(u.user_id); });
