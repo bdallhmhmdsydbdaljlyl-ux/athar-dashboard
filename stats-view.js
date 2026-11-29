@@ -52,7 +52,7 @@
     '.sv-more[open]>summary::after{content:"–"}' +
     '.sv-more__body{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}' +
     '.sv-more__body .sv-kpis{grid-template-columns:1fr 1fr}' +
-    '.sv-ldot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;margin-inline-start:6px;vertical-align:middle;background:#d62f22}' +
+    '.sv-ldot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;margin-inline-start:6px;vertical-align:middle;background:#c99a2e}' +
     '@keyframes dotp{50%{box-shadow:inset 0 -1px 2px rgba(80,0,0,.45),0 0 0 5px rgba(214,47,34,.08),0 0 14px rgba(255,80,60,.75)}}' +
     '@media (prefers-reduced-motion:reduce){.sv-ldot{animation:none}}' +
     '.sv-legend{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:var(--fs-2xs);color:var(--muted)}' +
@@ -83,15 +83,18 @@
   function lstore() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { return {}; } }
   function lsave(o) { try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
   function labelsOf(arr, key) { return (arr || []).map(function (x) { return String((x && (x[key || 'label'] || x.label || x.command)) || ''); }).filter(Boolean).slice(0, 12); }
+  var NEWC = {};
   function listIsNew(id, labels) {
     id = (state && state.scope ? state.scope : 'u') + ':' + id;
-    if (!labels || !labels.length) return false;
-    var m = lstore(), seen = m[id];
-    if (!seen) { m[id] = labels; lsave(m); return false; }
-    for (var i = 0; i < labels.length; i++) if (seen.indexOf(labels[i]) < 0) return true;
-    return false;
+    if (id in NEWC) return NEWC[id];
+    if (!labels || !labels.length) { NEWC[id] = false; return false; }
+    var m = lstore(), seen = m[id], res = false;
+    if (!seen) { m[id] = labels; lsave(m); res = true; }
+    else { for (var i = 0; i < labels.length; i++) if (seen.indexOf(labels[i]) < 0) { res = true; break; } }
+    NEWC[id] = res;
+    return res;
   }
-  function listSeen(id, labels) { id = (state && state.scope ? state.scope : 'u') + ':' + id; var m = lstore(); m[id] = labels || []; lsave(m); }
+  function listSeen(id, labels) { id = (state && state.scope ? state.scope : 'u') + ':' + id; NEWC[id] = false; var m = lstore(); m[id] = labels || []; lsave(m); }
   function listDot(id, arr, key) { var l = labelsOf(arr, key); return { labels: l, isNew: listIsNew(id, l) }; }
   function det(id, ic, title, n, inner, dot) {
     LAST[id] = dot ? dot.labels : null;
