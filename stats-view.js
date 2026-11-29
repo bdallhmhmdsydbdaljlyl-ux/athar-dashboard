@@ -63,7 +63,7 @@
     '.sv3-quote q::before,.sv3-quote q::after{color:var(--gold,#C99F33);font-weight:700}' +
     '.sv3-quote b{flex:0 0 auto;font-size:12.5px;color:#A97F1F;font-variant-numeric:tabular-nums}' +
     /* عرض الكل */
-    '.sv3-allbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:8px;border:none;border-top:1px solid var(--border);background:transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#0B5D46;transition:transform .12s ease}' +
+    '.sv3-allbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:2px;border:none;background:transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#0B5D46;transition:transform .12s ease}' +
     '.sv3-allbtn:active{transform:scale(.98)}' +
     '.sv3-chev{width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .25s ease}' +
     '.sv3-chev.is-up{transform:rotate(225deg);margin-top:2px}' +
@@ -128,15 +128,16 @@
     return h;
   }
   function topRest(arr, quote, id) {
-    var all = arr || [], top = all.slice(0, 5);
+    var all = arr || [];
     if (!all.length) return emptyBox();
-    var h = rowsHTML(top, quote);
+    var open = !!OPEN[id];
+    var shown = open ? all.slice(0, ALL_CAP) : all.slice(0, 5);
+    var h = rowsHTML(shown, quote);
     if (all.length > 5) {
-      var open = !!OPEN[id];
       h += '<button type="button" class="sv3-allbtn" data-sv3-more="' + esc(id) + '" aria-expanded="' + open + '">' +
-        (open ? 'اخفي' : 'عرض الكل (' + all.length + ')') + '<span class="sv3-chev' + (open ? ' is-up' : '') + '"></span></button>' +
-        (open ? '<div class="sv3-rest">' + restRows(all, quote) + '</div>' : '');
+        (open ? 'اطويها' : 'عرض الكل (' + all.length + ')') + '<span class="sv3-chev' + (open ? ' is-up' : '') + '"></span></button>';
     }
+    if (open && all.length > ALL_CAP) h += '<p class="sv3-note">وفيه ' + (all.length - ALL_CAP) + ' كمان مش ظاهرين هنا.</p>';
     return h;
   }
   function sec(id, title, inner, gold, dot) {
@@ -276,6 +277,11 @@
     return '<div class="sv3-err"><p>مش قادرين نجيب البيانات دلوقتي</p>' + stale + '<button class="sv3-retry" type="button" data-sv3-retry>حاول تاني</button></div>';
   }
 
+  /* العنوان زي النسخة القديمة: «المستخدمون (N نشط)» — نشط = استخدم البوت آخر 7 أيام */
+  function usersTitle() {
+    var users = state.users || [], active = users.filter(function (u) { return (u.events_7d || 0) > 0; }).length;
+    return 'المستخدمون (' + active + ' نشط)';
+  }
   function dirList() {
     var users = (state.users || []).slice().sort(function (a, b) {
       var la = a.last_seen ? new Date(a.last_seen).getTime() : 0, lb = b.last_seen ? new Date(b.last_seen).getTime() : 0;
@@ -303,10 +309,9 @@
       '<span class="sv3-stamp"><span class="sv3-pulse"></span>اتحدّث ' + ago(new Date(state.loadedAt).toISOString()) + '</span></div>';
     if (state.canScope) {
       function tab(k, l) { return '<button type="button" role="tab" aria-selected="' + (state.scope === k) + '" class="btn btn--sm ' + (state.scope === k ? 'btn--primary' : 'btn--ghost') + '" data-sv3-scope="' + k + '">' + l + '</button>'; }
-      h += '<div class="sv3-tabs">' + tab('users', 'المستخدمون') + tab('dir', 'دليل المستخدمين') + tab('owner', 'حسابي') + '</div>';
+      h += '<div class="sv3-tabs">' + tab('users', 'المستخدمون') + tab('owner', 'حسابي') + '</div>';
     }
     /* البطل */
-    if (state.scope === 'dir') { h += sec('dir', 'دليل المستخدمين', dirList(), false, null); return '<div class="sv3">' + h + '</div>'; }
     if (ownScope) {
       var cf = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
       var todayK = cf.format(new Date()), wkAgo = Date.now() - 7 * 864e5;
@@ -357,6 +362,7 @@
       var n = hrs[i] || 0, peak = n > 0 && n >= mxh * 0.6;
       hbars += '<div class="sv3-hr' + (peak ? ' is-peak' : '') + '" title="' + hour12(i) + ' = ' + n + '"><i style="height:' + Math.max(3, Math.round(n / mxh * 62)) + 'px"></i><span>' + ([0, 6, 12, 18, 23].indexOf(i) >= 0 ? i : '') + '</span></div>';
     }
+    h += sec('users', usersTitle(), dirList(), false, null);
     h += sec('hours', 'أنهي ساعات', '<p class="sv3-note" style="margin:0">' + (peakLine(hrs) || 'لسه مفيش بيانات كفاية') + ' (بتوقيت الإسماعيلية)</p><div class="sv3-hrs">' + hbars + '</div>', false, null);
     return '<div class="sv3">' + h + '</div>';
   }
@@ -387,7 +393,7 @@
   }
 
   function load() {
-    var sc = state.scope, rpcScope = sc === 'dir' ? 'users' : sc;
+    var sc = state.scope, rpcScope = sc;
     Promise.all([R.rpc('dashboard_stats'), R.rpc('dashboard_user_stats').catch(function () { return []; }), R.rpc('dashboard_stats_scope', { p_scope: rpcScope }).catch(function () { return null; }), R.rpc('dashboard_stats_v2').catch(function () { return null; }), R.select('usage_events', 'select=user_id,kind,detail,at&at=gte.' + encodeURIComponent(new Date(Date.now() - 7 * 864e5).toISOString()) + '&order=at.desc&limit=20000').catch(function () { return []; })]).then(function (r) {
       if (sc !== state.scope) return;
       var base = Array.isArray(r[0]) ? r[0][0] : r[0], sx = r[2] && (Array.isArray(r[2]) ? r[2][0] : r[2]);
