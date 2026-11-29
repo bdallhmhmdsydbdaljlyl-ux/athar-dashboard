@@ -197,6 +197,7 @@
     (ev || []).forEach(function (x) { if (x.kind !== 'cmd') return; var d = String(x.detail || '').trim(); if (!d) return; g[d] = g[d] || { label: d, count: 0, last: 0 }; g[d].count++; var t3 = +new Date(x.at); if (t3 > g[d].last) g[d].last = t3; });
     return sortDesc(g);
   }
+  function isReal(x) { var r = String(x.detail || '').trim(); return x.kind === 'miss' && r && !NOISE.test(r); }
   function missList(ev) {
     var g = {};
     (ev || []).forEach(function (x) {
@@ -365,7 +366,7 @@
     var d = rangeData(), range = d.range, ev = d.ev, prev = d.prev;
     var users = nonOwner(state.users), total = users.length || (state.s && state.s.users_total) || 0;
     var act = activeCount(ev), actP = activeCount(prev);
-    var ms = ev.filter(function (x) { return x.kind === 'miss'; }).length, msP = prev.filter(function (x) { return x.kind === 'miss'; }).length;
+    var ms = ev.filter(isReal).length, msP = prev.filter(isReal).length;
     var newN = distinct(ev.filter(function (x) { return x.kind === 'join'; }), function (x) { return String(x.user_id); });
     var newP = distinct(prev.filter(function (x) { return x.kind === 'join'; }), function (x) { return String(x.user_id); });
     var dUsers = d.hasPrev ? delta(newN, newP, true) : { txt: 'انضم ' + newN + ' في الفترة', cls: 'sv4-na' };
@@ -450,7 +451,7 @@
   /* ---------- الطلبات غير المتاحة ---------- */
   function missBody() {
     var d = rangeData(), ev = d.ev;
-    var missN = ev.filter(function (x) { return x.kind === 'miss'; }).length;
+    var missN = ev.filter(isReal).length;
     var srchN = ev.filter(function (x) { return x.kind === 'search'; }).length;
     var denom = missN + srchN, rate = denom ? Math.round(missN / denom * 100) : null;
     var h = '';
