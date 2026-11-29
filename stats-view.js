@@ -382,6 +382,8 @@
     var chartInner = range.days === 1 ? hoursHTML(hoursArr(ev)) : lineChart(pts, { aria: 'نشاط البوت يوميًا' });
     var lastDay = pts.length ? pts[pts.length - 1].v : 0;
     h += sec(chartTitle, chartInner + '<p class="sv4-note">' + (range.days === 1 ? (peakLine(hoursArr(ev)) || 'لسه مفيش نشاط النهارده') + ' (بتوقيت القاهرة)' : 'آخر يوم: ' + lastDay + ' حدث · أعلى يوم: ' + Math.max.apply(null, [0].concat(pts.map(function (p) { return p.v; }))) + ' حدث' + (state.cover ? ' · البيانات محفوظة من ' + shortDate(dayKey(new Date(state.cover))) : '')) + '</p>', { sub: range.days === 1 ? '' : 'آخر ' + pts.length + ' يوم', wide: true });
+    var ml = missList(ev);
+    if (ml.length) h += sec('بيدوّر على إيه ومالقاهوش', topRest(ml, { id: 'miss-ov' }), { gold: true, lead: 'طلبات الناس اللي ملقوهاش. كل ما تتكرر هتطلع فوق.' });
     /* قوايم النظرة العامة */
     h += sec('أكثر الأقسام استخدامًا', topRest(sectionList(ev), { id: 'sections' }), { lead: 'اختيارات الناس من قوايم البوت.' });
     h += sec('أكثر المساجد المطلوبة', topRest(mosqueSearch(ev), { id: 'mosq' }), { lead: 'من كلام الناس في البحث، مش من فتح التسجيلات.' });
