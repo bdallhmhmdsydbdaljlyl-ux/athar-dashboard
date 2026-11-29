@@ -168,7 +168,7 @@
     '.sv5-need{padding:12px 0;border-top:1px solid var(--border)}.sv5-need:first-of-type{border-top:none}' +
     '.sv5-nh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sv5-nh q{quotes:none;font-size:15.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere;flex:1}' +
     '.sv5-x{font-size:12.5px;font-weight:800;color:#8A6A14;background:#F6EBD3;border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}' +
-    '.sv5-na{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '.sv5-na{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv5-na .sv5-btn:nth-child(3){grid-column:1/-1}' +
     '.sv5-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#F1EBDD;color:#4A4332}.sv5-btn.is-done{background:#E4F3EB;color:#0B6B4F}.sv5-btn:active{transform:scale(.98)}' +
     '.sv5-donehd{margin-top:10px;border-top:1.5px dashed var(--border);padding-top:6px}' +
     '.sv5-dtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;border:none;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:10px 2px;min-height:44px;cursor:pointer}' +
@@ -664,6 +664,27 @@
     return h;
   }
 
+  /* إضافة طلب كمهمة: صف جديد في dashboard_tasks (إضافة بس)، ولو فيه مهمة بنفس العنوان ما بتتكررش. */
+  function taskTitle(label) { return ('طلب مستخدم: ' + label).slice(0, 200); }
+  function taskBtn(x) {
+    var st = (state.tasked || {})[x.label];
+    if (st === 'done') return '<button type="button" class="sv5-btn" disabled>اتضافت للمهام ✓</button>';
+    if (st === 'busy') return '<button type="button" class="sv5-btn" disabled>جاري الإضافة…</button>';
+    return '<button type="button" class="sv5-btn" data-sv5-task="' + esc(x.label) + '">إضافة كمهمة' + (st === 'err' ? ' (جرّب تاني)' : '') + '</button>';
+  }
+  function addTask(label) {
+    state.tasked = state.tasked || {};
+    if (state.tasked[label] === 'busy' || state.tasked[label] === 'done' || !R || !R.insert || !R.select) return;
+    state.tasked[label] = 'busy'; state.still = true; paint();
+    var title = taskTitle(label);
+    R.select('dashboard_tasks', 'select=id&title=eq.' + encodeURIComponent(title) + '&limit=1').then(function (rows) {
+      if (rows && rows.length) return rows;
+      return R.insert('dashboard_tasks', { title: title, type: 'idea', priority: 'medium', status: 'pending', notes: 'من احتياجات المستخدمين في صفحة الإحصائيات.' });
+    }).then(function () {
+      state.tasked[label] = 'done'; state.still = true; paint();
+      if (window.AtharSync && window.AtharSync.refresh) { try { window.AtharSync.refresh(true); } catch (e) { /* ignore */ } }
+    }, function () { state.tasked[label] = 'err'; state.still = true; paint(); });
+  }
   /* ---------- v5: احتياجات المستخدمين ---------- */
   function needsBody() {
     var ev = rangeData().ev, h = '';
@@ -678,14 +699,14 @@
       var k = reqKey(x.label);
       return '<div class="sv5-need"><div class="sv5-nh"><span class="sv5-x">×' + x.count + '</span><q>' + esc(x.label) + '</q></div>' +
         '<div class="sv5-na"><button type="button" class="sv5-btn is-done" data-sv5-done="' + esc(k) + '">' + IC.check.replace('width="22" height="22"', 'width="18" height="18"') + 'تم التنفيذ</button>' +
-        '<button type="button" class="sv5-btn" data-sv5-copy="' + esc(x.label) + '">' + IC.copy.replace('width="22" height="22"', 'width="18" height="18"') + 'نسخ</button></div></div>';
+        '<button type="button" class="sv5-btn" data-sv5-copy="' + esc(x.label) + '">' + IC.copy.replace('width="22" height="22"', 'width="18" height="18"') + 'نسخ</button>' + taskBtn(x) + '</div></div>';
     }).join('') || naBox('مفيش طلبات مفتوحة', 'أي حاجة الناس بتدوّر عليها ومش لاقياها هتظهر هنا.');
     if (todo.length > 5) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="needs:all" aria-expanded="' + open + '">' + (open ? 'اطويها' : 'عرض الكل (' + todo.length + ')') + '<span class="sv4-chev2' + (open ? ' is-up' : '') + '"></span></button>';
     var dopen = !!OPEN['needs:done'];
     inner += '<div class="sv5-donehd"><button type="button" class="sv5-dtoggle" data-sv5-more="needs:done" aria-expanded="' + dopen + '"><span>تم إنجازه (' + doneItems.length + ')</span><i class="sv4-chev2' + (dopen ? ' is-up' : '') + '"></i></button>' +
       (dopen ? doneItems.map(function (x) { return '<div class="sv5-dn"><span>' + esc(x.label) + '</span><b>×' + x.count + '</b><button type="button" class="sv5-undo" data-sv5-undo="' + esc(reqKey(x.label)) + '">رجّعه</button></div>'; }).join('') || '<p class="sv4-note">لسه مفيش حاجة اتعلّمت منفذة.</p>' : '') + '</div>';
     h += card('', 'ماذا يكتب الناس؟', 'طلبات بحثوا عنها ومالقوهاش، مرتبة بالأكثر تكرارًا', inner);
-    h += '<p class="sv4-note" style="margin:0;text-align:center">التحيات والأدعية مش محسوبة هنا. «تم التنفيذ» بيتحفظ في قاعدة البيانات وبيظهر على كل أجهزتك.</p>';
+    h += '<p class="sv4-note" style="margin:0;text-align:center">التحيات والأدعية مش محسوبة هنا. «إضافة كمهمة» بتضيف مهمة جديدة في قايمة المهام. «تم التنفيذ» بيتحفظ في قاعدة البيانات وبيظهر على كل أجهزتك.</p>';
     return h;
   }
 
@@ -857,6 +878,7 @@
     if (v) { var nv = v.getAttribute('data-sv5-view'); if (nv !== state.view) { state.view = nv; state.q = ''; state.still = false; paint(); window.scrollTo(0, 0); } return; }
     var d = t.closest('[data-sv5-done]'); if (d) { setDone(d.getAttribute('data-sv5-done'), true); return; }
     var u = t.closest('[data-sv5-undo]'); if (u) { setDone(u.getAttribute('data-sv5-undo'), false); return; }
+    var tk = t.closest('[data-sv5-task]'); if (tk) { addTask(tk.getAttribute('data-sv5-task')); return; }
     var c = t.closest('[data-sv5-copy]'); if (c) { copyText(c.getAttribute('data-sv5-copy')); return; }
     var f = t.closest('[data-sv5-filter]'); if (f) { state.msgf = f.getAttribute('data-sv5-filter'); state.still = true; paint(); }
   });
