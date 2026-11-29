@@ -290,9 +290,11 @@
   }
 
   function body() {
-    var v = state.v || {}, e = evStats(state.ev), s = state.s || {};
+    var ownScope = state.scope === 'owner';
+    var evAll = state.ev || [], ev = ownScope ? evAll.filter(function (x) { return String(x.user_id) === OWNER_ID; }) : evAll;
+    var v = state.v || {}, e = evStats(ev), s = state.s || {};
     var total = (state.users && state.users.length) || s.users_total || 0;
-    var hc = heroCounts(state.ev);
+    var hc = heroCounts(ev);
     var chip = hc.today > hc.ySame ? '▲ ' + (hc.today - hc.ySame) + ' عن إمبارح' : hc.today < hc.ySame ? '▼ ' + (hc.ySame - hc.today) + ' عن إمبارح' : 'زي إمبارح';
     sec.i = 0;
     var h = '';
@@ -305,6 +307,27 @@
     }
     /* البطل */
     if (state.scope === 'dir') { h += sec('dir', 'دليل المستخدمين', dirList(), false, null); return '<div class="sv3">' + h + '</div>'; }
+    if (ownScope) {
+      var cf = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
+      var todayK = cf.format(new Date()), wkAgo = Date.now() - 7 * 864e5;
+      var todayN = 0, weekN = 0;
+      evAll.forEach(function (x) {
+        if (String(x.user_id) !== OWNER_ID) return;
+        if (cf.format(new Date(x.at)) === todayK) todayN++;
+        if (new Date(x.at).getTime() >= wkAgo) weekN++;
+      });
+      h += '<section class="sv3-hero sv3-in" style="--i:0">' +
+        '<svg class="sv3-star" style="inset-inline-start:14px;top:14px" width="26" height="26" viewBox="0 0 24 24" fill="#E7CE7E" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>' +
+        '<small>استخدمت البوت النهارده</small><b data-sv3-count="' + todayN + '">' + todayN + '</b>' +
+        '<span class="sv3-chip">مرة</span>' +
+        '<em>آخر 7 أيام: ' + weekN + ' مرة</em></section>';
+      h += '<div class="sv3-grid sv3-in" style="--i:1">' +
+        '<div class="sv3-mini"><span>مرات النهارده</span><b>' + todayN + '</b></div>' +
+        '<div class="sv3-mini"><span>مرات آخر 7 أيام</span><b>' + weekN + '</b></div></div>';
+      h += sec('use', 'بيدوس على إيه', topRest(mergedUsage(v), false, 'use'));
+      h += sec('miss', 'بيدوّر على إيه ومالقاهوش', topRest(e.miss, false, 'miss') + '<p class="sv3-note">من غير التحيات والأدعية وتجارب المشرف.</p>', true);
+      return '<div class="sv3">' + h + '</div>';
+    }
     h += '<section class="sv3-hero sv3-in" style="--i:0">' +
       '<svg class="sv3-star" style="inset-inline-start:14px;top:14px" width="26" height="26" viewBox="0 0 24 24" fill="#E7CE7E" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>' +
       '<svg class="sv3-star" style="inset-inline-end:20px;bottom:18px" width="16" height="16" viewBox="0 0 24 24" fill="#E7CE7E" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>' +
@@ -319,9 +342,9 @@
     var use = mergedUsage(v);
     h += sec('use', 'بيدوسوا على إيه', topRest(use, false, 'use'), false, listDot('use', use));
     h += sec('miss', 'بيدوّروا على إيه ومالقوهوش', topRest(e.miss, false, 'miss') + '<p class="sv3-note">من غير التحيات والأدعية وتجارب المشرف.</p>', true, listDot('miss', e.miss));
-    var ms = mosqueSearch(state.ev);
+    var ms = mosqueSearch(ev);
     h += sec('mosq', 'أكتر مسجد الناس بتدوّر عليه', topRest(ms, false, 'mosq') + '<p class="sv3-note">من كلام الناس في البحث نفسه، مش من فتح التسجيلات.</p>', false, listDot('mosq', ms));
-    var w = wroteList(state.ev);
+    var w = wroteList(ev);
     h += sec('wrote', 'كتبوا إيه',
       '<div class="sv3-grid" style="margin-bottom:10px">' +
       '<div class="sv3-mini" style="background:var(--gold-soft,#FBF6E9)"><span>واحد كتب للبوت</span><b>' + w.people + '</b></div>' +
