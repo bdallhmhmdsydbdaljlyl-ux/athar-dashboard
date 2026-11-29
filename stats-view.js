@@ -223,8 +223,7 @@
     var o2 = (state.v2 && state.v2.overview) || o;
     var total = Math.max(o2.users_total || 0, o.users_total || 0, users.length || 0);
     h += '<div class="sv-kpis">' + kpiN('في البوت', total, 'كل اللي مسجلين', true) + kpiN('دخلوا النهارده', o2.active_today || 0, 'فتحوا البوت النهارده') + '</div>';
-    var ret = o2.returning_users || 0, oneDay = Math.max(0, total - ret);
-    h += '<p class="sv-lead">أغلب اللي جرّبوا استخدموه يوم واحد بس (' + oneDay + ' من ' + total + ')، و' + ret + ' بس رجعوا في يوم تاني.</p>';
+
     h += '<div class="sv-kpis">' + kpiN('كام ضغطة ضغطوها', e.taps, 'آخر أسبوع', true) + kpiN('كام بحث عملوه', e.searches, 'آخر أسبوع') + '</div>';
     h += '<div class="sv-kpis" style="grid-template-columns:1fr;margin-top:16px">' + kpiN('كام واحد رجع أكتر من مرة في نفس اليوم', e.backSameDay, 'من ' + total + ' مسجل') + '</div>';
     if (e.miss.length) h += det('miss', 'chart', 'كلمات دوّرت عليها ومالقتهاش', e.miss.length, barList(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
