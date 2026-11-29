@@ -153,6 +153,7 @@
     '.sv5-tab[aria-selected="true"]{color:#0F7558;border-bottom-color:#0F7558}' +
     '.sv5-kpis .sv5-kpi{position:relative;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;min-height:118px}' +
     '.sv5-ico{width:44px;height:44px;border-radius:14px;background:#EAF7F1;color:#0F7558;display:flex;align-items:center;justify-content:center}' +
+    '.sv5-kpi.is-tap{cursor:pointer}.sv5-kpi.is-tap:focus-visible{outline:2px solid var(--brand,#0F7A5A);outline-offset:2px}.sv5-tapi{font-style:normal;font-size:12px;color:var(--brand,#0F7A5A);font-weight:600}' +
     '.sv5-kpi.is-gold .sv5-ico{background:#F6EBD3;color:#A97F1F}' +
     '.sv5-kpi b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--text)}' +
     '.sv5-kpi small{font-size:13px;color:var(--muted);line-height:1.4}' +
@@ -594,8 +595,8 @@
   function card(icon, title, sub, inner) {
     return '<section class="sv4-sec sv5-card sv4-in" style="--i:' + (sec.i = (sec.i || 0) + 1) + '"><h3>' + (icon ? '<span class="sv5-hi">' + icon + '</span>' : '') + title + '</h3>' + (sub ? '<p class="sv4-sub">' + sub + '</p>' : '') + inner + '</section>';
   }
-  function tile(icon, label, val, note, gold) {
-    return '<div class="sv5-kpi' + (gold ? ' is-gold' : '') + '"><span class="sv5-ico">' + icon + '</span><b>' + val + '</b><small>' + esc(label) + (note ? ' · ' + esc(note) : '') + '</small></div>';
+  function tile(icon, label, val, note, gold, tap) {
+    return '<div class="sv5-kpi' + (gold ? ' is-gold' : '') + (tap ? ' is-tap' : '') + '"' + (tap ? ' role="button" tabindex="0" data-sv5-more="' + tap + '" aria-expanded="' + !!OPEN[tap] + '"' : '') + '><span class="sv5-ico">' + icon + '</span><b>' + val + '</b><small>' + esc(label) + (note ? ' · ' + esc(note) : '') + '</small>' + (tap ? '<i class="sv5-tapi">' + (OPEN[tap] ? 'اقفل القايمة' : 'اضغط للأسماء') + '</i>' : '') + '</div>';
   }
 
   /* ---------- v5: الخلاصة ---------- */
@@ -609,9 +610,15 @@
     var left = users.filter(function (u) { return u.status === 'left'; }).length;
     var h = '<div class="sv4-kpis sv5-kpis sv4-in" style="--i:0">' +
       tile(IC.users, 'إجمالي المستخدمين', total) +
-      tile(IC.pulse, 'نشطون النهارده', activeToday) +
+      tile(IC.pulse, 'نشطون النهارده', activeToday, '', false, 'active:today') +
       tile(IC.again, 'رجعوا أكتر من يوم', returned) +
       tile(IC.power, 'وقفوا البوت', left, left ? '' : 'مفيش حد وقف لحد دلوقتي', true) + '</div>';
+    if (OPEN['active:today']) {
+      var tm = {}; todayEv.forEach(function (x) { if (!ACTIVE_KINDS[x.kind]) return; var id = String(x.user_id), t = +new Date(x.at); var o = tm[id] || (tm[id] = { n: 0, last: 0 }); o.n++; if (t > o.last) o.last = t; });
+      var an = users.filter(function (u) { return tm[String(u.user_id)]; }).map(function (u) { var o = tm[String(u.user_id)]; return { u: u, n: o.n, last: o.last }; }).sort(function (a, b) { return b.last - a.last; });
+      var arows = an.map(function (r) { return '<div class="sv4-u"><span class="sv4-av">' + esc(initial(r.u)) + '</span><div><b>' + nameHTML(r.u) + '</b><small>آخر نشاط ' + ago(new Date(r.last).toISOString()) + '</small></div><em>' + r.n + '<small> حدث</small></em></div>'; }).join('');
+      h += card('', 'نشطون النهارده', an.length ? an.length + ' مستخدم · الأسماء دي ليك بس' : '', arows || emptyBox());
+    }
     /* الأحداث اليومية: آخر 14 يوم (الأحدث على اليمين) */
     var all = nonOwner(state.ev), tk = dayKey(new Date()), covK = state.cover ? dayKey(new Date(state.cover)) : null;
     var by = {}; all.forEach(function (x) { var k = dayKey(new Date(x.at)); by[k] = (by[k] || 0) + 1; });
@@ -786,6 +793,7 @@
     return '<section><div id="sv-host"></div></section>';
   };
 
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('is-tap')) { e.preventDefault(); e.target.click(); } });
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
