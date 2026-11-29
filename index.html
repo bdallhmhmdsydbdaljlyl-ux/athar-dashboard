@@ -166,6 +166,21 @@ html.nolock,html.nolock body{overflow:hidden}
 .qt{flex:1;min-width:0}.qt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt small{font-size:10.5px;color:#7E8A84;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qh{touch-action:none;color:#7E8A84;font-size:18px;padding:8px 6px;letter-spacing:-3px;cursor:grab}.qx{border:0;background:none;color:#B4452F;font-size:15px;width:32px;height:32px}
 .qe{text-align:center;color:#7E8A84;padding:22px 0;font-size:13px}.qnote{font-size:11.5px;color:#7E8A84;margin-top:8px}
+
+/* player v2.1 */
+.fic{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#F2FAF6,#E9F4EF 60%,#DCEFE6);box-shadow:inset 0 0 0 7px #0F75580a,0 0 0 20px #F7F4EC,0 0 0 21px #0F75580f;margin:22px auto 24px}
+.fic svg{width:46px;height:46px}
+.fic svg circle{fill:transparent}
+#fp #sk::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(to left,#E9C979 var(--p,0%),#ffffff33 var(--p,0%))}
+#fp #sk::-webkit-slider-thumb{width:18px;height:18px;margin-top:-5px;border:0;background:#F7F4EC;box-shadow:0 0 0 5px #E9C97966}
+#fp #sk::-moz-range-track{height:8px;background:#ffffff33}#fp #sk::-moz-range-progress{height:8px}
+.ftools{gap:4px;padding-top:16px}
+.tb{background:none;padding:0;gap:6px;font:600 9.5px/1.3 Cairo,sans-serif;color:#ffffffcc;white-space:nowrap}
+.tb i{width:48px;height:44px;border-radius:14px;background:#ffffff1a;display:flex;align-items:center;justify-content:center}
+.tb b{color:inherit;font-weight:600}
+.tb.act{background:none;outline:0;color:#E9C979}.tb.act i{background:#E9C97933;box-shadow:inset 0 0 0 1.5px #E9C979}
+.tb .tbg{top:-6px;inset-inline-start:calc(50% - 34px)}
+.tb{align-items:center}
 </style></head><body>
 <header class="top"><h1>أثر الشيخ محمد عبد الجليل</h1><button class="acc" id="acc">دخول</button></header>
 <main>
@@ -195,7 +210,7 @@ html.nolock,html.nolock body{overflow:hidden}
 <div class="fcard"><div class="fic" id="fic"></div><div class="wv" id="wv"></div><h2 id="fbn"></h2><div class="fmq"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span id="fbm"></span></div><div class="fch" id="fch"></div></div>
 <div class="fprog"><input type="range" id="sk" min="0" max="1000" value="0" aria-label="موضع التشغيل"><div class="ftm"><span><b id="t1">0:00</b> / <span id="t2">0:00</span></span><span id="trem"></span></div></div>
 <div class="fctl"><button class="cb" id="bk" aria-label="تأخير 15 ثانية"></button><button class="cplay" id="fpp" aria-label="تشغيل/إيقاف"></button><button class="cb" id="fw" aria-label="تقديم 15 ثانية"></button><button class="cnx" id="nxb" aria-label="التالي"></button></div>
-<div class="ftools"><button class="tb" id="sp"><i></i><span>السرعة<br><b id="spl">1x</b></span></button><button class="tb" id="sl"><i></i><span>مؤقت<br><b id="slt">النوم</b></span></button><button class="tb" id="qbtn"><i></i><span>قائمة<br><b id="qbl">الانتظار</b></span><em class="tbg" id="qbg" hidden></em></button><button class="tb" id="sh"><i></i><span>مشاركة<br>الدقيقة</span></button><button class="tb" id="dl"><i></i><span>تحميل<br>MP3</span></button></div></div>
+<div class="ftools"><button class="tb" id="sp" aria-label="السرعة"><i></i><span>السرعة <b id="spl">1x</b></span></button><button class="tb" id="sl" aria-label="مؤقت النوم"><i></i><span>مؤقت <b id="slt">النوم</b></span></button><button class="tb" id="qbtn" aria-label="قائمة الانتظار"><i></i><span>الانتظار</span><em class="tbg" id="qbg" hidden></em></button><button class="tb" id="sh" aria-label="مشاركة الدقيقة"><i></i><span>مشاركة</span></button><button class="tb" id="dl" aria-label="تحميل MP3"><i></i><span>تحميل</span></button></div></div>
 <audio id="au" preload="none"></audio>
 <nav class="nav" id="nav"></nav>
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>

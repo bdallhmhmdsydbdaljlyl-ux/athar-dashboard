@@ -142,7 +142,7 @@ var endDone=false;function next(){if(queue.length){var a=queue.shift();drawQ();r
 function qSave(){try{localStorage.setItem("queue",JSON.stringify(queue.map(function(x){return x.id})))}catch(e){}}
 function qLoad(){var ids=jget("queue")||[];queue=ids.map(function(i){return byId[i]}).filter(Boolean);qBadge()}
 function addQ(a){if(cur&&cur.id===a.id)return toast("ده المقطع الشغال حاليًا");if(queue.some(function(x){return x.id===a.id}))return toast("موجود في قائمة الانتظار");queue.unshift(a);qSave();drawQ();toast("هيشتغل بعد المقطع الحالي ("+AR(queue.length)+" منتظر)")}
-function qBadge(){var n=queue.length,b=$("qbd");b.hidden=!n;b.innerHTML=IC.qi+"<b>"+AR(n)+"</b>";var g=$("qbg");g.hidden=!n;g.textContent=AR(n);$("qbl").textContent=n?"الانتظار":"فاضية";$("qbtn").classList.toggle("act",!!n)}
+function qBadge(){var n=queue.length,b=$("qbd");b.hidden=!n;b.innerHTML=IC.qi+"<b>"+AR(n)+"</b>";var g=$("qbg");g.hidden=!n;g.textContent=AR(n);$("qbtn").classList.toggle("act",!!n)}
 function drawQ(){qBadge();qSave();if(qSheet)renderQ()}
 var qSheet=null;
 function renderQ(){var p=qSheet;if(!p)return;var l=p.querySelector(".ql");l.innerHTML="";p.querySelector(".qn").textContent=AR(queue.length);if(cur){var d=document.createElement("div");d.className="qr now";d.innerHTML='<span class="qic"></span><div class="qt"><b></b><small></small></div><em>بيشتغل الآن</em>';d.querySelector(".qic").innerHTML=(ICON[cur.section]||"").replace(/width="38" height="38"/,'width="30" height="30"');d.querySelector("b").textContent=cur.t;d.querySelector("small").textContent=[cur.mosque,cur.duration_s?fmt(cur.duration_s):""].filter(Boolean).join(" · ");l.appendChild(d)}
