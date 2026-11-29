@@ -33,7 +33,8 @@ export function mount(container, api = {}) {
     rows: [],
     query: '',
     open: '',        // مفتاح المسجد المفتوح
-    loadedAt: ''
+    loadedAt: '',
+    links: {}
   };
 
   async function load() {
@@ -50,6 +51,11 @@ export function mount(container, api = {}) {
     try {
       const rows = await remote().select(CATALOG, 'select=*&order=recorded_on.desc&limit=2000');
       st.rows = (Array.isArray(rows) ? rows : []).filter((r) => r && (r.mosque || r.title));
+      try {
+        const ls = await remote().select('mosque_links', 'select=mosque,maps_url&limit=500');
+        st.links = {};
+        (Array.isArray(ls) ? ls : []).forEach((l) => { st.links[l.mosque] = l.maps_url; });
+      } catch (e) { st.links = {}; }
       st.loadedAt = new Date().toISOString();
       st.loading = false;
     } catch (err) {
@@ -150,7 +156,7 @@ export function mount(container, api = {}) {
         </span>
         <span class="bb-chev">${icon('chevron-down')}</span>
       </button>
-      ${expanded ? `<div class="bb-sub">${items.map(recordingRow).join('')}</div>` : ''}
+      ${expanded ? `<div class="bb-sub"><div style="padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tiny muted">رابط الموقع على خرائط جوجل (اختياري)</span><input class="input" type="url" dir="ltr" data-el="maplink" data-name="${esc(g.name)}" value="${esc(st.links[g.name] || '')}" placeholder="https://maps.app.goo.gl/..." style="flex:1 1 220px"><button class="btn btn--sm" type="button" data-act="savemap" data-name="${esc(g.name)}">حفظ</button></div>${items.map(recordingRow).join('')}</div>` : ''}
     </div>`;
   }
 
@@ -211,6 +217,25 @@ export function mount(container, api = {}) {
     const name = act.getAttribute('data-act');
     if (name === 'reload') { load(); return; }
     if (name === 'clear') { st.query = ''; refreshBody(); return; }
+    if (name === 'savemap') {
+      const nm0 = act.getAttribute('data-name');
+      const inp = [...host.querySelectorAll('[data-el="maplink"]')].find((x) => x.getAttribute('data-name') === nm0);
+      const v = inp ? inp.value.trim() : '';
+      const done = (msg) => { try { toast(msg); } catch (e) { alert(msg); } };
+      (async () => {
+        try {
+          if (!v) {
+            await remote().remove('mosque_links', 'mosque=eq.' + encodeURIComponent(nm0));
+            delete st.links[nm0]; done('اتشال الرابط'); return;
+          }
+          if (!/^https:\/\/(www\.google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+)/i.test(v)) { done('لازم رابط خرائط جوجل (https)'); return; }
+          if (st.links[nm0]) await remote().update('mosque_links', 'mosque=eq.' + encodeURIComponent(nm0), { maps_url: v });
+          else await remote().insert('mosque_links', { mosque: nm0, maps_url: v });
+          st.links[nm0] = v; done('اتحفظ');
+        } catch (e) { done('تعذّر الحفظ'); }
+      })();
+      return;
+    }
     if (name === 'toggle') {
       const key = act.getAttribute('data-key');
       st.open = st.open === key ? '' : key;
