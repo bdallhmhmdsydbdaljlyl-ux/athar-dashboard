@@ -135,6 +135,7 @@
     '.sv4-err p{margin:0 0 4px;color:#B3261E;font-weight:700;font-size:14px}' +
     '.sv4-err small{display:block;color:#B3261E;opacity:.8;margin-bottom:10px}' +
     '.sv4-retry{border:none;cursor:pointer;padding:9px 22px;border-radius:99px;background:#B3261E;color:#fff;font-weight:700;font-size:13px}' +
+    '.sv4-chart,.sv4-tipwrap{position:relative}.sv4-hit{cursor:pointer;-webkit-tap-highlight-color:transparent}.sv4-hr[data-sv4-tip]{cursor:pointer}.sv4-tip{position:absolute;z-index:5;pointer-events:none;background:#12372B;color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2);direction:rtl}.sv4-tip b{display:block;font-size:15px}.sv4-still *{animation:none!important;transition:none!important}' +
     '@media (min-width:900px){.sv4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1180px;margin:0 auto}' + '.sv4-head,.sv4-tabs,.sv4-chips,.sv4-kpis,.sv4>p{grid-column:1/-1}' + '.sv4-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}' + '.sv4-sec.is-wide{grid-column:1/-1}' + '.sv4-head h2{font-size:34px}}' +'[data-theme="dark"] .sv4-sec h3{color:#8FD8BE}' +
     '[data-theme="dark"] .sv4-kpi b,[data-theme="dark"] .sv4-row>span,[data-theme="dark"] .sv4-u b,[data-theme="dark"] .sv4-quote q,[data-theme="dark"] .sv4-hrow{color:#EDE9DE}' +
     '[data-theme="dark"] .sv4-row>i{background:#2A2A26}[data-theme="dark"] .sv4-av{background:#14342A;color:#8FD8BE}' +
@@ -304,7 +305,7 @@
     var id = 'svg4g' + (++CH);
     var dots = points.map(function (p, i) {
       var last = i === n - 1;
-      return '<circle cx="' + xs[i].toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="' + (last ? 4 : 3) + '" fill="' + (last ? '#C79A2B' : '#fff') + '" stroke="#17795B" stroke-width="2"><title>' + esc(p.label) + ': ' + p.v + '</title></circle>';
+      return '<circle cx="' + xs[i].toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="' + (last ? 4 : 3) + '" fill="' + (last ? '#C79A2B' : '#fff') + '" stroke="#17795B" stroke-width="2"></circle><circle class="sv4-hit" data-sv4-tip="' + esc((p.label || p.l || '') + '|' + p.v) + '" cx="' + xs[i].toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="13" fill="transparent"/>';
     }).join('');
     return '<div class="sv4-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.aria || 'رسم خطي') + '">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17795B" stop-opacity=".18"/><stop offset="1" stop-color="#17795B" stop-opacity="0"/></linearGradient></defs>' +
@@ -318,12 +319,12 @@
     var by = {};
     ev.forEach(function (x) { var t = new Date(x.at).getTime(); if (t < range.start || t > range.end) return; var d = dayKey(new Date(x.at)); by[d] = (by[d] || 0) + 1; });
     var multi = keys.length > 7;
-    return keys.map(function (key, i) { return { key: key, v: by[key] || 0, l: multi ? (i % 2 ? '' : shortDate(key)) : wdOf(key) }; });
+    return keys.map(function (key, i) { return { key: key, label: wdOf(key) + ' ' + shortDate(key), v: by[key] || 0, l: multi ? (i % 2 ? '' : shortDate(key)) : wdOf(key) }; });
   }
   function hoursHTML(h) {
     var mx = Math.max.apply(null, [1].concat(h)), s = '';
-    for (var i = 0; i < 24; i++) { var n = h[i] || 0; s += '<div class="sv4-hr' + (n > 0 && n >= mx * 0.6 ? ' is-peak' : '') + '" title="' + hour12(i) + ' = ' + n + '"><i style="height:' + Math.max(3, Math.round(n / mx * 62)) + 'px"></i><span>' + ([0, 6, 12, 18, 23].indexOf(i) >= 0 ? i : '') + '</span></div>'; }
-    return '<div class="sv4-hrs">' + s + '</div>';
+    for (var i = 0; i < 24; i++) { var n = h[i] || 0; s += '<div class="sv4-hr' + (n > 0 && n >= mx * 0.6 ? ' is-peak' : '') + '" data-sv4-tip="' + hour12(i) + '|' + n + '"><i style="height:' + Math.max(3, Math.round(n / mx * 62)) + 'px"></i><span>' + ([0, 6, 12, 18, 23].indexOf(i) >= 0 ? i : '') + '</span></div>'; }
+    return '<div class="sv4-tipwrap"><div class="sv4-hrs">' + s + '</div></div>';
   }
   function trimPts(pts) { var covK = state.cover ? dayKey(new Date(state.cover)) : null; if (!covK) return pts; var f = pts.filter(function (p) { return p.key >= covK; }); return (f.length && f.length < pts.length) ? f : pts; }
   function naPanel() {
@@ -384,7 +385,6 @@
     /* قوايم النظرة العامة */
     h += sec('أكثر الأقسام استخدامًا', topRest(sectionList(ev), { id: 'sections' }), { lead: 'اختيارات الناس من قوايم البوت.' });
     h += sec('أكثر المساجد المطلوبة', topRest(mosqueSearch(ev), { id: 'mosq' }), { lead: 'من كلام الناس في البحث، مش من فتح التسجيلات.' });
-    h += sec('مساجد بلا تسجيلات', naBox('غير متاح حاليًا', 'البوت مش بيربط البحث بوجود تسجيل للمسجد، فمفيش رقم حقيقي نعرضه هنا.'), { gold: true });
     var tl = typedList(ev);
     h += sec('أحدث الملاحظات', tl.items.length ? topRest(tl.items.slice(0, 40).map(function (x) { return { label: x.label, at: x.at }; }), { id: 'notes', quote: true }) : emptyBox(), { sub: tl.total + ' رسالة' });
     return h;
@@ -440,7 +440,6 @@
     h += sec('أكثر الأوامر', topRest(cmdList(ev), { id: 'cmds' }), { lead: 'أوامر كتبها الناس بنفسهم في الشات.' });
     h += sec('أكثر القوائم طلبًا', topRest(sectionList(ev), { id: 'lists' }), { lead: 'اللي الناس بتختاره من القوايم.' });
     h += sec('أكثر المساجد بحثًا', topRest(mosqueSearch(ev), { id: 'mosq2' }), { lead: 'من نص البحث نفسه.' });
-    h += sec('أكثر الشيوخ طلبًا', naBox('غير متاح حاليًا', 'البوت لشيخ واحد، فمفيش مقارنة بين شيوخ تتسجل.'), {});
     var pts = trimPts(dailyPoints(ev, range));
     h += sec('الطلبات يوميًا', range.days === 1 ? hoursHTML(hoursArr(ev)) : lineChart(pts, { aria: 'الطلبات يوميًا' }) + '<p class="sv4-note">إجمالي ' + ev.length + ' تفاعل في ' + esc(periodLabel()) + '.</p>');
     return h;
@@ -455,7 +454,6 @@
     var h = '';
     h += '<div class="sv4-kpis sv4-in" style="--i:0">' + kpi('بحث بلا نتيجة', missN, 'مرة') + kpi('نسبة من كل بحث', rate == null ? '—' : rate + '٪', denom + ' بحث') + '</div>';
     h += sec('بيدوّر على إيه ومالقاهوش', topRest(missList(ev), { id: 'miss' }), { gold: true, lead: 'من غير التحيات والأدعية وتجارب المشرف.' });
-    h += sec('مساجد بلا تسجيلات', naBox('غير متاح حاليًا', 'محتاجين ربط بين البحث والتسجيلات عشان نعرف المسجد اللي اتطلب ومفيش له تسجيل.'), { gold: true });
     h += '<p class="sv4-note" style="text-align:center">الرقم ده بيجمع حاجتين: بحث مالوش نتيجة، وحاجة البوت مش لاقي لها تسجيل. التفريق بينهم محتاج تغيير في تسجيل البوت نفسه.</p>';
     return h;
   }
@@ -535,7 +533,7 @@
     else if (state.tab === 'health') inner = healthBody();
     else if (state.tab === 'me') inner = meBody();
     else inner = overviewBody();
-    return '<div class="sv4">' + headHTML() + tabsHTML() + chipsHTML() + inner + '</div>';
+    return '<div class="sv4' + (state.still ? ' sv4-still' : '') + '">' + headHTML() + tabsHTML() + chipsHTML() + inner + '</div>';
   }
 
   function skeleton() {
@@ -554,6 +552,7 @@
     else { host.innerHTML = (state.err ? errBox() : '') + body(); grow(); var st = host.querySelector('.sv4-tab[aria-selected="true"]'); if (st) { var tb = st.parentNode; tb.scrollLeft = st.offsetLeft - (tb.clientWidth - st.offsetWidth) / 2; } }
   }
   function grow() {
+    if (state.still) { document.querySelectorAll('.sv4-row i b[data-w]').forEach(function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); document.querySelectorAll('.sv4-hr i').forEach(function (b) { b.style.transform = 'scaleY(1)'; }); return; }
     requestAnimationFrame(function () {
       document.querySelectorAll('.sv4-row i b[data-w]').forEach(function (b, i) { setTimeout(function () { b.style.width = b.getAttribute('data-w') + '%'; }, i * 35); });
       document.querySelectorAll('.sv4-hr i').forEach(function (b, i) { setTimeout(function () { b.style.transform = 'scaleY(1)'; }, i * 22); });
@@ -592,14 +591,26 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('[data-sv4-retry]')) { state.err = ''; state.s = null; paint(); load(); return; }
+    var tp = t.closest('[data-sv4-tip]');
+    document.querySelectorAll('.sv4-tip').forEach(function (n) { n.remove(); });
+    if (tp) {
+      var wrap = tp.closest('.sv4-chart,.sv4-tipwrap'), parts = tp.getAttribute('data-sv4-tip').split('|');
+      if (wrap) {
+        var tip = document.createElement('div'); tip.className = 'sv4-tip'; tip.innerHTML = '<span>' + esc(parts[0]) + '</span><b>' + esc(parts[1]) + '</b>'; wrap.appendChild(tip);
+        var wr = wrap.getBoundingClientRect(), r = tp.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+        var cx = r.left + r.width / 2 - wr.left, left = Math.max(0, Math.min(wr.width - tw, cx - tw / 2)), top = Math.max(0, r.top - wr.top - th - 4);
+        tip.style.left = left + 'px'; tip.style.top = top + 'px';
+      }
+      return;
+    }
     var mb = t.closest('[data-sv4-more]');
-    if (mb) { var id = mb.getAttribute('data-sv4-more'); OPEN[id] = !OPEN[id]; var y = window.scrollY; paint(); window.scrollTo(0, y); return; }
+    if (mb) { var id = mb.getAttribute('data-sv4-more'); OPEN[id] = !OPEN[id]; var y = window.scrollY; state.still = true; paint(); window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return; }
     var rb = t.closest('[data-sv4-row]');
     if (rb) { var rk = rb.getAttribute('data-sv4-row'), rd = document.getElementById('rd-' + rk); if (rd) { var on = rd.hasAttribute('hidden'); if (on) rd.removeAttribute('hidden'); else rd.setAttribute('hidden', ''); rb.setAttribute('aria-expanded', on ? 'true' : 'false'); } return; }
     var tb = t.closest('[data-sv4-tab]');
-    if (tb) { var v = tb.getAttribute('data-sv4-tab'); if (v !== state.tab) { state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
+    if (tb) { var v = tb.getAttribute('data-sv4-tab'); if (v !== state.tab) { state.still = false; state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
     var pb = t.closest('[data-sv4-period]');
-    if (pb) { var p = pb.getAttribute('data-sv4-period'); if (p !== state.period) { state.period = p; state.q = ''; paint(); } return; }
+    if (pb) { var p = pb.getAttribute('data-sv4-period'); if (p !== state.period) { state.still = false; state.period = p; state.q = ''; paint(); } return; }
     var gb = t.closest('[data-sv4-go]');
     if (gb) { var g = gb.getAttribute('data-sv4-go'); if (g && g !== state.tab) { state.tab = g; state.q = ''; paint(); window.scrollTo(0, 0); } }
   });
