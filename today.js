@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = window.AtharRemote; if (!R) return;
-  var data = { next: null, beat: '', beatFresh: false, rem: null, cd: undefined }, host = null, tick = 0, lastFetch = 0;
+  var data = { next: null, beat: '', beatFresh: false, rem: null, cd: undefined, act: undefined }, host = null, tick = 0, lastFetch = 0;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -19,6 +19,11 @@
     lastFetch = Date.now();
     R.select('schedule', 'select=entries&id=eq.1').then(function (r) { data.next = pickNext(r && r[0] && r[0].entries); paint(); }, function () {});
     R.select('bot_heartbeat', 'select=beat_at&id=eq.1').then(function (r) { data.beat = r && r[0] ? r[0].beat_at : ''; data.beatFresh = true; paint(); }, function () { data.beatFresh = true; paint(); });
+    R.select('usage_events', 'select=user_id,kind,at&order=at.desc&limit=1000&at=gte.' + encodeURIComponent(new Date(Date.now() - 30 * 3600000).toISOString())).then(function (r) {
+      var k = { start: 1, cmd: 1, choose: 1, open: 1, search: 1, text: 1, voice: 1, greet: 1 }, day = cairoNowKey(), f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }), m = {};
+      (r || []).forEach(function (x) { if (k[x.kind] && String(x.user_id) !== '7264874455' && f.format(new Date(x.at)) === day) m[String(x.user_id)] = 1; });
+      data.act = Object.keys(m).length; paint();
+    }, function () { data.act = null; paint(); });
     R.select('khutba_config', 'select=data&id=eq.7').then(function (r) { data.cd = r && r[0] && r[0].data ? r[0].data : null; paint(); }, function () { data.cd = null; paint(); });
     R.select('reminder_subs', 'select=mode,last_sent_at&order=updated_at.desc&limit=200').then(function (r) { data.rem = r || []; paint(); }, function () {});
   }
@@ -62,7 +67,7 @@
       '<div class="today__next"><p class="today__k">' + (e ? 'الموعد الجاي · ' + esc(wd) : 'جدول الشيخ') + '</p>' +
       '<p class="today__t">' + (e ? esc(e.kind || 'موعد') + (e.title ? ' «' + esc(e.title) + '»' : '') : 'مفيش مواعيد جاية') + '</p>' +
       '<p class="today__m">' + (e ? esc(e.mosque || '') : 'ضيف موعد من صفحة جدول الشيخ') + '</p>' + (e ? '<div class="today__cd" id="today-cd">' + cdHTML() + '</div>' : '') + '</div>' +
-      '<div class="today__row"><div class="today__c"><small>البوت</small>' + bot + '</div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
+      '<div class="today__row"><div class="today__c"><small>نشطون النهارده</small><b>' + (data.act === undefined ? '…' : data.act === null ? '—' : AR(data.act)) + '</b></div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
       '<p class="today__m" id="today-cdstat" style="margin:8px 2px 0">عدّاد الجمعة: ' + esc(cdStatus()) + '</p>' +
       '<div class="today__q"><button type="button" data-action="new-task">' + icon('plus') + 'مهمة</button><button type="button" data-action="new-video">' + icon('video') + 'فيديو</button><button type="button" data-ops="reminder">' + icon('bell') + 'تذكير</button></div>';
   }
