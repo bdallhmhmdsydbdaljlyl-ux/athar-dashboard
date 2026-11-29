@@ -52,7 +52,11 @@
     '.sv-days{display:grid;gap:6px;margin-top:12px}' +
     '.sv-day{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:var(--fs-xs);padding:7px 10px;border-radius:12px;background:var(--surface-2,#f6f2ea)}' +
     '.sv-day b{font-size:var(--fs-xs)}.sv-day small{color:var(--muted);min-width:20px;text-align:left}' +
-    '.sv-more--in{margin:8px 0 0;border:none;background:transparent}.sv-more--in>summary{padding:8px 0;font-size:var(--fs-2xs)}' +
+    '.sv-more--in{margin:6px 0 0;border:none;background:transparent;border-radius:0}.sv-more--in>summary{padding:10px 2px;font-size:var(--fs-xs);color:var(--brand-strong)}' +
+    '.sv-more--in>summary::after{content:""}' +
+    '.sv-plain{margin:2px 0 0;max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch}' +
+    '.sv-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid var(--border);font-size:var(--fs-sm)}' +
+    '.sv-row:first-child{border-top:none}.sv-row span{flex:1;min-width:0;overflow-wrap:anywhere}.sv-row b{flex:0 0 auto;color:var(--muted);font-weight:700}' +
     '.sv-sec .sv-kpis{gap:12px}' +
     '.sv-line{display:flex;gap:16px;margin:10px 0 0;font-size:var(--fs-xs);color:var(--muted)}.sv-line b{color:var(--text);font-size:var(--fs-sm);margin-inline-start:4px}' +
     '.sv-kpi__n{display:block;font-size:var(--fs-2xs);color:var(--muted);line-height:1.5;margin-top:4px;font-weight:400}' +
@@ -199,14 +203,39 @@
     return Object.keys(g).map(function (k) { return g[k]; }).sort(function (x, y) { return y.count - x.count; }).slice(0, 10);
   }
 
+  /* أكتر مسجد الناس بتدوّر عليه: من كلام البحث نفسه (نجح أو ملقاش)، مش من فتح التسجيلات */
+  var MOSQ_KEYS = [['الصابرين', 'مسجد الصابرين بالحلوس'], ['الصابر', 'مسجد الصابر بالإسماعيلية'], ['الخلفاء', 'مسجد الخلفاء الراشدين'], ['التوحيد', 'مسجد التوحيد'], ['الرحمة', 'مسجد الرحمة بالحلوس'], ['قباء', 'مسجد قباء أبو شحاتة'], ['الشعرواي', 'مسجد الشعراوي'], ['الشعراوى', 'مسجد الشعراوي'], ['الزمالطة', 'مسجد الزمالطة']];
+  function mosqueSearch(ev) {
+    var g = {};
+    (ev || []).forEach(function (x) {
+      if (x.kind !== 'search' && x.kind !== 'miss') return;
+      var t = String(x.detail || '');
+      if (!t) return;
+      var n = t.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+      var hit = '';
+      for (var i = 0; i < MOSQ_KEYS.length; i++) { if (n.indexOf(MOSQ_KEYS[i][0].replace(/ة/g, 'ه')) >= 0) { hit = MOSQ_KEYS[i][1]; break; } }
+      if (!hit) return;
+      if (!g[hit]) g[hit] = { label: hit, count: 0 };
+      g[hit].count++;
+    });
+    return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.count - a.count; });
+  }
   /* ------- بناء الأقسام: كل قسم سؤال واحد، أعلى 5 والباقي مطوي ------- */
   function sec(id, title, inner, dot) {
     return '<section class="sv-sec" data-sv-sec="' + id + '"><h3 class="sv-sec__t">' + title + (dot && dot.isNew ? '<span class="sv-ldot" aria-label="في جديد"></span>' : '') + '</h3>' + inner + '</section>';
   }
+  var ALL_CAP = 200;
+  /* قائمة كاملة بسيطة: صفوف نص، الرقم على الشمال، من غير أعمدة ولا صناديق جوه بعض */
+  function plainList(arr, key) {
+    var list = (arr || []), shown = list.slice(0, ALL_CAP);
+    var h = shown.map(function (x) { return '<div class="sv-row"><span>' + esc(x[key || 'label']) + '</span><b class="num">' + (x.count || 0) + '</b></div>'; }).join('');
+    if (list.length > ALL_CAP) h += '<p class="sv-note">وفيه ' + (list.length - ALL_CAP) + ' كمان مش ظاهرين هنا.</p>';
+    return '<div class="sv-plain">' + h + '</div>';
+  }
   function topRest(arr, key) {
-    var top = (arr || []).slice(0, 5), rest = (arr || []).slice(5);
+    var all = (arr || []), top = all.slice(0, 5), rest = all.slice(5);
     var h = top.length ? barList(top, key) : '<p class="muted">لا بيانات.</p>';
-    if (rest.length) h += '<details class="sv-more sv-more--in"><summary>الباقي (' + rest.length + ')</summary><div class="sv-more__body">' + barList(rest, key) + '</div></details>';
+    if (rest.length) h += '<details class="sv-more sv-more--in"><summary>عرض الكل (' + all.length + ')</summary>' + plainList(all, key) + '</details>';
     return h;
   }
   function dayName(d) { return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(String(d).slice(0, 10) + 'T12:00:00')); }
@@ -254,6 +283,10 @@
     /* ٣) بيدوّروا على إيه ومالقوهوش */
     h += sec('miss', 'بيدوّروا على إيه ومالقوهوش',
       topRest(e.miss) + '<p class="sv-note">من غير التحيات والأدعية وتجارب المشرف.</p>', listDot('miss', e.miss));
+    /* ٣ب) أكتر مسجد بيتدوّر عليه — حاجة تانية خالص عن «اتفتحت تسجيلاته» */
+    var ms = mosqueSearch(state.ev);
+    h += sec('mosq', 'أكتر مسجد الناس بتدوّر عليه',
+      topRest(ms) + '<p class="sv-note">من كلام الناس في البحث نفسه، مش من فتح التسجيلات.</p>', listDot('mosq', ms));
     /* ٤) كتبوا إيه */
     var w = wroteList(state.ev);
     var wInner = '<div class="sv-kpis">' + kpiN('كام واحد كتب', w.people, 'بعتوا رسالة للبوت بدل ما يدوسوا', true) + kpiN('كام رسالة', w.total, 'آخر أسبوع') + '</div>';
