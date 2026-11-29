@@ -1,12 +1,12 @@
 /* رسالة لشخص: صفحة تجريبية (بروفة). بتختار شخص وتكتب الرسالة وتشوف كارت التأكيد.
-   الإرسال مقفول: الصفحة دي مفيهاش أي كود بيضيف أمر أو بيبعت حاجة. قراءة فقط. */
+   الإرسال مفتوح لحساب المالك بس (OWNER) وبتأكيد مزدوج. */
 (function () {
   'use strict';
   var R = window.AtharRemote, V = window.AtharViews;
   if (!V) return;
   var OWNER = '7264874455', MAXC = 1000;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var S = { users: [], ev: [], err: '', ready: false, q: '', pick: null, text: '', topic: '', sentOnce: false };
+  var S = { users: [], ev: [], err: '', ready: false, q: '', pick: null, text: '', topic: '', sentOnce: false, armed: false, status: '', cmdId: '' };
 
   var CSS = '.sp{display:grid;gap:12px}.sp .spc{background:var(--surface,#fff);border:1px solid var(--border,#E7DEC9);border-radius:18px;padding:16px}' +
     '.sp h3{margin:0 0 4px;font-size:17px}.sp .spm{color:var(--muted,#6b6b60);font-size:13px;margin:0 0 10px;line-height:1.6}' +
@@ -61,7 +61,7 @@
     var pos = document.activeElement && document.activeElement.selectionStart;
     var u = S.pick ? find(S.pick) : null, m = matches(), a = askers();
     var o = '<div class="sp">';
-    o += '<div class="spwarn">ده وضع التجربة: الصفحة بتعرض كارت التأكيد بس. زرار الإرسال مقفول ومفيش أي رسالة هتتبعت لحد ما نجرّب البوت على حسابك.</div>';
+    o += '<div class="spwarn">وضع التجربة: الإرسال مفتوح لحسابك إنت بس (حسابي). أي شخص تاني الإرسال له مرفوض من الصفحة. ومفيش حاجة بتتبعت غير بعد ما تضغط الزرار مرتين (تأكيد صريح).</div>';
     o += '<div class="spc"><h3>1. اختار الشخص</h3><p class="spm">دوّر بالاسم أو اليوزر أو الرقم. شخص واحد بس في المرة.</p>' +
       '<input type="search" data-sp-f="q" placeholder="اسم أو @يوزر أو رقم" value="' + esc(S.q) + '">';
     if (S.q.trim()) o += m.length ? '<div style="margin-top:6px">' + m.map(function (x) { return row(x); }).join('') + '</div>' : '<div class="spdim">مفيش حد بالاسم ده</div>';
@@ -77,8 +77,12 @@
     if (ready) {
       o += '<div class="spcard"><div>الاسم: <b>' + nm(u) + '</b></div><div>اليوزر: <b dir="ltr">' + (handle(u) || '—') + '</b></div><div>الرقم: <b dir="ltr">' + esc(u.user_id) + '</b></div><div>نص الرسالة بالظبط:</div><p>' + esc(S.text.trim()) + '</p></div>';
     } else o += '<div class="spdim">لما تختار شخص وتكتب رسالة هيظهر هنا كارت المراجعة.</div>';
-    o += '<div style="height:10px"></div><button type="button" class="spbtn" disabled>إرسال (مقفول في التجربة)</button>' +
-      '<p class="spm" style="margin:8px 0 0;text-align:center">الإرسال هيتفتح بعد ما تجرّب على حسابك، ومش هيتبعت غير بعد ما تضغط تأكيد.</p></div>';
+    var isOwner = !!(u && String(u.user_id) === OWNER), canSend = !!(ready && isOwner && !S.busy);
+    o += '<div style="height:10px"></div>';
+    if (ready && !isOwner) o += '<div class="spwarn" style="margin-bottom:8px">الإرسال مرفوض: في التجربة بنبعت لحسابك إنت بس. اختار «حسابي (للتجربة)».</div>';
+    o += '<button type="button" class="spbtn" data-sp-send="1"' + (canSend ? '' : ' disabled') + '>' + (S.armed ? 'اضغط تاني للتأكيد والإرسال الآن' : 'إرسال لحسابي (تأكيد)') + '</button>';
+    if (S.status) o += '<p class="spm" style="margin:8px 0 0;text-align:center"><b>' + esc(S.status) + '</b></p>';
+    else o += '<p class="spm" style="margin:8px 0 0;text-align:center">الضغطة الأولى بتجهّز، والتانية بتبعت لحسابك على تيليجرام من البوت.</p>';
     o += '</div>';
     h.innerHTML = o;
     if (focus) { var n = h.querySelector('[data-sp-f="' + focus + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
@@ -104,13 +108,40 @@
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-sp-pick]');
     if (!b) return;
-    S.pick = b.getAttribute('data-sp-pick'); var y = window.scrollY; paint(); window.scrollTo(0, y);
+    S.pick = b.getAttribute('data-sp-pick'); S.armed = false; S.status = ''; var y = window.scrollY; paint(); window.scrollTo(0, y);
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || !t.getAttribute) return;
     var f = t.getAttribute('data-sp-f'); if (!f) return;
-    S[f] = t.value;
+    S[f] = t.value; S.armed = false; S.status = '';
     if (f === 'text') { var c = document.querySelector('#sp-host .spcnt'); if (c) c.textContent = S.text.length + ' / ' + MAXC; var p = document.querySelector('#sp-host .spcard p'); if (p || (S.pick && S.text.trim())) paint(); return; }
     var y = window.scrollY; paint(); window.scrollTo(0, y);
+  });
+
+  var armT = null;
+  function setStatus(t) { S.status = t; var y = window.scrollY; paint(); window.scrollTo(0, y); }
+  function poll(id, n) {
+    if (n > 14) { setStatus('الأمر اتحط في الطابور. راجع صفحة الأوامر لو ما وصلش.'); return; }
+    setTimeout(function () {
+      R.select('dashboard_commands', 'select=status,error&id=eq.' + encodeURIComponent(id)).then(function (r) {
+        var c = r && r[0]; if (!c) return poll(id, n + 1);
+        if (c.status === 'done') setStatus('اتبعتت لحسابك على تيليجرام.');
+        else if (c.status === 'failed') setStatus('فشل الإرسال: ' + (c.error || 'سبب غير معروف'));
+        else poll(id, n + 1);
+      }, function () { poll(id, n + 1); });
+    }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-sp-send]');
+    if (!b || b.disabled) return;
+    var u = S.pick ? find(S.pick) : null, text = S.text.trim();
+    if (!u || !text || String(u.user_id) !== OWNER) { S.armed = false; setStatus('الإرسال مرفوض: مسموح لحسابك إنت بس في التجربة.'); return; }
+    if (!S.armed) { S.armed = true; S.status = ''; clearTimeout(armT); armT = setTimeout(function () { S.armed = false; paint(); }, 8000); var y = window.scrollY; paint(); window.scrollTo(0, y); return; }
+    S.armed = false; clearTimeout(armT); S.busy = true; setStatus('جاري الإرسال...');
+    var key = 'sendperson:' + OWNER + ':' + Date.now();
+    R.insert('dashboard_commands', { kind: 'send_reminder', payload: { text: text, chat_id: OWNER }, run_at: new Date().toISOString(), dedupe_key: key }).then(function (rows) {
+      S.busy = false; var id = rows && rows[0] && rows[0].id;
+      setStatus('الأمر اتبعت للبوت، بنتأكد من الوصول...'); if (id) poll(id, 0);
+    }, function (err) { S.busy = false; setStatus('تعذّر الإرسال: ' + ((err && err.message) || '')); });
   });
 })();
