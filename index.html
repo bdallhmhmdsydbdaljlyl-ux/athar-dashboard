@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light" data-accent="emerald">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://athar-archive-bot.onrender.com; connect-src 'self' https://nmtqcvwklxvswjfvolrm.supabase.co https://athar-archive-bot.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://athar-archive-bot.onrender.com; media-src 'self' https://archive.org https://*.archive.org; frame-src 'self'; connect-src 'self' https://nmtqcvwklxvswjfvolrm.supabase.co https://athar-archive-bot.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.self.location; } catch (e) { /* مدمج في إطار غريب: الصفحة مخفية */ } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F7558">
@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230F7558'/%3E%3Cpath d='M16 6.5l2.6 6.9 6.9 2.6-6.9 2.6L16 25.5l-2.6-6.9L6.5 16l6.9-2.6z' fill='%23EBCA61'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cairo:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>/* الاسكربتات بقت defer عشان تتحمّل بالتوازي؛ بنخلّي readyState يفضل 'loading' لحد DOMContentLoaded فيتنفّذ كل شيء بنفس الترتيب القديم بالظبط */
 (function () { var d = document, p = Object.getOwnPropertyDescriptor(Document.prototype, 'readyState'), t = true;
   try { Object.defineProperty(d, 'readyState', { configurable: true, get: function () { return t ? 'loading' : p.get.call(d); } }); } catch (e) { return; }
@@ -19,6 +19,7 @@
 <script defer src="bot-views.js?v=20261129y"></script>
 <script defer src="config.js?v=20261129y"></script>
 <script defer src="remote.js?v=20261129y"></script>
+<script defer src="public.js?v=1"></script>
 <script defer src="store.js?v=20261129y"></script>
 <script defer src="sync.js?v=20261129y"></script>
 <script defer src="emblem.js?v=20261129y"></script>

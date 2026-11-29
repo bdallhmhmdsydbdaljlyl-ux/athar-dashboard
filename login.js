@@ -3,6 +3,7 @@
     'use strict';
     var R = window.AtharRemote;
     if (!R || !R.configured()) return;
+    if (document.documentElement.classList.contains('pubmode')) return;
 
     var overlay = null;
     var fails = 0, lockUntil = 0, lockTimer = null;
