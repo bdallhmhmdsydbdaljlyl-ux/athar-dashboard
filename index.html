@@ -214,6 +214,14 @@ html.dark .item .ic{background:#ffffff14!important}
 .ftools{margin-top:18px;padding-top:0}
 @media(min-height:760px){.fic{width:132px;height:132px;margin:26px auto 28px}.fic svg{width:54px;height:54px}.wv{height:40px}}
 #tabs .chip{background:none;border:0;border-radius:0;box-shadow:none;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2.5px solid transparent}#tabs .chip.on{color:var(--gd);border-bottom-color:var(--gold);font-weight:800}
+
+/* filters v4 */
+.dds{display:flex;gap:8px;margin-bottom:8px}.dd{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;font:700 13px Cairo,sans-serif;color:var(--gd);text-overflow:ellipsis}
+#sg{position:absolute;z-index:30;top:100%;right:0;left:0;margin-top:6px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px #0a3a2b30;padding:8px}#sg[hidden]{display:none}
+#sgc{display:flex;flex-wrap:wrap;gap:8px;padding:4px}#sgc[hidden]{display:none}#sgl button{display:block;width:100%;text-align:right;border:0;background:none;padding:9px 10px;border-radius:10px}#sgl button:active{background:var(--soft)}#sgl b{display:block;font-size:14px;color:var(--ink);font-weight:600}#sgl small{color:var(--mut);font-size:11.5px}
+.qts{margin:8px 0 2px}.qts .chip{font-size:12.5px}
+.mdiv{font-size:11.5px;color:#A7AFA9;padding:10px 2px 0;font-weight:600}
+#tabs[hidden]{display:none!important}
 </style></head><body>
 <header class="top"><div class="brand"><img src="star.webp" alt="" width="36" height="27"><div><h1>أثر</h1><small>أرشيف المساجد</small></div></div><button class="acc" id="acc"><span>دخول</span></button></header>
 <main>
@@ -228,8 +236,10 @@ html.dark .item .ic{background:#ffffff14!important}
 <div class="card" style="text-align:center"><b class="fh" style="color:var(--gd)">عندك دعوة للشيخ أو فكرة؟</b><div style="margin-top:10px"><button class="btn" id="goinv">اتركها هنا</button></div></div>
 </section>
 <section class="view" id="v-arch">
-<div class="sbar"><input id="q" type="search" placeholder="ابحث بالعنوان أو المسجد" aria-label="بحث"><button id="flt">تصفية</button></div>
-<div class="row" id="tabs"></div>
+<div class="dds"><select id="ddm" class="dd" aria-label="اختر المسجد"></select><select id="ddt" class="dd" aria-label="نوع المحتوى"></select></div>
+<div class="sbar sbw"><input id="q" type="search" placeholder="ابحث بالعنوان أو المسجد" aria-label="بحث" autocomplete="off"><button id="flt">تصفية</button><div id="sg" hidden><div id="sgc"></div><div id="sgl" hidden></div></div></div>
+<div class="row qts" id="qt"><button data-q="" class="chip on">الكل</button><button data-q="q" class="chip">سريع أقل من 10 د</button><button data-q="f" class="chip">خطب ودروس كاملة</button></div>
+<div class="row" id="tabs" hidden></div>
 <div class="ft" id="afl"></div>
 <div id="list"></div><div id="more" style="margin:6px 0 12px" hidden><button class="btn o" id="mb" style="width:100%"></button></div>
 </section>
@@ -250,5 +260,5 @@ html.dark .item .ic{background:#ffffff14!important}
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
 <script defer src="config.js?v=20261129y"></script>
-<script defer src="site.js?v=3"></script>
+<script defer src="site.js?v=4"></script>
 </body></html>
