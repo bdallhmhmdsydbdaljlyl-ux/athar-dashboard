@@ -159,7 +159,7 @@
     '.sv5-kpi b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--text)}' +
     '.sv5-kpi small{font-size:13px;color:var(--muted);line-height:1.4}' +
     '.sv5-card h3{font-size:19px}.sv5-hi{display:inline-flex;color:#0F7558;margin-inline-end:2px}.sv5-hi svg{width:20px;height:20px}' +
-    '.sv5-bars{display:flex;align-items:flex-end;gap:5px;height:112px;padding-top:8px}.sv5-bar{flex:1;display:flex;align-items:flex-end;height:100%;cursor:pointer}.sv5-bar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:#0F7558}.sv5-bar.is-today i{background:#C79A2B}' +
+    '.sv5-bars{display:flex;align-items:flex-end;gap:4px;height:136px;padding-top:4px}.sv5-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;cursor:pointer;min-width:0}.sv5-bar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:#0F7558}.sv5-bar.is-today i{background:#C79A2B}.sv5-bar b{font-size:11px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}.sv5-bar em{font-style:normal;font-size:10px;color:var(--muted);line-height:1;white-space:nowrap}' +
     '.sv5-bx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}' +
     '.sv5-hbs{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:6px}.sv5-hb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;cursor:pointer}.sv5-hb i{display:block;width:100%;border-radius:7px 7px 2px 2px;background:#7FBFA6}.sv5-hb.is-peak i{background:#C79A2B}.sv5-hb span{font-size:10.5px;color:var(--muted);white-space:nowrap}' +
     '.sv5-rk{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--border)}.sv5-rk:first-of-type{border-top:none}' +
@@ -181,6 +181,9 @@
     '.sv5-tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:#E4F3EB;color:#0B6B4F}.sv5-tag.is-thx{background:#F6EBD3;color:#8A6A14}' +
     '.sv5-m q{quotes:none;display:block;font-size:15px;color:var(--text);overflow-wrap:anywhere}' +
     '.sv5-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#12372B;color:#fff;border-radius:99px;padding:10px 18px;font-size:13.5px;z-index:60}' +
+    '@media (max-width:400px){.sv5-tab{flex:1 1 auto;font-size:13px;padding:12px 7px}}' +
+    '@media (min-width:900px){[data-sv5-act]{grid-column:1/-1}}' +
+    '[data-theme="dark"] .sv4-u em{color:#8FD8BE}[data-theme="dark"] .sv4-u em small{color:#A9B3A8}[data-theme="dark"] .sv5-kpi.is-gold .sv5-ico{background:#3A3220;color:#C8A24A}' +
     '@media (min-width:900px){.sv5-tabs,.sv5-head{grid-column:1/-1}.sv5 .sv4-chips{grid-column:1/-1;max-width:520px}.sv5-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
     '[data-theme="dark"] .sv5-seg{background:#26261F}[data-theme="dark"] .sv5-rk span,[data-theme="dark"] .sv5-nh q,[data-theme="dark"] .sv5-m q,[data-theme="dark"] .sv5-kpi b{color:#EDE9DE}[data-theme="dark"] .sv5-btn{background:#2A2A26;color:#EDE9DE}[data-theme="dark"] .sv5-ico{background:#14342A;color:#8FD8BE}';
 
@@ -613,7 +616,7 @@
       tile(IC.users, 'إجمالي المستخدمين', total) +
       tile(IC.pulse, 'نشطون النهارده', activeToday, '', false, 'active:today') +
       tile(IC.again, 'رجعوا أكتر من يوم', returned) +
-      tile(IC.power, 'وقفوا البوت', left, left ? '' : 'مفيش حد وقف لحد دلوقتي', true) + '</div>';
+      tile(IC.power, 'وقفوا البوت', left, left ? '' : 'مفيش حد وقف لحد دلوقتي', true) + '</div><p class="sv4-note" style="margin:-4px 2px 0">المربعات دي حالية ومش بتتغير بفلتر الفترة. الفلتر بيغيّر ساعات النشاط والمستخدمين والمحتوى.</p>';
     if (OPEN['active:today']) {
       var tm = {}; todayEv.forEach(function (x) { if (!ACTIVE_KINDS[x.kind]) return; var id = String(x.user_id), t = +new Date(x.at); var o = tm[id] || (tm[id] = { n: 0, last: 0 }); o.n++; if (t > o.last) o.last = t; });
       var an = users.filter(function (u) { return tm[String(u.user_id)]; }).map(function (u) { var o = tm[String(u.user_id)]; return { u: u, n: o.n, last: o.last }; }).sort(function (a, b) { return b.last - a.last; });
@@ -626,9 +629,9 @@
     var days = []; for (var i = 0; i < 14; i++) { var k = shiftKey(tk, -i); if (covK && k < covK) break; days.push({ key: k, v: by[k] || 0 }); }
     var mx = Math.max.apply(null, [1].concat(days.map(function (x) { return x.v; })));
     var w7 = periodRange('7d', state.ev), n7 = all.filter(function (x) { return inR(x, w7.start, w7.end); }).length;
-    var bars = days.map(function (x, i) { return '<div class="sv5-bar' + (i === 0 ? ' is-today' : '') + '" data-sv5-tip="' + esc(wdOf(x.key) + ' ' + shortDate(x.key) + '|' + x.v) + '"><i style="height:' + Math.max(4, Math.round(x.v / mx * 96)) + 'px"></i></div>'; }).join('');
+    var bars = days.map(function (x, i) { return '<div class="sv5-bar' + (i === 0 ? ' is-today' : '') + '" data-sv5-tip="' + esc(wdOf(x.key) + ' ' + shortDate(x.key) + '|' + x.v) + '"><b>' + x.v + '</b><i style="height:' + Math.max(4, Math.round(x.v / mx * 84)) + 'px"></i><em>' + shortDate(x.key) + '</em></div>'; }).join('');
     h += card('', 'الأحداث اليومية', 'آخر ' + days.length + ' يوم · آخر 7 أيام = ' + n7 + ' تفاعل',
-      '<div class="sv4-tipwrap"><div class="sv5-bars">' + bars + '</div></div><div class="sv5-bx"><span>اليوم</span><span>' + (days.length > 1 ? 'قبل ' + (days.length - 1) + ' يوم' : '') + '</span></div>' +
+      '<div class="sv4-tipwrap"><div class="sv5-bars">' + bars + '</div></div><p class="sv4-note" style="margin-top:4px">العمود الدهبي = النهارده.</p>' +
       (covK && days.length < 14 ? '<p class="sv4-note">البيانات محفوظة من ' + shortDate(covK) + ' بس.</p>' : ''));
     /* ساعات النشاط: 8 خانات × 3 ساعات */
     var hr = hoursArr(ev), bk = [0, 0, 0, 0, 0, 0, 0, 0]; hr.forEach(function (n, i) { bk[Math.floor(i / 3)] += n; });
