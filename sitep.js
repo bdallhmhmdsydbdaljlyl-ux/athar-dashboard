@@ -11,6 +11,8 @@ function jget(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e)
 function AR(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
 function toast(t){var e=$("ts");e.textContent=t;e.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display="none"},2600)}
 function fmt(s){if(!s||s<0)s=0;s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=function(n){return n<10?"0"+n:""+n};return h?h+":"+p(m)+":"+p(c):m+":"+p(c)}
+/* توحيد كتابة اسم المسجد في العرض فقط (الداتا الأصلية ما اتلمستش) */
+var MQFIX={"مسجدالصابر بالإسماعيلية":"مسجد الصابر بالإسماعيلية","مسجدقباء أبو شحاتة":"مسجد قباء أبو شحاتة","مسجد الشعرواي":"مسجد الشعراوي","مسجدالصابرين بالحلوس":"مسجد الصابرين بالحلوس"};
 function cleanT(s){s=String(s||"").replace(/[()\[\]]/g,function(m,o,str){var a=str.charAt(o-1),b=str.charAt(o+1);return(a==="-"||b==="-"||o===0)?"":" "});s=s.replace(/\s*-+\s*/g,function(m,o,str){var a=str.charAt(o-1),b=str.charAt(o+m.length);return/\d/.test(a)&&/\d/.test(b)&&m.trim()===m?"-":" "});return s.replace(/\s+/g," ").trim()}
 function url(a){return"https://archive.org/download/"+encodeURIComponent(a.ia_identifier)+"/"+encodeURIComponent(a.ia_filename)}
 /* config: anon key from config.js */
@@ -251,7 +253,7 @@ p.querySelector("#out").onclick=function(){var t=v.access_token;localStorage.rem
 function syncUser(){if(!tok())return;sapi("/rest/v1/archive_favorites?select=audio_id","GET").then(function(r){r.forEach(function(x){likes[x.audio_id]=true});localStorage.setItem("lk",JSON.stringify(likes));refreshHearts();if(view==="fav")drawFav()}).catch(function(){});sapi("/rest/v1/archive_positions?select=audio_id,pos,updated_at&order=updated_at.desc","GET").then(function(r){r.forEach(function(x){pos[x.audio_id]=x.pos;posAt[x.audio_id]=Date.parse(x.updated_at)||0});savePos();drawCont()}).catch(function(){})}
 /* boot */
 drawNav();drawAcc();loadHome();loadAyah();drawQ();
-api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000").then(function(r){all=r.map(function(a){a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
+api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000").then(function(r){all=r.map(function(a){a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:3650})}).then(function(r){r.forEach(function(x){plays[x.id]=x.plays});draw()}).catch(function(){});
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:7})}).then(function(r){r.forEach(function(x){wk[x.id]=x.plays});drawHomeLists()}).catch(function(){$("topw").hidden=true});
 var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){go("arch");play(a,sk)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}
