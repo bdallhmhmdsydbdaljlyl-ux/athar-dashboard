@@ -135,9 +135,14 @@
       $('loginCard').hidden = true; $('upCard').hidden = false;
     }, function (e) { st.textContent = (e && e.message) || 'فشل الدخول'; });
   });
+  var uploading = false;
   $('ot-file').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
-    if (f) { upload(f).then(function (p) { window.__lastPath = p; }, function () {}); e.target.value = ''; }
+    if (!f || uploading) return;
+    uploading = true;
+    $('ot-path').textContent = '';
+    upload(f).then(function (p) { window.__lastPath = p; }, function () {}).then(function () { uploading = false; });
+    e.target.value = '';
   });
   window.__tools = {
     session: function () { var s = R.session(); return s ? s.user_id : null; },
