@@ -19,7 +19,7 @@ function api(p,o){o=o||{};o.headers={apikey:K,Authorization:"Bearer "+K,"Content
 function tok(){var k=[VK,AK];for(var i=0;i<k.length;i++){var s=jget(k[i]);if(s&&s.access_token&&s.expires_at>Date.now()+10000)return s}return null}
 function sapi(p,m,b,pr){var s=tok();if(!s)return Promise.reject(0);var h={apikey:K,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"};if(pr)h.Prefer=pr;return fetch(U+p,{method:m||"GET",headers:h,body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw 0;return r.text().then(function(x){return x?JSON.parse(x):null})})}
 /* state */
-var qsyn=null,all=[],byId={},cur=null,sec="",qs="",ms="",ser="",topic="",sortBy="new",durF="",shown=10,PAGE=10,qt="",gsh={},gkey="";
+var qsyn=null,all=[],byId={},cur=null,sec="",qs="",ms="",ser="",topic="",sortBy="new",durF="",shown=100000,PAGE=100000,qt="",gsh={},gkey="";
 var likes=jget("lk")||{},pos=jget("pos")||{},last=localStorage.getItem("lastp"),plays={},wk={},queue=[],view="home",posAt={};
 var au=$("au");
 function savePos(){localStorage.setItem("pos",JSON.stringify(pos))}
