@@ -24,8 +24,8 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
 .hero{background:linear-gradient(160deg,var(--g),var(--gd));color:#fff;border:0}
 .hero small{opacity:.85;font-size:calc(12px*var(--fs))}.hero h2{font-size:calc(23px*var(--fs));font-weight:800;margin:4px 0;color:#fff}
-.cd{display:flex;gap:8px;margin:12px 0 2px;direction:ltr;justify-content:center}
-.cd div{background:#ffffff24;border-radius:12px;padding:7px 0;width:70px;text-align:center}.cd b{display:block;font:800 24px Cairo,sans-serif}.cd span{font-size:11px;opacity:.9}
+.cd{display:flex;gap:8px;margin:12px 0 2px;direction:ltr;justify-content:center;width:100%}
+.cd div{background:#ffffff24;border-radius:12px;padding:7px 2px;flex:1 1 0;min-width:0;max-width:80px;text-align:center;box-sizing:border-box}.cd b{display:block;font:800 clamp(17px,5.5vw,24px) Cairo,sans-serif}.cd span{font-size:11px;opacity:.9}
 .sh2{font:800 calc(17px*var(--fs)) Norsal,Cairo,sans-serif;color:var(--gd);margin:16px 2px 10px;display:flex;align-items:center;gap:8px}.sh2:before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
 .hs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 6px;scroll-snap-type:x proximity}.hs::-webkit-scrollbar{display:none}
 .tc{flex:none;width:158px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:12px 10px 10px;position:relative;cursor:pointer}
