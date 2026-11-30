@@ -67,7 +67,7 @@ window.AtharRemote = {
 window.AtharViews = { stats: {} };
 /* خط أساس «آخر زيارة»: من يومين — المحتوى لحد id 183 */
 try {
-  localStorage.setItem('athar.sv.seen.v1', JSON.stringify({ msgs: NOW - 2 * DAY, users: NOW - 2 * DAY, content: 183 }));
+  if (!localStorage.getItem('athar.sv.seen.v1')) localStorage.setItem('athar.sv.seen.v1', JSON.stringify({ msgs: NOW - 2 * DAY, users: NOW - 2 * DAY, content: 183 }));
 } catch (e) {}
 </script>
 <script src="/preview/stats-view.js"></script>
