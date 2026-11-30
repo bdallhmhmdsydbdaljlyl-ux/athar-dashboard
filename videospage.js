@@ -1,11 +1,11 @@
 /* صفحة الفيديوهات (تصميم محمد): رفع من الموبايل + جدولة. تليجرام بس.
    مفيش نشر هنا مباشرة: الصفحة بتسجّل الفيديو وأمر post_video في dashboard_commands والبوت هو اللي ينفّذ.
-   LIVE_CHANNEL=false (النشر في القناة مقفول من البوت): الجدولة بتبعت نسخة تجربة لشات الأدمن بس. */
+   LIVE_CHANNEL=true (النشر في القناة مفتوح): بشاشة تأكيد بيدوسها المالك بنفسه قبل أي أمر نشر. */
 (function () {
   'use strict';
   var R = window.AtharRemote, cfg = window.ATHAR_CONFIG || {};
   if (!R || !R.configured()) return;
-  var LIVE_CHANNEL = false, TZ = 'Africa/Cairo', BUCKET = 'videos', MAX = 48 * 1024 * 1024;
+  var LIVE_CHANNEL = true, TZ = 'Africa/Cairo', BUCKET = 'videos', MAX = 48 * 1024 * 1024;
   var TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' }, EXT = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
   var base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
   var st = { file: null, path: '', up: 0, uploading: false, err: '', mode: 'at', busy: false, rows: null, cmds: null, listErr: '', root: null, savedId: '', meta: '' };
@@ -137,6 +137,24 @@
       st.rows = r[0] || []; st.cmds = r[1] || []; st.listErr = '';
     }, function (e) { st.listErr = 'تعذّر تحميل القائمة: ' + (e && e.message || ''); if (st.rows === null) st.rows = null; }).then(function () { var b = st.root && st.root.querySelector('#vp-listbox'); if (b) { b.innerHTML = listHTML(); var c = st.root.querySelector('.card__sub'); } if (st.root) { var sub = st.root.querySelectorAll('.card__sub'); if (sub[0] && st.rows) sub[0].textContent = st.rows.length; } });
   }
+  function showChannelConfirm(info, onOk) {
+    var old = document.getElementById('vp-confirm'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'vp-confirm';
+    w.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
+    var row = function (k, v) { return '<div style="display:flex;gap:8px;margin:6px 0;font-size:14px"><b style="min-width:64px;color:#0F7558">' + k + '</b><span style="flex:1;word-break:break-word">' + v + '</span></div>'; };
+    w.innerHTML = '<div style="background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 20px;max-width:520px;width:100%;box-shadow:0 -4px 24px rgba(0,0,0,.25)">' +
+      '<h3 style="margin:0 0 10px;font-size:17px">تأكيد النشر في القناة</h3>' +
+      row('القناة:', 'دروس وخطب الشيخ محمد عبد الجليل<br><span dir="ltr" style="color:#56635D;font-size:12px">t.me/doroos_khotab_mohamed</span>') +
+      row('الفيديو:', esc(info.title)) +
+      row('الميعاد:', info.now ? 'دلوقتي (خلال دقائق)' : esc(fmtFull.format(new Date(info.when)))) +
+      row('الكابشن:', info.cap ? esc(info.cap) : '<i style="color:#56635D">من غير كابشن</i>') +
+      '<div style="display:flex;gap:10px;margin-top:14px">' +
+      '<button type="button" id="vp-cf-ok" class="btn btn--primary" style="flex:1">تأكيد النشر في القناة</button>' +
+      '<button type="button" id="vp-cf-no" class="btn btn--ghost" style="flex:1">تراجع</button></div></div>';
+    document.body.appendChild(w);
+    w.querySelector('#vp-cf-no').onclick = function () { w.remove(); };
+    w.querySelector('#vp-cf-ok').onclick = function () { w.remove(); onOk(); };
+  }
   function submit() {
     if (st.busy || !st.path || st.uploading) return;
     var now = st.mode === 'now', when;
@@ -146,11 +164,15 @@
       if (!when || new Date(when) <= new Date(Date.now() + 60000)) return showErr('اختار ميعاد في المستقبل بتوقيت القاهرة.');
     }
     var cap = st.root.querySelector('#vp-cap').value.trim().slice(0, 1000), title = st.file.name.slice(0, 200), target = LIVE_CHANNEL ? 'channel' : 'admin';
+    if (LIVE_CHANNEL) { showChannelConfirm({ title: title, cap: cap, when: when, now: now }, function () { submitGo(now, when, cap, title, target); }); return; }
+    submitGo(now, when, cap, title, target);
+  }
+  function submitGo(now, when, cap, title, target) {
     st.busy = true; st.err = ''; paint();
     var p = st.savedId ? Promise.resolve([{ id: st.savedId }]) : R.insert('dashboard_videos', { title: title, source_kind: 'storage', source_ref: st.path, platform: 'تيليجرام', status: 'ready' });
     p.then(function (rows) {
       var id = rows && rows[0] && rows[0].id; if (!id) throw new Error('مارجعش رقم الفيديو.'); st.savedId = id;
-      var payload = { video_id: id, target: target }; if (cap) payload.caption = cap; if (!LIVE_CHANNEL) payload.target = 'admin';
+      var payload = { video_id: id, target: target }; if (cap) payload.caption = cap; if (!LIVE_CHANNEL) payload.target = 'admin'; else payload.confirm = true;
       return R.insert('dashboard_commands', { kind: 'post_video', payload: payload, run_at: when, dedupe_key: (LIVE_CHANNEL ? 'post_video:' : 'post_video_admin:') + id + ':' + Date.now() });
     }).then(function () {
       toast(now ? 'تم، البوت هيبعتها خلال دقائق.' : 'تمت الجدولة.');
