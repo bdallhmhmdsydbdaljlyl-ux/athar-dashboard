@@ -307,7 +307,7 @@ nav button.on svg{animation:nb .4s cubic-bezier(.34,1.56,.64,1)}@keyframes nb{0%
 
 .ayt .w{white-space:nowrap;display:inline-block}
 </style></head><body>
-<header class="top"><div class="brand"><img src="star.webp" alt="" width="40" height="30"><div><h1>أثر<span class="vh"> الشيخ محمد عبد الجليل</span></h1><small>أرشيف المساجد</small></div></div><div class="hbt"><button class="hib" id="hsr" aria-label="بحث"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="hib acc" id="acc" aria-label="حسابي"></button></div></header>
+<header class="top"><div class="brand"><img src="star.webp" alt="" width="40" height="30"><div><h1>أثر<span class="vh"> الشيخ محمد عبد الجليل</span></h1><small>أرشيف المساجد</small></div></div><div class="hbt"><button class="hib acc" id="acc" aria-label="حسابي"></button></div></header>
 <main>
 <section class="view on" id="v-home">
 <div class="hero2" id="hero"><div class="hin"><div class="orn"><i></i><span>✦</span><i></i></div><h2 class="fh" id="welt">أهلاً بك في أثر</h2><p class="hsub">خطب ودروس وتلاوات مساجدك في مكان واحد</p><div class="hsep"></div><small class="hk">الخطبة القادمة</small><div class="hdate fh" id="nxd">بيتحمّل…</div><div class="hmq" id="nxm"></div><div class="cdb" id="cdb" hidden><small id="cdW"></small><div id="cdb3"><div><b id="cdD">٠</b><span>يوم</span></div><div><b id="cdH">٠</b><span>ساعة</span></div><div><b id="cdM">٠</b><span>دقيقة</span></div><div><b id="cdS">٠</b><span>ثانية</span></div></div><div id="cdbx" hidden><b id="cdT">النهاردة</b></div></div><button class="rndp" id="rndb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>خطبة عشوائية</button></div></div>
@@ -362,6 +362,8 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div class="arc-btns"><button class="arc-b f" id="arc-fb" aria-label="مسح الفلاتر"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>مسح الفلاتر</span></button></div></div>
 <div class="arc-strip" id="arc-strip"></div>
 <div class="arc-s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="arc-q" type="search" placeholder="ابحث بالعنوان أو المسجد أو الشيخ…" autocomplete="off" aria-label="بحث في الأرشيف"></div>
+<div class="arc-mqbar"><button class="arc-chip" id="arc-mqb" aria-expanded="false"><span>المساجد</span><i id="arc-mqn" style="display:none"></i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="arc-chips arc-mqp" id="arc-mqp" hidden></div>
 <div class="arc-chips" id="arc-chips"></div>
 <div class="arc-sort"><span id="arc-sortl">الترتيب: الأحدث</span><button id="arc-sortb">الأحدث ⇅</button></div>
 <div id="arc-body"></div>
@@ -384,7 +386,7 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
 <script defer src="config.js?v=20261129y"></script>
-<script defer src="sitep.js?v=4"></script>
+<script defer src="sitep.js?v=5"></script>
 <script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});var av=document.querySelector(".view.on");if(av){last=av;setTimeout(function(){run(av)},60)}
 function boot(){var v=document.querySelector(".view.on")||document.querySelector(".view");if(v&&document.getAnimations&&document.getAnimations().length===0)run(v)}window.addEventListener("load",function(){setTimeout(boot,80)});setTimeout(boot,1200);})();</script>
 <style id="arc2css">
@@ -411,6 +413,9 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 .arc-s input{border:0;background:transparent;flex:1;font-family:inherit;font-size:12.5px;color:#22302B;outline:0;min-width:0;height:100%}
 .arc-s input::placeholder{color:#A8A294}
 .arc-s svg{color:#A97F14;flex:none;width:16px;height:16px}
+.arc-mqbar{padding:12px 16px 0}
+.arc-mqp[hidden]{display:none}
+.arc-mqp{padding-top:10px}
 .arc-chips{display:flex;gap:6px;padding:13px 16px 0;flex-wrap:wrap}
 .arc-chips::-webkit-scrollbar{display:none}
 .arc-chip{height:34px;border-radius:99px;border:1px solid #E4DED0;background:#FFFDF7;color:#5F6B65;font-family:inherit;font-size:11.5px;font-weight:600;padding:0 12px;display:inline-flex;align-items:center;gap:6px;flex:none;transition:background .22s,color .22s,box-shadow .22s}
@@ -485,8 +490,8 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 </style>
 <script id="arc2js">
 (function(){
-var A=null,typeF="",qs="",sortNew=true,seriesOpen=null,tries=0,timer=null,mosqueF="";
-window.__arcSetMosque=function(m){mosqueF=m||"";typeF="";seriesOpen=null;qs="";var q=document.getElementById("arc-q");if(q)q.value="";render();window.scrollTo(0,0)};
+var A=null,typeF="",qs="",sortNew=true,seriesOpen=null,tries=0,timer=null,mosqueF=[];
+window.__arcSetMosque=function(m){mosqueF=m?[m]:[];typeF="";seriesOpen=null;qs="";var q=document.getElementById("arc-q");if(q)q.value="";render();window.scrollTo(0,0)};
 var TYPES=[["lesson","دروس"],["khutba","خطب"],["tilawa","تلاوات"],["excerpt","مقتطفات"]];
 var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function $(i){return document.getElementById(i)}
@@ -576,25 +581,36 @@ function chipsEl(L){
     b.onclick=function(){typeF=key;seriesOpen=null;render()};
     w.appendChild(b);
   };
-  if(mosqueF){var mb=document.createElement("button");mb.className="arc-chip on";mb.innerHTML="<span></span><i>×</i>";mb.querySelector("span").textContent=mosqueF;mb.onclick=function(){mosqueF="";render()};w.appendChild(mb)}
+  mosqueF.forEach(function(m){var mb=document.createElement("button");mb.className="arc-chip on";mb.innerHTML="<span></span><i>×</i>";mb.querySelector("span").textContent=m;mb.onclick=function(){mosqueF=mosqueF.filter(function(x){return x!==m});render()};w.appendChild(mb)});
   mk("","الكل",L.length);
   TYPES.forEach(function(t){mk(t[0],t[1],C[t[0]])});
 }
 
+function mqPanel(L0){
+  var P=$("arc-mqp"),B=$("arc-mqb");if(!P||!B)return;
+  var cnt={};L0.forEach(function(a){if(a.mosque)cnt[a.mosque]=(cnt[a.mosque]||0)+1});
+  var names=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]});
+  P.innerHTML="";
+  names.forEach(function(m){var b=document.createElement("button");b.className="arc-chip"+(mosqueF.indexOf(m)>=0?" on":"");b.innerHTML="<span></span><i></i>";b.querySelector("span").textContent=m;b.querySelector("i").textContent=AR(cnt[m]);
+    b.onclick=function(){var i=mosqueF.indexOf(m);if(i>=0)mosqueF.splice(i,1);else mosqueF.push(m);seriesOpen=null;render()};P.appendChild(b)});
+  var n=$("arc-mqn");n.textContent=mosqueF.length?AR(mosqueF.length):"";n.style.display=mosqueF.length?"inline-block":"none";
+  B.classList.toggle("on",mosqueF.length>0);
+}
 function render(){
   if(!A)return;
-  var L=items();
+  var L=items(),L0=L;
+  if(mosqueF.length)L=L.filter(function(a){return mosqueF.indexOf(a.mosque)>=0});
   var C=counts(L),mq={},nM=0;
   L.forEach(function(a){if(a.mosque&&!mq[a.mosque]){mq[a.mosque]=1;nM++}});
-  $("arc-sub").textContent=mosqueF?(AR(L.length)+" مقطع · "+mosqueF):(AR(L.length)+" مقطع · "+AR(nM)+" مساجد");
-  stripEl(L);chipsEl(L);
+  $("arc-sub").textContent=mosqueF.length?(AR(L.length)+" مقطع · "+(mosqueF.length<3?mosqueF.join("، "):AR(mosqueF.length)+" مساجد")):(AR(L.length)+" مقطع · "+AR(nM)+" مساجد");
+  stripEl(L);chipsEl(L);mqPanel(L0);
   $("arc-sortl").textContent="الترتيب: "+(sortNew?"الأحدث":"الأقدم");
   $("arc-sortb").textContent=(sortNew?"الأحدث":"الأقدم")+" ⇅";
-  var fb=$("arc-fb");var hasF=!!(typeF||qs||mosqueF||seriesOpen||!sortNew);if(hasF){fb.classList.add("show");fb.style.display="flex"}else{fb.classList.remove("show");fb.style.display="none"}
+  var fb=$("arc-fb");var hasF=!!(typeF||qs||mosqueF.length||seriesOpen||!sortNew);if(hasF){fb.classList.add("show");fb.style.display="flex"}else{fb.classList.remove("show");fb.style.display="none"}
   var body=$("arc-body");body.innerHTML="";
   var Q=nrm(qs.trim());
   var F=L.filter(function(a){
-    if(mosqueF&&a.mosque!==mosqueF)return false;
+    if(mosqueF.length&&mosqueF.indexOf(a.mosque)<0)return false;
     if(typeF&&typeF!=="series"&&a.section!==typeF)return false;
     if(seriesOpen&&a.sk!==seriesOpen)return false;
     if(Q){var h=nrm(a.t+" "+(a.mosque||"")+" "+(a.sheikh||""));if(h.indexOf(Q)<0)return false}
@@ -623,7 +639,7 @@ function render(){
     });
     return;
   }
-  if(typeF==="series"||(typeF===""&&sks.length&&!mosqueF)){
+  if(typeF==="series"||(typeF===""&&sks.length&&!mosqueF.length)){
     var cards=sks.sort(function(x,y){return SM[y].length-SM[x].length});
     var lim=typeF==="series"?cards.length:2;
     if(cards.length){
@@ -636,7 +652,7 @@ function render(){
   ordered.forEach(function(t){
     var arr=F.filter(function(a){return a.section===t[0]});
     if(!arr.length)return;
-    var lim=(typeF||Q||mosqueF)?arr.length:3;
+    var lim=(typeF||Q||mosqueF.length)?arr.length:3;
     body.appendChild(headEl(t[1],arr.length,(typeF||Q)?null:function(){typeF=t[0];window.scrollTo(0,0);render()}));
     body.appendChild(cardEl(arr.slice(0,lim).map(rowEl)));
     if(!typeF&&t[0]==="excerpt"){
@@ -662,10 +678,11 @@ function tick(){
 
 function wire(){
   $("arc-q").oninput=function(){qs=this.value;render()};
+  $("arc-mqb").onclick=function(){var P=$("arc-mqp");P.hidden=!P.hidden;this.setAttribute("aria-expanded",P.hidden?"false":"true")};
   $("arc-sortb").onclick=function(){sortNew=!sortNew;render();var r=document.querySelector("#arc-body .arc-h");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})};
-  $("arc-fb").onclick=function(){typeF="";qs="";sortNew=true;seriesOpen=null;mosqueF="";$("arc-q").value="";render()};
+  $("arc-fb").onclick=function(){typeF="";qs="";sortNew=true;seriesOpen=null;mosqueF=[];$("arc-q").value="";render()};
   var v1=$("v-arch"),v2=$("v-arch2");
-  var sync=function(){var on=v1.classList.contains("on");v2.classList.toggle("on",on);if(!on)return;if(window.__pendingMosque){mosqueF=window.__pendingMosque;window.__pendingMosque=null;typeF="";seriesOpen=null;qs="";var qq=document.getElementById("arc-q");if(qq)qq.value="";render();window.scrollTo(0,0);return}if(!v2.dataset.done){v2.dataset.done="1";render()}};
+  var sync=function(){var on=v1.classList.contains("on");v2.classList.toggle("on",on);if(!on)return;if(window.__pendingMosque){mosqueF=[window.__pendingMosque];window.__pendingMosque=null;typeF="";seriesOpen=null;qs="";var qq=document.getElementById("arc-q");if(qq)qq.value="";render();window.scrollTo(0,0);return}if(!v2.dataset.done){v2.dataset.done="1";render()}};
   new MutationObserver(sync).observe(v1,{attributes:true,attributeFilter:["class"]});
   sync();
   if(timer)clearInterval(timer);
