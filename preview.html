@@ -272,7 +272,7 @@ html.dark .item .ic{background:#ffffff14!important}
 button,.mcard,.tcard,.item{-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s}
 button:active,.mcard:active,.tcard:active{transform:scale(.95)}.item:active{transform:scale(.985)}
 .rpx{position:relative;overflow:hidden}.rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rpa .55s ease-out forwards;pointer-events:none}@keyframes rpa{to{transform:scale(1);opacity:0}}
-.view.on{animation:vin .32s ease both}@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view.on{animation:none!important}@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pop{animation:pin .2s cubic-bezier(.34,1.56,.64,1) both;transform-origin:top left}@keyframes pin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 nav button.on svg{animation:nb .4s cubic-bezier(.34,1.56,.64,1)}@keyframes nb{0%{transform:scale(.7)}100%{transform:scale(1)}}
 .rise{animation:vin .4s ease both}
@@ -343,4 +343,5 @@ nav button.on svg{animation:nb .4s cubic-bezier(.34,1.56,.64,1)}@keyframes nb{0%
 <div class="toast" id="ts"></div>
 <script defer src="config.js?v=20261129y"></script>
 <script defer src="sitep.js?v=1"></script>
+<script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});})();</script>
 </body></html>
