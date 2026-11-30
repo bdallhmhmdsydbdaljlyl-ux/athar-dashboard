@@ -740,5 +740,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 </script>
 <style id="herofont">.hero2 h2.fh{font-family:"Aref Ruqaa",Norsal,Cairo,serif;font-weight:700;font-size:36px;line-height:1.5}</style><style id="seccss">.cdb #cdb3>div{width:56px}.cdb #cdb3>div b{display:block;will-change:transform}#cdS{transform-origin:50% 60%}</style><style id="datecss">.hdate{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700!important;font-size:23px!important;line-height:1.6!important}.hdate .hdn{font-size:25px;font-weight:700}</style><script id="datejs">(function(){var el=document.getElementById("nxd");if(!el)return;var busy=false;function paint(){if(busy)return;var t=el.textContent;if(!t)return;var html=t.replace(/([\u0660-\u0669\u06F0-\u06F9][\u0660-\u0669\u06F0-\u06F9:.\u066B]*)/g,'<span class="hdn">$1</span>');if(html!==el.innerHTML){busy=true;el.innerHTML=html;busy=false}}try{new MutationObserver(function(){paint()}).observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}paint();setTimeout(paint,1500);setTimeout(paint,4000)})();</script><style id="fix2css">#cdb3 b{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700}#cdb3 i.dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal}#cdb3 i.dg s{display:block;text-decoration:none;line-height:1.15}#cdb3 i.dg s+s{position:absolute;inset:0;transform:translateY(100%)}.fctl{direction:ltr;justify-content:center;align-items:center;gap:12px;position:static}.fctl>*{position:static!important;margin:0!important;flex:none;transform:none!important}#arc-fb{display:none;width:auto;height:38px;padding:0 11px;gap:6px;align-items:center;font-size:12.5px;font-weight:600;font-family:inherit}#arc-fb span{white-space:nowrap}#arc-fb.show{display:flex;animation:arcPop .34s ease-out}@keyframes arcPop{0%{transform:scale(.7);opacity:.35}70%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
-.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style><div id="vstamp" style="position:fixed;bottom:74px;left:8px;z-index:60;font-size:10px;color:#8B8474;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:8px;pointer-events:none" dir="rtl">آخر تحديث ٥:٠٠ م</div>
+.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style><div id="vstamp" style="position:fixed;bottom:74px;left:8px;z-index:60;font-size:10px;color:#8B8474;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:8px;pointer-events:none" dir="rtl">آخر تحديث ٥:٣٥ م</div>
+<script id="dbgjs">
+(function(){
+if(!/[?&#]debug=1/.test(location.href))return;
+var errs=[];window.addEventListener("error",function(e){errs.push((e.message||"err")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno);draw()});
+var lastTap="—";
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".mcard,.mqr");if(t){lastTap=(t.textContent||"").trim().slice(0,30);draw();setTimeout(draw,600);setTimeout(draw,1500)}},true);
+function g(id){var e=document.getElementById(id);return e?e.classList.contains("on"):false}
+function draw(){
+var p=document.getElementById("dbgbox");if(!p)return;
+var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(x){n=-2}
+var chip="";var c=document.querySelector("#v-arch2 .fch .k, #v-arch .fch .k");if(c)chip=c.textContent;
+var v=document.getElementById("vstamp");
+p.textContent="إصدار: "+(v?v.textContent:"?")
++" | بيانات: "+(n>0?n+" مقطع":n===0?"فاضية!":"لسه بتنزل")
++" | أرشيف١:"+(g("v-arch")?"ظاهر":"مخفي")+" أرشيف٢:"+(g("v-arch2")?"ظاهر":"مخفي")
++" | مسجد معلّق: "+(window.__pendingMosque||"—")
++" | آخر ضغطة: "+lastTap
++" | الفلتر: "+(chip||"—")
++" | أخطاء: "+errs.length+(errs.length?" :: "+errs[errs.length-1].slice(0,80):"")
++" | تخزين: "+Object.keys(localStorage).join(",")
++" | "+navigator.userAgent.slice(0,60);
+}
+var d=document.createElement("div");d.id="dbgbox";d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:999;background:#111;color:#7fff9f;font:10px/1.5 monospace;padding:4px 6px;direction:rtl;white-space:pre-wrap;max-height:38vh;overflow:auto";document.body.appendChild(d);draw();setInterval(draw,1000);
+})();
+</script>
 </body></html>
