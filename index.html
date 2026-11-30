@@ -497,7 +497,7 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 <script id="arc2js">
 (function(){
 var A=null,typeF="",qs="",sortNew=true,seriesOpen=null,tries=0,timer=null,mosqueF=[];
-window.__arcSetMosque=function(m){window.__pendingMosque=null;mosqueF=m?[m]:[];typeF="";seriesOpen=null;qs="";var q=document.getElementById("arc-q");if(q)q.value="";render();window.scrollTo(0,0)};
+window.__arcSetMosque=function(m){if(!A)return;window.__pendingMosque=null;mosqueF=m?[m]:[];typeF="";seriesOpen=null;qs="";var q=document.getElementById("arc-q");if(q)q.value="";render();window.scrollTo(0,0)};
 var TYPES=[["lesson","دروس"],["khutba","خطب"],["tilawa","تلاوات"],["excerpt","مقتطفات"]];
 var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function $(i){return document.getElementById(i)}
@@ -731,7 +731,7 @@ function wire(){
 function boot(){
   var t=setInterval(function(){
     tries++;
-    if(window.__A&&window.__A.getAll&&window.__A.getAll().length>10){clearInterval(t);A=window.__A;render();wire()}
+    if(window.__A&&window.__A.getAll&&window.__A.getAll().length>10){clearInterval(t);A=window.__A;if(window.__pendingMosque){mosqueF=[window.__pendingMosque];window.__pendingMosque=null}render();wire()}
     else if(tries>400){clearInterval(t)}
   },100);
 }
