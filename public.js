@@ -18,14 +18,6 @@
     bind: function () {
       var box = document.getElementById('sg-box'); if (!box || !R || !R.select) return;
       var K = { invite: 'دعوة للشيخ', site: 'اقتراح للموقع', bot: 'اقتراح للبوت' };
-      var WAKEY = 'athar.sheikh.wa';
-      var cn = document.createElement('button'); cn.className = 'btn btn--ghost btn--sm'; cn.style.marginBottom = '8px'; cn.textContent = 'تغيير رقم واتساب الشيخ';
-      cn.onclick = function () {
-        var cur = ''; try { cur = localStorage.getItem(WAKEY) || ''; } catch (e) {}
-        var n = String(window.prompt('رقم واتساب الشيخ الحالي: ' + (cur || 'لسه متسجلش') + '\nاكتب الرقم الجديد بالكود الدولي من غير +، أو سيبه فاضي للمسح.') || '').replace(/\D/g, '');
-        try { if (n) localStorage.setItem(WAKEY, n); else localStorage.removeItem(WAKEY); } catch (e) {}
-      };
-      box.appendChild(cn);
       R.select('site_suggestions', 'select=id,kind,message,name,created_at&order=created_at.desc&limit=100').then(function (rows) {
         box.textContent = '';
         if (!rows || !rows.length) { box.textContent = 'لسه ما وصلش حاجة.'; return; }
@@ -34,18 +26,7 @@
           var h = document.createElement('b'); h.textContent = (K[r.kind] || r.kind) + (r.name ? ' · ' + r.name : '');
           var s = document.createElement('small'); s.style.cssText = 'display:block;color:#7E8A84;margin:2px 0'; s.textContent = new Date(r.created_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' });
           var m = document.createElement('p'); m.style.cssText = 'white-space:pre-wrap;line-height:1.7'; m.textContent = r.message;
-          var wb = document.createElement('button'); wb.className = 'btn btn--primary btn--sm'; wb.style.marginTop = '6px'; wb.textContent = 'ابعت للشيخ واتساب';
-          wb.onclick = function () {
-            var n = ''; try { n = localStorage.getItem(WAKEY) || ''; } catch (e) {}
-            if (!n) {
-              n = String(window.prompt('اكتب رقم واتساب الشيخ بالكود الدولي من غير + (مثال: 201001234567). هيتحفظ في اللوحة على جهازك بس.') || '').replace(/\D/g, '');
-              if (!n) return;
-              try { localStorage.setItem(WAKEY, n); } catch (e) {}
-            }
-            var txt = (K[r.kind] || r.kind) + ' من موقع أثر' + (r.name ? ' — ' + r.name : '') + ':\n' + r.message;
-            window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(txt), '_blank');
-          };
-          d.appendChild(h); d.appendChild(s); d.appendChild(m); d.appendChild(wb); box.appendChild(d);
+          d.appendChild(h); d.appendChild(s); d.appendChild(m); box.appendChild(d);
         });
       }, function () { box.textContent = 'تعذّر التحميل.'; });
     }
