@@ -70,7 +70,7 @@ try {
   if (!localStorage.getItem('athar.sv.seen.v1')) localStorage.setItem('athar.sv.seen.v1', JSON.stringify({ msgs: NOW - 2 * DAY, users: NOW - 2 * DAY, content: 183 }));
 } catch (e) {}
 </script>
-<script src="/preview/stats-view.js"></script>
+<script src="/stats-view.js"></script>
 <script>
 document.getElementById('view').innerHTML = window.AtharViews.stats.render();
 </script>
