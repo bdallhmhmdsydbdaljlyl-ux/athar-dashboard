@@ -716,12 +716,38 @@
   function msgKind(t) { return COURTESY.test(t) ? 'thanks' : 'ask'; }
   /* ---------- نقط «جديد» جوه الصفحة (آخر زيارة محفوظة على الجهاز في localStorage) ---------- */
   var SEEN_KEY = 'athar.sv.seen.v1';
-  function seenGet() {
-    var m = null; try { m = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { m = null; }
-    if (!m || !m.msgs || !m.users) { m = { msgs: Date.now(), users: Date.now() }; try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
-    return m;
+  var SEEN_META = 'athar_sv_seen', seenTimer = 0, seenPushedAt = 0;
+  function seenLocal() { var m = null; try { m = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { m = null; } return (m && m.msgs && m.users) ? m : null; }
+  function seenSave(m) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+  function seenGet() { var m = seenLocal(); if (!m) { m = { msgs: Date.now(), users: Date.now() }; seenSave(m); seenPush(); } return m; }
+  /* مزامنة بين أجهزة المالك: بتتخزن في بيانات حسابه (Supabase Auth user_metadata) من غير جدول جديد. أي فشل: صامت. */
+  function authCall(method, body) {
+    var cfg = window.ATHAR_CONFIG || {}, API = String(cfg.supabaseUrl || '').replace(/\/+$/, ''), sess = R.session && R.session();
+    if (!sess || !sess.access_token || !API) return Promise.reject(new Error('x'));
+    return fetch(API + '/auth/v1/user', { method: method, headers: { apikey: String(cfg.anonKey || ''), Authorization: 'Bearer ' + sess.access_token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); });
   }
-  function seenSet(k) { var m = seenGet(); m[k] = Date.now(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+  function seenPull() {
+    return authCall('GET').then(function (u) {
+      var d = u && u.user_metadata && u.user_metadata[SEEN_META], l = seenLocal();
+      if (!d || !d.msgs || !d.users) return;
+      var m = { msgs: Math.max(+d.msgs || 0, l ? l.msgs : 0), users: Math.max(+d.users || 0, l ? l.users : 0) };
+      seenSave(m);
+    }).catch(function () { /* صامت */ });
+  }
+  function seenPush() {
+    var now = Date.now();
+    if (seenTimer) return;
+    seenTimer = setTimeout(function () {
+      seenTimer = 0; seenPushedAt = Date.now();
+      var l = seenLocal(); if (!l) return;
+      authCall('GET').then(function (u) {
+        var meta = (u && u.user_metadata) || {}, d = meta[SEEN_META] || {};
+        meta[SEEN_META] = { msgs: Math.max(+d.msgs || 0, l.msgs), users: Math.max(+d.users || 0, l.users), ts: Date.now() };
+        return authCall('PUT', { data: meta });
+      }).catch(function () { /* صامت */ });
+    }, Math.max(1500, 5000 - (now - seenPushedAt)));
+  }
+  function seenSet(k) { var m = seenGet(); m[k] = Date.now(); seenSave(m); seenPush(); }
   function newMsgsN() {
     var p = state.prev && state.prev.msgs; if (!p) return 0;
     return nonOwner(state.ev).filter(function (x) { return (x.kind === 'text' || x.kind === 'miss') && +new Date(x.at) > p; }).length;
@@ -905,7 +931,7 @@
       state.s = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null;
       state.cover = null;
       state.ev.forEach(function (x) { var t = +new Date(x.at); if (state.cover === null || t < state.cover) state.cover = t; });
-      if (!state.prev) state.prev = seenGet();
+      if (!state.prev && !state.prevBusy) { state.prevBusy = true; seenPull().then(function () { state.prev = seenGet(); paint(); }); }
       state.err = state.evErr ? ((R.signedIn && !R.signedIn()) ? 'سجّل الدخول بحساب المالك عشان تظهر الإحصائيات الحقيقية.' : 'مقدرتش أقرا سجل استخدام البوت (' + state.evErr + ').') : ''; state.evErr = ''; state.loadedAt = Date.now();
       paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
