@@ -62,7 +62,8 @@
     if (!el) return;
     if (!el._d) { el.innerHTML = '<i class="dg"><s></s><s></s></i><i class="dg"><s></s><s></s></i>'; el._d = el.querySelectorAll('i.dg'); el._v = ['\u0000', '\u0000']; }
     var ch = str.split(''); if (ch.length === 1) ch = ['', ch[0]];
-    var rm = true; /* حركة الأرقام متعطّلة دائمًا: بتعمل وميض/شرخ على أندرويد — التبديل الفوري أثبت */ try { rm = rm || matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { /* ignore */ }
+    if (el._d && el._d[0]) el._d[0].style.display = ch[0] === '' ? 'none' : '';
+    var rm = false; try { rm = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { /* ignore */ }
     for (var k = 0; k < 2; k++) {
       if (el._v[k] === ch[k]) continue;
       var w = el._d[k], a = w.children[0], b = w.children[1];
@@ -93,7 +94,7 @@
       el.setAttribute('data-m', mode);
     }
     var set = function (u, v) { var b = el.querySelector('[data-u="' + u + '"]'); if (b) setDigits(b, v); };
-    if (dd) el.querySelector('[data-u="d"]').textContent = AR(dd);
+    if (dd) set('d', AR(dd));
     set('h', two(Math.floor(sec % 86400 / 3600))); set('m', two(Math.floor(sec % 3600 / 60))); set('s', two(sec % 60));
   }
   function unit(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? AR(n) + ' ' + few : AR(n) + ' ' + many; }
