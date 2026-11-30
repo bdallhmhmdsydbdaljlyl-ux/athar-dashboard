@@ -4,7 +4,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230F7558%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27%3Eأ%3C/text%3E%3C/svg%3E"><link rel="canonical" href="https://bdallhmhmdsydbdaljlyl-ux.github.io/athar-dashboard/"><meta name="theme-color" content="#0F7558">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://athar-archive-bot.onrender.com https://wsrv.nl; media-src 'self' blob: https://archive.org https://*.archive.org; connect-src 'self' https://nmtqcvwklxvswjfvolrm.supabase.co https://athar-archive-bot.onrender.com https://archive.org https://*.archive.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://wsrv.nl" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Amiri+Quran&family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500&display=swap"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Amiri+Quran&family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Amiri+Quran&family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500&display=swap"><noscript><link rel="preload" href="Norsal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Amiri+Quran&family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
 <style>
 @font-face{font-family:"Norsal";src:url("Norsal.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--g:#0F7558;--gd:#084A38;--gold:#C79A2B;--ink:#22302B;--mut:#56635D;--bg:#F7F4EC;--card:#fff;--line:#E4DED0;--soft:#E9F4EF;--sh:0 2px 10px #0a3a2b12;--fs:1}
@@ -310,6 +312,36 @@ nav button.on svg{animation:nb .4s cubic-bezier(.34,1.56,.64,1)}@keyframes nb{0%
 <section class="view on" id="v-home">
 <div class="hero2" id="hero"><div class="hin"><div class="orn"><i></i><span>✦</span><i></i></div><h2 class="fh" id="welt">أهلاً بك في أثر</h2><p class="hsub">خطب ودروس وتلاوات مساجدك في مكان واحد</p><div class="hsep"></div><small class="hk">الخطبة القادمة</small><div class="hdate fh" id="nxd">بيتحمّل…</div><div class="hmq" id="nxm"></div><div class="cdb" id="cdb" hidden><small id="cdW"></small><div id="cdb3"><div><b id="cdD">٠</b><span>يوم</span></div><div><b id="cdH">٠</b><span>ساعة</span></div><div><b id="cdM">٠</b><span>دقيقة</span></div></div><div id="cdbx" hidden><b id="cdT">النهاردة</b></div></div><button class="rndp" id="rndb"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>خطبة عشوائية</button></div></div>
 <div class="lcd" id="cont" hidden></div>
+<script>/* instant hero (preview only): date + countdown before any data arrives */
+(function(){
+function AR(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
+var K={h:11,m:41};
+function off(ts){try{var p=new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(ts)),o={};p.forEach(function(x){o[x.type]=x.value});return Math.round((Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second)-ts)/60000)}catch(e){return 120}}
+function cts(y,m,d,hh,mm){var g=Date.UTC(y,m-1,d,hh,mm);for(var i=0;i<2;i++){g=Date.UTC(y,m-1,d,hh,mm)-off(g)*60000}return g}
+function cairoNow(){var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value});return {y:+o.year,m:+o.month,d:+o.day,h:(+o.hour)%24,mi:+o.minute}}
+function nextFriday(){var n=cairoNow(),t=Date.UTC(n.y,n.m-1,n.d);var dt=new Date(t),w=dt.getUTCDay();var add=(5-w+7)%7;if(add===0&&(n.h>K.h||(n.h===K.h&&n.mi>=K.m)))add=7;var f=new Date(t+add*864e5);return {y:f.getUTCFullYear(),m:f.getUTCMonth()+1,d:f.getUTCDate()}}
+function paint(){
+ var f=nextFriday(),tgt=cts(f.y,f.m,f.d,K.h,K.m),diff=tgt-Date.now();
+ var iso=f.y+"-"+("0"+f.m).slice(-2)+"-"+("0"+f.d).slice(-2);
+ var nx=document.getElementById("nxd"),cd=document.getElementById("cdb");
+ var mq=document.getElementById("nxm");
+ if(!nx||!cd||window.__heroDone||(mq&&mq.textContent.trim()))return;
+ var d=new Date(iso+"T12:00:00+02:00");
+ nx.textContent=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long"}).format(d).replace("،","")+" \u00b7 "+AR(K.h)+":"+AR(("0"+K.m).slice(-2))+" \u0635";
+ cd.hidden=false;
+ var d3=document.getElementById("cdb3"),bx=document.getElementById("cdbx"),w=document.getElementById("cdW");
+ var dd=Math.floor(diff/864e5),hh=Math.floor(diff%864e5/36e5),mm=Math.floor(diff%36e5/6e4);
+ if(diff<=0){d3.hidden=true;bx.hidden=false;document.getElementById("cdT").textContent="النهاردة";w.textContent="";return}
+ d3.hidden=false;bx.hidden=true;
+ document.getElementById("cdD").textContent=AR(dd);
+ document.getElementById("cdH").textContent=AR(("0"+hh).slice(-2));
+ document.getElementById("cdM").textContent=AR(("0"+mm).slice(-2));
+ d3.children[0].hidden=(dd===0);
+ w.textContent="يوم "+new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long"}).format(d);
+}
+try{paint();setInterval(paint,20000)}catch(e){}
+})();
+</script>
 <div id="mqw"><div class="sk sk1"></div></div>
 <div id="topw"></div>
 <div id="ayw" hidden><div class="sh3"><i class="dm"></i><h3 class="fh">آية اليوم</h3><small id="aytx" class="n"></small></div>
