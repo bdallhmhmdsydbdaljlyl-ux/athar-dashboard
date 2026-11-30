@@ -384,7 +384,7 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
 <script defer src="config.js?v=20261129y"></script>
-<script defer src="sitep.js?v=10"></script>
+<script defer src="sitep.js?v=11"></script>
 <script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});var av=document.querySelector(".view.on");if(av){last=av;setTimeout(function(){run(av)},60)}
 function boot(){var v=document.querySelector(".view.on")||document.querySelector(".view");if(v&&document.getAnimations&&document.getAnimations().length===0)run(v)}window.addEventListener("load",function(){setTimeout(boot,80)});setTimeout(boot,1200);})();</script>
 <style id="arc2css">
@@ -746,20 +746,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 if(!/[?&#]debug=1/.test(location.href))return;
 var errs=[];window.addEventListener("error",function(e){errs.push((e.message||"err")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno);draw()});
 var lastTap="—";
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".mcard,.mqr");if(t){lastTap=(t.textContent||"").trim().slice(0,30);draw();setTimeout(draw,600);setTimeout(draw,1500)}},true);
+function cn(t){return String(t.className&&t.className.baseVal!==undefined?t.className.baseVal:t.className).slice(0,18)}
+var rec=function(e,kind){
+var t=e.target;
+var x=e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX,y=e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY;
+var hit=document.elementFromPoint(x,y);
+var d=hit&&hit.closest?hit.closest(".mcard,.mqr"):null;
+var r=hit?hit.getBoundingClientRect():null;
+lastTap=kind+" x"+Math.round(x)+",y"+Math.round(y)
++" ⇒ "+(hit?hit.tagName+"."+cn(hit):"لاشيء")
++(d?" CARD:"+(d.textContent||"").trim().slice(0,20):"")
++(r?" r"+Math.round(r.top)+"-"+Math.round(r.bottom):"");
+draw();setTimeout(draw,600);setTimeout(draw,1500);
+};
+document.addEventListener("click",function(e){rec(e,"ضغطة")},true);
+document.addEventListener("touchstart",function(e){rec(e,"لمسة")},true);
 function g(id){var e=document.getElementById(id);return e?e.classList.contains("on"):false}
 function draw(){
 var p=document.getElementById("dbgbox");if(!p)return;
 var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(x){n=-2}
 var chip="";var c=document.querySelector("#v-arch2 .fch .k, #v-arch .fch .k");if(c)chip=c.textContent;
 var v=document.getElementById("vstamp");
+var vv=window.visualViewport;
 p.textContent="إصدار: "+(v?v.textContent:"?")
++" | سكربت: "+(window.__SITEP_V||"قديم!")
 +" | بيانات: "+(n>0?n+" مقطع":n===0?"فاضية!":"لسه بتنزل")
 +" | أرشيف١:"+(g("v-arch")?"ظاهر":"مخفي")+" أرشيف٢:"+(g("v-arch2")?"ظاهر":"مخفي")
 +" | مسجد معلّق: "+(window.__pendingMosque||"—")
-+" | آخر ضغطة: "+lastTap
++" | آخر: "+lastTap
 +" | الفلتر: "+(chip||"—")
 +" | أخطاء: "+errs.length+(errs.length?" :: "+errs[errs.length-1].slice(0,80):"")
++" | مقاس:"+innerWidth+"x"+innerHeight+" dpr"+devicePixelRatio+" scale"+(vv?vv.scale.toFixed(2):"?")+" off"+(vv?Math.round(vv.offsetTop):"?")+" scroll"+Math.round(scrollY)
 +" | تخزين: "+Object.keys(localStorage).join(",")
 +" | "+navigator.userAgent.slice(0,60);
 }
