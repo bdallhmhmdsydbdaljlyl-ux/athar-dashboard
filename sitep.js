@@ -1,4 +1,4 @@
-window.__SITEP_V="20261130d";
+window.__SITEP_V="20261130e";
 (function(){"use strict";
 var cfg=window.ATHAR_CONFIG||{};
 var U="https://nmtqcvwklxvswjfvolrm.supabase.co",K=null,BOT="https://athar-archive-bot.onrender.com",ADMIN="5a3f8ae8-a698-461d-be65-548ebf2210e2",VK="athar.visitor.v1",AK="athar.session.v1";try{if(!localStorage.getItem("athar.signout.20261130")){localStorage.removeItem(VK);localStorage.removeItem(AK);localStorage.setItem("athar.signout.20261130","1")}}catch(e){}
@@ -30,8 +30,8 @@ function savePos(){localStorage.setItem("pos",JSON.stringify(pos))}
 function applyTheme(){var d=localStorage.getItem("dark")==="1",b=localStorage.getItem("bigfont")==="1";document.documentElement.classList.toggle("dark",d);document.documentElement.classList.toggle("big",b)}
 applyTheme();
 /* nav */
-function drawNav(){$("nav").innerHTML=NAVI.map(function(n){return'<button data-v="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span>'+n[2]+'</span>'+n[1]+'</button>'}).join("")}
-function go(v,noScroll){view=v;["home","arch","fav","inv"].forEach(function(x){$("v-"+x).className="view"+(x===v?" on":"")});drawNav();if(!noScroll)window.scrollTo(0,0);if(v==="fav")drawFav();try{history.replaceState(null,"","#"+v+location.search.replace(/^$/,""))}catch(e){}}
+function drawNav(){$("nav").innerHTML=NAVI.map(function(n){return'<button data-v="'+n[0]+'" class="'+((view==="les"?"arch":view)===n[0]?"on":"")+'"><span>'+n[2]+'</span>'+n[1]+'</button>'}).join("")}
+function go(v,noScroll){view=v;["home","arch","fav","inv","les"].forEach(function(x){var el=$("v-"+x);if(el)el.className="view"+(x===v?" on":"")});if(v!=="les")document.title="أثر الشيخ محمد عبد الجليل | دروس وخطب وتلاوات صوتية";drawNav();if(!noScroll)window.scrollTo(0,0);if(v==="fav")drawFav();try{history.replaceState(null,"","#"+v+location.search.replace(/^$/,""))}catch(e){}}
 $("nav").onclick=function(e){var b=e.target.closest("button");if(b)go(b.getAttribute("data-v"))};
 
 /* helpers */
@@ -287,7 +287,7 @@ drawNav();drawAcc();loadHome();loadAyah();drawQ();
 api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000").then(function(r){all=r.map(function(a){a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);var _b=a.t.replace(/\s*(?:شرح\s*)?كتاب\s*[0-9٠-٩]+\s*س[ؤو]ال\s*وجواب\s*في\s*العقيدة\s*$/,"").trim();if(_b)a.t=_b;byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:3650})}).then(function(r){r.forEach(function(x){plays[x.id]=x.plays});draw()}).catch(function(){});
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:7})}).then(function(r){r.forEach(function(x){wk[x.id]=x.plays});drawHomeLists()}).catch(function(){$("topw").hidden=true});
-var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){go("arch");play(a,sk)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}
+var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a.t+" | أثر الشيخ محمد عبد الجليل";$("lsic").innerHTML=(ICON[a.section]||"").replace(/width="38" height="38"/,'width="72" height="72"');$("lst").textContent=a.t;var c=[SEC[a.section],a.mosque,a.duration_s?fmt(a.duration_s):""];try{if(a.recorded_on){var d=new Date(a.recorded_on+"T12:00:00");if(!isNaN(d))c.push(d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}}catch(e){}var f=$("lsch");f.innerHTML="";c.filter(Boolean).forEach(function(x,i){var sp=document.createElement("span");sp.className=i===0?"k":"";sp.textContent=x;f.appendChild(sp)});go("les",true)}$("lsp").onclick=function(){if(lesA)play(lesA,lesS)};$("lss").onclick=function(){if(lesA)shareClip(lesA)};$("lsq").onclick=function(){if(lesA)addQ(lesA)};$("lsb").onclick=function(){go("arch")};var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){renderLes(a,sk)}else{go("arch",true)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}
 }).catch(function(){$("list").innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';$("mqw").innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.<br><button class="btn o" onclick="location.reload()">إعادة المحاولة</button></div>'});
 
 window.__A={togglePlay:togglePlay,getAll:function(){return all},cur:function(){return cur},play:play,fmt:fmt,AR:AR,likes:likes,isHeard:isHeard,toggleLike:toggleLike,rowMenu:rowMenu,plays:plays};
