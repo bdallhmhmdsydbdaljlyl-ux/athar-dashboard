@@ -249,7 +249,8 @@
       if (x.kind !== 'miss') return;
       var raw = String(x.detail || '').trim();
       if (!raw || NOISE.test(raw)) return;
-      if (raw.replace(/[^\u0621-\u064Aa-zA-Z0-9]/g, '').length < 2) return; /* حرف واحد أو رمز مش طلب */
+      var unclear = raw.replace(/[^\u0621-\u064Aa-zA-Z0-9]/g, '').length < 2; /* حرف واحد أو رمز: غير مفهوم */
+      if (unclear) return;
       var k = cleanLabel(raw) || raw;
       if (!g[k]) g[k] = { label: raw, count: 0, mosque: mosqueOf(k), topic: topicOf(k), last: 0 };
       g[k].count++; var t4 = +new Date(x.at); if (t4 > g[k].last) g[k].last = t4;
@@ -305,7 +306,7 @@
   /* ---------- الحالة ---------- */
   var state = { view: 'users', tab: 'summary', period: '7d', s: null, users: [], ev: [], err: '', loadedAt: 0, q: '', cover: null, done: {}, doneOk: null, msgf: 'all', toast: '' };
   var OPEN = {};
-  var TABS = [['summary', 'الخلاصة'], ['content', 'المحتوى'], ['needs', 'احتياجات المستخدمين'], ['msgs', 'الرسائل']];
+  var TABS = [['summary', 'الخلاصة'], ['content', 'المحتوى'], ['needs', 'رسائل الناس']];
 
   function naBox(t, s) { return '<div class="sv4-na-box"><b>' + esc(t || 'غير متاح حاليًا') + '</b><span>' + esc(s || 'البوت مش بيسجّل الرقم ده لسه.') + '</span></div>'; }
   function emptyBox() { return '<div class="sv4-empty"><span style="color:var(--gold,#D4A72C);font-size:18px">✦</span><b>لسه مفيش بيانات كفاية</b><span>أول ما الناس تستخدم البوت، الأرقام هتظهر هنا.</span></div>'; }
@@ -519,7 +520,7 @@
     var items = q ? tl.items.filter(function (x) { return nq(x.label).indexOf(q) >= 0; }) : tl.items;
     var inner = '<div class="sv4-search">' + icon('search') + '<input type="search" inputmode="search" placeholder="دوّر في نص الرسائل" value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في الرسائل"></div>';
     inner += items.length ? topRest(items.slice(0, 200).map(function (x) { return { label: x.label, at: x.at }; }), { id: 'msgs', quote: true }) : emptyBox();
-    inner += '<p class="sv4-note">نصوص بس، من غير أسماء. الرسائل بتتسجل مرة واحدة كل دقيقة كحد أقصى.</p>';
+    inner += '<p class="sv4-note">الرسائل بتتسجل مرة واحدة كل دقيقة كحد أقصى.</p>';
     h += sec('أحدث الرسائل', inner, { sub: tl.people + ' كتبوا', wide: true });
     if (tl.top.length) h += sec('أكثر الرسائل تكرارًا', topRest(tl.top, { id: 'msgtop' }), { lead: 'نفس الكلام اللي بيتكرر.' });
     return h;
@@ -713,32 +714,95 @@
 
   /* ---------- v5: الرسائل ---------- */
   function msgKind(t) { return COURTESY.test(t) ? 'thanks' : 'ask'; }
+  function whoHTML(x) {
+    var nm = String(x.name || '').trim(), um = /@([A-Za-z0-9_]{4,32})/.exec(nm), base = nm.replace(/\s*\(?@[A-Za-z0-9_]{4,32}\)?\s*$/, '').trim();
+    var h = '<div class="sv5-who" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:3px 0 4px;font-size:13px;font-weight:700">';
+    h += '<span>' + esc(base || (um ? '@' + um[1] : 'مستخدم #' + x.uid)) + '</span>';
+    if (um) h += '<a href="https://t.me/' + um[1] + '" target="_blank" rel="noopener noreferrer" style="color:#0a6b52;text-decoration:none;border:1px solid #d9c98f;border-radius:999px;padding:1px 9px;font-size:12px">@' + um[1] + ' · راسله</a>';
+    else h += '<small style="opacity:.65;font-weight:400">من غير يوزر · رقم ' + esc(x.uid) + '</small>';
+    return h + '</div>';
+  }
   function msgsBody5() {
     var ev = rangeData().ev;
     var items = [], g = {};
     ev.forEach(function (x) {
       if (x.kind !== 'text') return;
       var t = String(x.detail || '').trim(); if (!t) return;
-      var k = (cleanLabel(t) || t).slice(0, 80);
-      if (!g[k]) { g[k] = { label: t, count: 0, at: x.at, kind: msgKind(t) }; items.push(g[k]); }
+      var k = String(x.user_id) + '|' + (cleanLabel(t) || t).slice(0, 80);
+      if (!g[k]) { g[k] = { label: t, count: 0, at: x.at, kind: msgKind(t), uid: x.user_id, name: String(x.name || '') }; items.push(g[k]); }
       g[k].count++; if (new Date(x.at) > new Date(g[k].at)) g[k].at = x.at;
     });
     items.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
     var f = state.msgf, q = nq(state.q);
-    var list = items.filter(function (x) { return (f === 'all' || x.kind === f) && (!q || nq(x.label).indexOf(q) >= 0); });
+    var isU = function (x) { return String(x.label).replace(/[^\u0621-\u064Aa-zA-Z0-9]/g, '').length < 2; };
+    var uncl = items.filter(function (x) { return isU(x) && (!q || nq(x.label).indexOf(q) >= 0); });
+    var list = items.filter(function (x) { return !isU(x) && (f === 'all' || x.kind === f) && (!q || nq(x.label).indexOf(q) >= 0); });
     var open = !!OPEN['msgs5'], shown = open ? list.slice(0, 200) : list.slice(0, 5);
     var chips = [['all', 'الكل'], ['ask', 'استفسارات'], ['thanks', 'شكر وتحيات']].map(function (c) { return '<button type="button" class="sv5-fc" aria-pressed="' + (f === c[0]) + '" data-sv5-filter="' + c[0] + '">' + c[1] + '</button>'; }).join('');
     var h = '<div class="sv4-search sv5-s">' + icon('search') + '<input type="search" inputmode="search" placeholder="ابحث في الرسائل..." value="' + esc(state.q) + '" data-sv5-q aria-label="بحث في الرسائل"></div><div class="sv5-fcs">' + chips + '</div>';
     var inner = shown.map(function (x) {
-      return '<div class="sv5-m"><span class="sv5-mi">' + (x.kind === 'thanks' ? '♡' : '؟') + '</span><div><div class="sv5-mt"><span class="sv5-tag ' + (x.kind === 'thanks' ? 'is-thx' : '') + '">' + (x.kind === 'thanks' ? 'شكر وتحيات' : 'استفسار') + '</span><small>' + ago(x.at) + '</small></div><q>' + esc(x.label) + '</q></div>' + (x.count > 1 ? '<b class="sv5-x">×' + x.count + '</b>' : '') + '</div>';
+      return '<div class="sv5-m"><span class="sv5-mi">' + (x.kind === 'thanks' ? '♡' : '؟') + '</span><div><div class="sv5-mt"><span class="sv5-tag ' + (x.kind === 'thanks' ? 'is-thx' : '') + '">' + (x.kind === 'thanks' ? 'شكر وتحيات' : 'استفسار') + '</span><small>' + ago(x.at) + '</small></div>' + whoHTML(x) + '<q>' + esc(x.label) + '</q></div>' + (x.count > 1 ? '<b class="sv5-x">×' + x.count + '</b>' : '') + '</div>';
     }).join('') || naBox('مفيش رسالة بالنص ده', q ? 'جرّب كلمة تانية.' : 'جرب فلتر تاني أو فترة أطول.');
     if (list.length > 5) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="msgs5" aria-expanded="' + open + '">' + (open ? 'اطويها' : 'عرض المزيد (' + (list.length - 5) + ')') + '<span class="sv4-chev2' + (open ? ' is-up' : '') + '"></span></button>';
-    h += card('', 'أحدث الرسائل', 'المتكرر مدمج بشارة عداد · نصوص من غير أسماء', inner);
+    var uh = '';
+    if (uncl.length) {
+      var uo = !!OPEN['msgs:unc'];
+      uh = '<div class="sv5-donehd"><button type="button" class="sv5-dtoggle" data-sv5-more="msgs:unc" aria-expanded="' + uo + '"><span>غير مفهوم (' + uncl.length + ')</span><i class="sv4-chev2' + (uo ? ' is-up' : '') + '"></i></button>' +
+        (uo ? uncl.slice(0, 200).map(function (x) { return '<div class="sv5-dn" style="flex-wrap:wrap"><span>' + esc(x.label) + '</span><b>' + (x.count > 1 ? '×' + x.count : '') + '</b><small style="width:100%">' + whoHTML(x).replace(/margin:3px 0 4px/, 'margin:0') + '</small></div>'; }).join('') + '<p class="sv4-note">حرف واحد أو رمز بس، مش واضح المقصود.</p>' : '') + '</div>';
+    }
+    h += card('', 'أحدث الرسائل', 'المتكرر من نفس الشخص مدمج بشارة عداد', inner);
+    h += uh;
     h += '<p class="sv4-note" style="margin:0;text-align:center">الرسالة بتتسجل مرة واحدة كل دقيقة كحد أقصى. التصنيف تقريبي حسب الكلمات.</p>';
     return h;
   }
 
   /* ---------- الهيكل ---------- */
+  /* ---------- v6: رسائل الناس (الرسائل + البحث بلا نتيجة في قايمة واحدة) ---------- */
+  function mergedBody() {
+    var ev = rangeData().ev, items = [], g = {};
+    ev.forEach(function (x) {
+      var kind = x.kind === 'text' ? 'msg' : (x.kind === 'miss' ? 'miss' : '');
+      if (!kind) return;
+      var t = String(x.detail || '').trim(); if (!t) return;
+      if (kind === 'miss' && NOISE.test(t)) return;
+      var k = kind + '|' + String(x.user_id) + '|' + (cleanLabel(t) || t).slice(0, 80);
+      if (!g[k]) { g[k] = { label: t, count: 0, at: x.at, kind: kind, uid: x.user_id, name: String(x.name || '') }; items.push(g[k]); }
+      g[k].count++; if (new Date(x.at) > new Date(g[k].at)) g[k].at = x.at;
+      if (!g[k].name && x.name) g[k].name = String(x.name);
+    });
+    items.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    var f = (state.msgf === 'msg' || state.msgf === 'miss') ? state.msgf : 'all', q = nq(state.q);
+    var isU = function (x) { return String(x.label).replace(/[^\u0621-\u064Aa-zA-Z0-9]/g, '').length < 2; };
+    var pass = function (x) { return (f === 'all' || x.kind === f) && (!q || nq(x.label).indexOf(q) >= 0); };
+    var uncl = items.filter(function (x) { return isU(x) && pass(x); });
+    var all = items.filter(function (x) { return !isU(x) && pass(x); });
+    var todo = all.filter(function (x) { return !state.done[reqKey(x.label)]; });
+    var doneItems = all.filter(function (x) { return state.done[reqKey(x.label)]; });
+    var open = !!OPEN['needs:all'], shown = open ? todo.slice(0, 200) : todo.slice(0, 8);
+    var chips = [['all', 'الكل'], ['msg', 'رسائل'], ['miss', 'بحث بلا نتيجة']].map(function (c) { return '<button type="button" class="sv5-fc" aria-pressed="' + (f === c[0]) + '" data-sv5-filter="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+    var h = '<div class="sv4-search sv5-s">' + icon('search') + '<input type="search" inputmode="search" placeholder="ابحث في النص..." value="' + esc(state.q) + '" data-sv5-q aria-label="بحث"></div><div class="sv5-fcs">' + chips + '</div>';
+    var inner = '';
+    if (state.doneOk === false) inner += '<p class="sv4-note" style="color:#B3261E">زر «تم التنفيذ» مش قادر يوصل لقاعدة البيانات دلوقتي. جرب تاني بعد شوية.</p>';
+    inner += shown.map(function (x) {
+      var k = reqKey(x.label), isMiss = x.kind === 'miss';
+      return '<div class="sv5-need"><div class="sv5-nh"><span class="sv5-x">' + (x.count > 1 ? '×' + x.count : '·') + '</span><div style="min-width:0;flex:1"><div class="sv5-mt"><span class="sv5-tag ' + (isMiss ? '' : 'is-thx') + '">' + (isMiss ? 'بحث بلا نتيجة' : 'رسالة') + '</span><small>' + ago(x.at) + '</small></div>' + whoHTML(x) + '<q>' + esc(x.label) + '</q></div></div>' +
+        '<div class="sv5-na"><button type="button" class="sv5-btn is-done" data-sv5-done="' + esc(k) + '">' + IC.check.replace('width="22" height="22"', 'width="18" height="18"') + 'تم التنفيذ</button>' +
+        '<button type="button" class="sv5-btn" data-sv5-copy="' + esc(x.label) + '">' + IC.copy.replace('width="22" height="22"', 'width="18" height="18"') + 'نسخ</button>' + taskBtn(x) + '</div></div>';
+    }).join('') || naBox('مفيش حاجة هنا', q ? 'جرّب كلمة تانية.' : 'أي رسالة أو بحث بلا نتيجة هيظهر هنا.');
+    if (todo.length > 8) inner += '<button type="button" class="sv4-allbtn" data-sv5-more="needs:all" aria-expanded="' + open + '">' + (open ? 'اطويها' : 'عرض الكل (' + todo.length + ')') + '<span class="sv4-chev2' + (open ? ' is-up' : '') + '"></span></button>';
+    var dopen = !!OPEN['needs:done'];
+    inner += '<div class="sv5-donehd"><button type="button" class="sv5-dtoggle" data-sv5-more="needs:done" aria-expanded="' + dopen + '"><span>تم إنجازه (' + doneItems.length + ')</span><i class="sv4-chev2' + (dopen ? ' is-up' : '') + '"></i></button>' +
+      (dopen ? (doneItems.map(function (x) { return '<div class="sv5-dn"><span>' + esc(x.label) + '</span><b>' + (x.count > 1 ? '×' + x.count : '') + '</b><button type="button" class="sv5-undo" data-sv5-undo="' + esc(reqKey(x.label)) + '">رجّعه</button></div>'; }).join('') || '<p class="sv4-note">لسه مفيش حاجة اتعلّمت منفذة.</p>') : '') + '</div>';
+    h += card('', 'رسائل الناس', 'رسائلهم وبحثهم اللي مالقوش نتيجة، الأحدث أول', inner);
+    if (uncl.length) {
+      var uo = !!OPEN['msgs:unc'];
+      h += card('', 'غير مفهوم', 'حرف واحد أو رمز بس', '<div class="sv5-donehd"><button type="button" class="sv5-dtoggle" data-sv5-more="msgs:unc" aria-expanded="' + uo + '"><span>غير مفهوم (' + uncl.length + ')</span><i class="sv4-chev2' + (uo ? ' is-up' : '') + '"></i></button>' +
+        (uo ? uncl.slice(0, 200).map(function (x) { return '<div class="sv5-dn" style="flex-wrap:wrap"><span>' + esc(x.label) + ' <small style="opacity:.6">' + (x.kind === 'miss' ? '(بحث)' : '(رسالة)') + '</small></span><b>' + (x.count > 1 ? '×' + x.count : '') + '</b><small style="width:100%">' + whoHTML(x).replace(/margin:3px 0 4px/, 'margin:0') + '</small></div>'; }).join('') : '') + '</div>');
+    }
+    h += '<p class="sv4-note" style="margin:0;text-align:center">التحيات والأدعية مش محسوبة في البحث. «إضافة كمهمة» بتضيف مهمة جديدة. «تم التنفيذ» بيتحفظ في قاعدة البيانات. الرسالة بتتسجل مرة في الدقيقة كحد أقصى.</p>';
+    return h;
+  }
+
   function headHTML() {
     return '<div class="sv5-head"><div class="sv5-seg" role="tablist" aria-label="النطاق">' +
       '<button type="button" role="tab" aria-selected="' + (state.view === 'users') + '" data-sv5-view="users">' + IC.users.replace('width="22" height="22"', 'width="18" height="18"') + 'المستخدمون</button>' +
@@ -760,8 +824,7 @@
     var inner;
     if (state.view === 'me') inner = '<p class="sv4-note" style="margin:0">ده نشاطك انت على البوت، ومش داخل في أرقام المستخدمين.</p>' + meBody();
     else if (state.tab === 'content') inner = chipsHTML() + tabsHTML() + contentBody();
-    else if (state.tab === 'needs') inner = chipsHTML() + tabsHTML() + needsBody();
-    else if (state.tab === 'msgs') inner = chipsHTML() + tabsHTML() + msgsBody5();
+    else if (state.tab === 'needs' || state.tab === 'msgs') inner = chipsHTML() + tabsHTML() + mergedBody();
     else inner = chipsHTML() + tabsHTML() + summaryBody();
     return '<div class="sv4 sv5' + (state.still ? ' sv4-still' : '') + '">' + headHTML() + inner + '</div>';
   }
@@ -773,7 +836,8 @@
   }
   function errBox() {
     var stale = state.s ? '<small>الأرقام اللي تحت آخر نسخة اتحمّلت ' + ago(new Date(state.loadedAt).toISOString()) + '.</small>' : '<small>جرب تاني بعد شوية.</small>';
-    return '<div class="sv4-err"><p>مش قادرين نجيب البيانات دلوقتي</p>' + stale + '<button class="sv4-retry" type="button" data-sv5-retry>حاول تاني</button></div>';
+    var why = state.err ? '<small>' + esc(state.err) + '</small>' : '';
+    return '<div class="sv4-err"><p>' + (why ? 'الإحصائيات مش كاملة' : 'مش قادرين نجيب البيانات دلوقتي') + '</p>' + why + stale + '<button class="sv4-retry" type="button" data-sv5-retry>حاول تاني</button></div>';
   }
   function paint() {
     var host = document.getElementById('sv-host'); if (!host) return;
@@ -791,7 +855,8 @@
   function load() {
     var since = new Date(Date.now() - 30 * 864e5).toISOString();
     function page(from, acc) {
-      return R.select('usage_events', 'select=user_id,kind,detail,at&at=gte.' + encodeURIComponent(since) + '&order=at.desc&limit=1000&offset=' + from).then(function (rows) {
+      var qs = '&at=gte.' + encodeURIComponent(since) + '&order=at.desc&limit=1000&offset=' + from;
+      return R.select('usage_events', 'select=user_id,kind,detail,at,name' + qs).catch(function () { return R.select('usage_events', 'select=user_id,kind,detail,at' + qs); }).then(function (rows) {
         rows = Array.isArray(rows) ? rows : []; acc = acc.concat(rows);
         return (rows.length >= 1000 && acc.length < 30000) ? page(from + 1000, acc) : acc;
       });
