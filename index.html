@@ -359,11 +359,11 @@ try{paint();setInterval(paint,20000)}catch(e){}
 </section>
 <section class="view" id="v-arch2">
 <div class="arc-top"><div class="arc-tt"><b><span class="arc-dia"></span>الأرشيف</b><div class="arc-sub" id="arc-sub"></div></div>
-<div class="arc-btns"><button class="arc-b" id="arc-sb" aria-label="بحث"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="arc-b f" id="arc-fb" aria-label="تصفية"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button></div></div>
+<div class="arc-btns"><button class="arc-b f" id="arc-fb" aria-label="مسح الفلاتر"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>مسح الفلاتر</span></button></div></div>
 <div class="arc-strip" id="arc-strip"></div>
 <div class="arc-s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="arc-q" type="search" placeholder="ابحث بالعنوان أو المسجد أو الشيخ…" autocomplete="off" aria-label="بحث في الأرشيف"></div>
 <div class="arc-chips" id="arc-chips"></div>
-<div class="arc-sort"><span id="arc-sortl">مرتّب: الأحدث أولًا</span><button id="arc-sortb">الأحدث ⇅</button></div>
+<div class="arc-sort"><span id="arc-sortl">الترتيب: الأحدث</span><button id="arc-sortb">الأحدث ⇅</button></div>
 <div id="arc-body"></div>
 </section>
 
@@ -384,8 +384,9 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
 <script defer src="config.js?v=20261129y"></script>
-<script defer src="sitep.js?v=3"></script>
-<script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});var av=document.querySelector(".view.on");if(av){last=av;setTimeout(function(){run(av)},60)}function boot(){var v=document.querySelector(".view.on")||document.querySelector(".view");if(v&&document.getAnimations&&document.getAnimations().length===0)run(v)}window.addEventListener("load",function(){setTimeout(boot,80)});setTimeout(boot,1200);})();</script>
+<script defer src="sitep.js?v=4"></script>
+<script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});var av=document.querySelector(".view.on");if(av){last=av;setTimeout(function(){run(av)},60)}
+function boot(){var v=document.querySelector(".view.on")||document.querySelector(".view");if(v&&document.getAnimations&&document.getAnimations().length===0)run(v)}window.addEventListener("load",function(){setTimeout(boot,80)});setTimeout(boot,1200);})();</script>
 <style id="arc2css">
 /* ===== archive v2 (preview only) — readable scale ===== */
 #v-arch.on{display:none!important}
@@ -484,7 +485,8 @@ try{paint();setInterval(paint,20000)}catch(e){}
 </style>
 <script id="arc2js">
 (function(){
-var A=null,typeF="",qs="",sortNew=true,seriesOpen=null,tries=0,timer=null;
+var A=null,typeF="",qs="",sortNew=true,seriesOpen=null,tries=0,timer=null,mosqueF="";
+window.__arcSetMosque=function(m){mosqueF=m||"";typeF="";seriesOpen=null;qs="";var q=document.getElementById("arc-q");if(q)q.value="";render();window.scrollTo(0,0)};
 var TYPES=[["lesson","دروس"],["khutba","خطب"],["tilawa","تلاوات"],["excerpt","مقتطفات"]];
 var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function $(i){return document.getElementById(i)}
@@ -534,7 +536,7 @@ function serEl(sk,P){
   '<button class="arc-open" aria-label="فتح السلسلة"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
   d.querySelector("b").textContent=sk;
   d.querySelector("small").textContent=AR(P.length)+" أجزاء · "+A.fmt(total(P))+" · "+(P[0].mosque||"");
-  d.onclick=function(){seriesOpen=sk;typeF="";window.scrollTo(0,0);render()};
+  d.onclick=function(){seriesOpen=sk;typeF="";render()};
   return d;
 }
 
@@ -559,7 +561,7 @@ function stripEl(L){
     b.innerHTML="<b></b><small></small>";
     b.querySelector("b").textContent=AR(C[t[0]]);
     b.querySelector("small").textContent=t[1];
-    b.onclick=function(){typeF=(typeF===t[0]?"":t[0]);seriesOpen=null;window.scrollTo(0,0);render()};
+    b.onclick=function(){typeF=(typeF===t[0]?"":t[0]);seriesOpen=null;render()};
     s.appendChild(b);
   });
 }
@@ -571,9 +573,10 @@ function chipsEl(L){
     b.innerHTML="<span></span><i></i>";
     b.querySelector("span").textContent=label;
     b.querySelector("i").textContent=AR(n);
-    b.onclick=function(){typeF=key;seriesOpen=null;window.scrollTo(0,0);render()};
+    b.onclick=function(){typeF=key;seriesOpen=null;render()};
     w.appendChild(b);
   };
+  if(mosqueF){var mb=document.createElement("button");mb.className="arc-chip on";mb.innerHTML="<span></span><i>×</i>";mb.querySelector("span").textContent=mosqueF;mb.onclick=function(){mosqueF="";render()};w.appendChild(mb)}
   mk("","الكل",L.length);
   TYPES.forEach(function(t){mk(t[0],t[1],C[t[0]])});
 }
@@ -583,13 +586,15 @@ function render(){
   var L=items();
   var C=counts(L),mq={},nM=0;
   L.forEach(function(a){if(a.mosque&&!mq[a.mosque]){mq[a.mosque]=1;nM++}});
-  $("arc-sub").textContent=AR(L.length)+" مقطع · "+AR(nM)+" مساجد";
+  $("arc-sub").textContent=mosqueF?(AR(L.length)+" مقطع · "+mosqueF):(AR(L.length)+" مقطع · "+AR(nM)+" مساجد");
   stripEl(L);chipsEl(L);
-  $("arc-sortl").textContent="مرتّب: "+(sortNew?"الأحدث أولًا":"الأقدم أولًا");
+  $("arc-sortl").textContent="الترتيب: "+(sortNew?"الأحدث":"الأقدم");
   $("arc-sortb").textContent=(sortNew?"الأحدث":"الأقدم")+" ⇅";
+  var fb=$("arc-fb");var hasF=!!(typeF||qs||mosqueF||seriesOpen||!sortNew);if(hasF){fb.classList.add("show");fb.style.display="flex"}else{fb.classList.remove("show");fb.style.display="none"}
   var body=$("arc-body");body.innerHTML="";
   var Q=nrm(qs.trim());
   var F=L.filter(function(a){
+    if(mosqueF&&a.mosque!==mosqueF)return false;
     if(typeF&&typeF!=="series"&&a.section!==typeF)return false;
     if(seriesOpen&&a.sk!==seriesOpen)return false;
     if(Q){var h=nrm(a.t+" "+(a.mosque||"")+" "+(a.sheikh||""));if(h.indexOf(Q)<0)return false}
@@ -618,7 +623,7 @@ function render(){
     });
     return;
   }
-  if(typeF==="series"||(typeF===""&&sks.length)){
+  if(typeF==="series"||(typeF===""&&sks.length&&!mosqueF)){
     var cards=sks.sort(function(x,y){return SM[y].length-SM[x].length});
     var lim=typeF==="series"?cards.length:2;
     if(cards.length){
@@ -631,7 +636,7 @@ function render(){
   ordered.forEach(function(t){
     var arr=F.filter(function(a){return a.section===t[0]});
     if(!arr.length)return;
-    var lim=(typeF||Q)?arr.length:3;
+    var lim=(typeF||Q||mosqueF)?arr.length:3;
     body.appendChild(headEl(t[1],arr.length,(typeF||Q)?null:function(){typeF=t[0];window.scrollTo(0,0);render()}));
     body.appendChild(cardEl(arr.slice(0,lim).map(rowEl)));
     if(!typeF&&t[0]==="excerpt"){
@@ -657,11 +662,10 @@ function tick(){
 
 function wire(){
   $("arc-q").oninput=function(){qs=this.value;render()};
-  $("arc-sortb").onclick=function(){sortNew=!sortNew;render()};
-  $("arc-sb").onclick=function(){var q=$("arc-q");q.focus();q.scrollIntoView({block:"center"})};
-  $("arc-fb").onclick=function(){typeF="";qs="";sortNew=true;seriesOpen=null;$("arc-q").value="";render();window.scrollTo(0,0)};
+  $("arc-sortb").onclick=function(){sortNew=!sortNew;render();var r=document.querySelector("#arc-body .arc-h");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("arc-fb").onclick=function(){typeF="";qs="";sortNew=true;seriesOpen=null;mosqueF="";$("arc-q").value="";render()};
   var v1=$("v-arch"),v2=$("v-arch2");
-  var sync=function(){var on=v1.classList.contains("on");v2.classList.toggle("on",on);if(on&&!v2.dataset.done){v2.dataset.done="1";render()}};
+  var sync=function(){var on=v1.classList.contains("on");v2.classList.toggle("on",on);if(!on)return;if(window.__pendingMosque){mosqueF=window.__pendingMosque;window.__pendingMosque=null;typeF="";seriesOpen=null;qs="";var qq=document.getElementById("arc-q");if(qq)qq.value="";render();window.scrollTo(0,0);return}if(!v2.dataset.done){v2.dataset.done="1";render()}};
   new MutationObserver(sync).observe(v1,{attributes:true,attributeFilter:["class"]});
   sync();
   if(timer)clearInterval(timer);
@@ -687,4 +691,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 </script>
-<style id="herofont">.hero2 h2.fh{font-family:"Aref Ruqaa",Norsal,Cairo,serif;font-weight:700;font-size:36px;line-height:1.5}</style><style id="seccss">.cdb #cdb3>div{width:56px}.cdb #cdb3>div b{display:block;will-change:transform}#cdS{transform-origin:50% 60%}</style><style id="datecss">.hdate{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700!important;font-size:23px!important;line-height:1.6!important}.hdate .hdn{font-size:25px;font-weight:700}</style><script id="datejs">(function(){var el=document.getElementById("nxd");if(!el)return;var busy=false;function paint(){if(busy)return;var t=el.textContent;if(!t)return;var html=t.replace(/([\u0660-\u0669\u06F0-\u06F9][\u0660-\u0669\u06F0-\u06F9:.\u066B]*)/g,'<span class="hdn">$1</span>');if(html!==el.innerHTML){busy=true;el.innerHTML=html;busy=false}}try{new MutationObserver(function(){paint()}).observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}paint();setTimeout(paint,1500);setTimeout(paint,4000)})();</script><style id="fix2css">#cdb3 b{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700}#cdb3 i.dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal}#cdb3 i.dg s{display:block;text-decoration:none;line-height:1.15}#cdb3 i.dg s+s{position:absolute;inset:0;transform:translateY(100%)}.fctl{direction:ltr;justify-content:center;align-items:center;gap:12px;position:static}.fctl>*{position:static!important;margin:0!important;flex:none;transform:none!important}.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style></body></html>
+<style id="herofont">.hero2 h2.fh{font-family:"Aref Ruqaa",Norsal,Cairo,serif;font-weight:700;font-size:36px;line-height:1.5}</style><style id="seccss">.cdb #cdb3>div{width:56px}.cdb #cdb3>div b{display:block;will-change:transform}#cdS{transform-origin:50% 60%}</style><style id="datecss">.hdate{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700!important;font-size:23px!important;line-height:1.6!important}.hdate .hdn{font-size:25px;font-weight:700}</style><script id="datejs">(function(){var el=document.getElementById("nxd");if(!el)return;var busy=false;function paint(){if(busy)return;var t=el.textContent;if(!t)return;var html=t.replace(/([\u0660-\u0669\u06F0-\u06F9][\u0660-\u0669\u06F0-\u06F9:.\u066B]*)/g,'<span class="hdn">$1</span>');if(html!==el.innerHTML){busy=true;el.innerHTML=html;busy=false}}try{new MutationObserver(function(){paint()}).observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}paint();setTimeout(paint,1500);setTimeout(paint,4000)})();</script><style id="fix2css">#cdb3 b{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700}#cdb3 i.dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal}#cdb3 i.dg s{display:block;text-decoration:none;line-height:1.15}#cdb3 i.dg s+s{position:absolute;inset:0;transform:translateY(100%)}.fctl{direction:ltr;justify-content:center;align-items:center;gap:12px;position:static}.fctl>*{position:static!important;margin:0!important;flex:none;transform:none!important}#arc-fb{display:none;width:auto;height:38px;padding:0 11px;gap:6px;align-items:center;font-size:12.5px;font-weight:600;font-family:inherit}#arc-fb span{white-space:nowrap}#arc-fb.show{display:flex;animation:arcPop .34s ease-out}@keyframes arcPop{0%{transform:scale(.7);opacity:.35}70%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style></body></html>
