@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اختبار الرفع القابل للاستكمال — معاينة</title>
+<style>
+  body { margin:0; background:#f6f3ec; font-family:system-ui,sans-serif; padding:16px; }
+  #testbanner { position:sticky; top:0; z-index:999; background:#c0392b; color:#fff; text-align:center; padding:8px 10px; font-weight:700; font-size:14px; border-radius:8px; }
+  .card { background:#fff; border:1px solid #e5e0d5; border-radius:12px; padding:16px; max-width:420px; margin:14px auto 0; }
+  label { display:block; margin:10px 0 4px; font-weight:600; }
+  input, select { width:100%; box-sizing:border-box; padding:8px; }
+  progress { width:100%; margin-top:8px; }
+  .hint { color:#7a7264; font-size:13px; display:block; margin-top:6px; }
+  .error-text { color:#b3261e; font-size:13px; }
+  button { margin-top:14px; padding:10px 18px; font-size:15px; }
+  #sess { font-size:13px; color:#7a7264; text-align:center; margin-top:10px; }
+</style>
+</head>
+<body>
+<div id="testbanner">⚠️ صفحة اختبار (معاينة) — الرفع بيروح لنفس مساحة التخزين، ومفيش تسجيل في قاعدة البيانات ⚠️</div>
+<div class="card">
+  <h2 style="margin-top:0">رفع فيديو — نسخة الاستكمال</h2>
+  <form id="video-form">
+    <select id="video-source-kind" hidden><option value="storage" selected>storage</option></select>
+    <div id="video-upload-field">
+      <label for="video-file">رفع فيديو من الجهاز</label>
+      <input type="file" id="video-file" accept="video/mp4,video/quicktime,video/webm">
+      <progress id="video-upload-bar" max="100" value="0" hidden></progress>
+      <span class="hint" id="video-upload-note"></span>
+      <label for="video-source-ref">اسم الملف أو الرابط</label>
+      <input id="video-source-ref" type="text" dir="ltr" readonly>
+    </div>
+    <p class="error-text" id="video-error" role="alert" hidden></p>
+    <button type="submit" id="video-submit">حفظ الفيديو</button>
+  </form>
+</div>
+<p id="sess"></p>
+<dialog id="video-dialog" open></dialog>
+<script src="/config.js"></script>
+<script src="/remote.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    var s = window.AtharRemote && window.AtharRemote.session && window.AtharRemote.session();
+    document.getElementById('sess').textContent = s ? 'مسجّل دخول — الرفع هيشتغل بجلسة المالك' : 'مفيش جلسة دخول — سجّل دخول المالك من الصفحة الرئيسية الأول';
+  });
+  document.getElementById('video-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = document.getElementById('video-source-ref').value;
+    if (r) document.getElementById('sess').textContent = 'الصفحة دي للاختبار بس — الملف اترفع فعلًا لكن مش هيتسجّل فيديو في قاعدة البيانات. المسار: ' + r;
+  });
+</script>
+<script src="/preview/videoupload.js"></script>
+</body>
+</html>
