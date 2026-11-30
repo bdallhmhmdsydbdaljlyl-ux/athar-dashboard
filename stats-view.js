@@ -670,6 +670,12 @@
   /* ---------- v5: المحتوى ---------- */
   function contentBody() {
     var ev = rangeData().ev, h = '';
+    var nc = newContentList();
+    if (nc.length) {
+      h += card(IC.play, 'محتوى جديد من آخر زيارة (' + nc.length + ')', 'تسجيلات اتضافت للأرشيف من آخر مرة فتحت فيها التبويب ده', nc.slice(0, 20).map(function (r) {
+        return '<div class="sv5-who" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--border);font-size:13px"><b>' + esc(r.title || ('تسجيل #' + r.id)) + '</b><small style="opacity:.65">' + esc(r.mosque || '') + (r.recorded_on ? ' · ' + esc(r.recorded_on) : '') + '</small></div>';
+      }).join(''));
+    }
     h += card(IC.mosque, 'أكثر المساجد بحثًا', 'من كلام الناس في البحث · الفترة: ' + esc(periodLabel()), rankRows(mosqueSearch(ev), 'c:mosq'));
     h += card(IC.play, 'أكثر التسجيلات فتحًا', 'الفتح من القوايم والنتايج', rankRows(openList(ev), 'c:open'));
     h += card(IC.tap, 'أكثر الأزرار ضغطًا', 'المجموع = ' + ev.filter(function (x) { return x.kind === 'choose' || x.kind === 'cmd'; }).length + ' ضغطة وأمر', rankRows(buttonList(ev), 'c:btn'));
@@ -730,7 +736,7 @@
   var SEEN_META = 'athar_sv_seen', seenTimer = 0, seenPushedAt = 0;
   function seenLocal() { var m = null; try { m = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { m = null; } return (m && m.msgs && m.users) ? m : null; }
   function seenSave(m) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
-  function seenGet() { var m = seenLocal(); if (!m) { m = { msgs: Date.now(), users: Date.now() }; seenSave(m); seenPush(); } return m; }
+  function seenGet() { var m = seenLocal(); if (!m) { m = { msgs: Date.now(), users: Date.now(), content: null }; seenSave(m); seenPush(); } if (m.content === undefined) m.content = null; return m; }
   /* مزامنة بين أجهزة المالك: بتتخزن في بيانات حسابه (Supabase Auth user_metadata) من غير جدول جديد. أي فشل: صامت. */
   function authCall(method, body) {
     var cfg = window.ATHAR_CONFIG || {}, API = String(cfg.supabaseUrl || '').replace(/\/+$/, ''), sess = R.session && R.session();
@@ -741,7 +747,7 @@
     return authCall('GET').then(function (u) {
       var d = u && u.user_metadata && u.user_metadata[SEEN_META], l = seenLocal();
       if (!d || !d.msgs || !d.users) return;
-      var m = { msgs: Math.max(+d.msgs || 0, l ? l.msgs : 0), users: Math.max(+d.users || 0, l ? l.users : 0) };
+      var m = { msgs: Math.max(+d.msgs || 0, l ? l.msgs : 0), users: Math.max(+d.users || 0, l ? l.users : 0), content: Math.max(+d.content || 0, l && l.content ? +l.content : 0) || null };
       seenSave(m);
     }).catch(function () { /* صامت */ });
   }
@@ -753,7 +759,7 @@
       var l = seenLocal(); if (!l) return;
       authCall('GET').then(function (u) {
         var meta = (u && u.user_metadata) || {}, d = meta[SEEN_META] || {};
-        meta[SEEN_META] = { msgs: Math.max(+d.msgs || 0, l.msgs), users: Math.max(+d.users || 0, l.users), ts: Date.now() };
+        meta[SEEN_META] = { msgs: Math.max(+d.msgs || 0, l.msgs), users: Math.max(+d.users || 0, l.users), content: Math.max(+d.content || 0, l.content || 0) || null, ts: Date.now() };
         return authCall('PUT', { data: meta });
       }).catch(function () { /* صامت */ });
     }, Math.max(1500, 5000 - (now - seenPushedAt)));
@@ -766,6 +772,15 @@
   function newUsersList() {
     var p = state.prev && state.prev.users; if (!p) return [];
     return nonOwner(state.users).filter(function (u) { return u.joined_at && +new Date(u.joined_at) > p; }).sort(function (a, b) { return new Date(b.joined_at) - new Date(a.joined_at); });
+  }
+  /* نقطة «محتوى جديد»: أساسها أكبر id في أرشيف التسجيلات (archive_public) — الجدول مفيهوش عمود تاريخ إضافة، فبنستخدم الـ id المتسلسل. */
+  function newContentList() {
+    var p = state.prev && state.prev.content; if (p == null || !state.contentRows) return [];
+    return state.contentRows.filter(function (r) { return +r.id > p; });
+  }
+  function seenSetContent() {
+    if (state.contentMax == null) return;
+    var m = seenGet(); if (m.content !== state.contentMax) { m.content = state.contentMax; seenSave(m); seenPush(); }
   }
   var DOT = '<i style="display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:#c0392b;color:#fff;font-size:10px;font-style:normal;font-weight:700;padding:0 4px;margin-inline-start:5px;text-align:center">';
   function newUsersCard() {
@@ -874,7 +889,7 @@
   }
   function tabDot(k) {
     if (!state.prev || state.tab === k) return '';
-    var n = k === 'needs' ? newMsgsN() : (k === 'summary' ? newUsersList().length : 0);
+    var n = k === 'needs' ? newMsgsN() : (k === 'summary' ? newUsersList().length : (k === 'content' ? newContentList().length : 0));
     return n > 0 ? DOT + (n > 99 ? '99+' : n) + '</i>' : '';
   }
   function tabsHTML() {
@@ -889,7 +904,7 @@
   }
   function body() {
     sec.i = 0;
-    if (state.prev && state.view !== 'me') { if (state.tab === 'needs' || state.tab === 'msgs') seenSet('msgs'); else if (state.tab === 'summary') seenSet('users'); }
+    if (state.prev && state.view !== 'me') { if (state.tab === 'needs' || state.tab === 'msgs') seenSet('msgs'); else if (state.tab === 'summary') seenSet('users'); else if (state.tab === 'content') seenSetContent(); }
     var inner;
     if (state.view === 'me') inner = '<p class="sv4-note" style="margin:0">ده نشاطك انت على البوت، ومش داخل في أرقام المستخدمين.</p>' + meBody();
     else if (state.tab === 'content') inner = chipsHTML() + tabsHTML() + contentBody();
@@ -934,7 +949,8 @@
       page(0, []).catch(function (e) { state.evErr = (e && e.message) || 'فشل'; return []; }),
       R.rpc('dashboard_user_stats').catch(function () { return []; }),
       R.rpc('dashboard_stats').catch(function () { return null; }),
-      R.rpc('dashboard_done_list').then(function (x) { state.doneOk = true; return Array.isArray(x) ? x : []; }).catch(function () { state.doneOk = false; return []; })
+      R.rpc('dashboard_done_list').then(function (x) { state.doneOk = true; return Array.isArray(x) ? x : []; }).catch(function () { state.doneOk = false; return []; }),
+      R.select('archive_public', 'select=id,title,mosque,recorded_on&order=id.desc&limit=50').catch(function () { return []; })
     ]).then(function (r) {
       state.done = {}; (r[3] || []).forEach(function (k) { state.done[typeof k === 'string' ? k : (k && (k.dashboard_done_list || k.request_key)) || ''] = 1; });
       state.ev = Array.isArray(r[0]) ? r[0] : [];
@@ -942,7 +958,9 @@
       state.s = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null;
       state.cover = null;
       state.ev.forEach(function (x) { var t = +new Date(x.at); if (state.cover === null || t < state.cover) state.cover = t; });
-      if (!state.prev && !state.prevBusy) { state.prevBusy = true; seenPull().then(function () { state.prev = seenGet(); paint(); }); }
+      state.contentRows = Array.isArray(r[4]) ? r[4] : [];
+      state.contentMax = state.contentRows.length ? +state.contentRows[0].id : null;
+      if (!state.prev && !state.prevBusy) { state.prevBusy = true; seenPull().then(function () { state.prev = seenGet(); if (state.prev.content == null && state.contentMax != null) { state.prev.content = state.contentMax; seenSetContent(); } paint(); }); }
       state.err = state.evErr ? ((R.signedIn && !R.signedIn()) ? 'سجّل الدخول بحساب المالك عشان تظهر الإحصائيات الحقيقية.' : 'مقدرتش أقرا سجل استخدام البوت (' + state.evErr + ').') : ''; state.evErr = ''; state.loadedAt = Date.now();
       paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
@@ -976,7 +994,7 @@
     var rb = t.closest('[data-sv5-row]');
     if (rb) { var rk = rb.getAttribute('data-sv5-row'), rd = document.getElementById('rd-' + rk); if (rd) { var on = rd.hasAttribute('hidden'); if (on) rd.removeAttribute('hidden'); else rd.setAttribute('hidden', ''); rb.setAttribute('aria-expanded', on ? 'true' : 'false'); } return; }
     var tb = t.closest('[data-sv5-tab]');
-    if (tb) { var v = tb.getAttribute('data-sv5-tab'); if (v !== state.tab) { if (state.prev) { if (state.tab === 'needs') state.prev.msgs = Date.now(); else if (state.tab === 'summary') state.prev.users = Date.now(); } state.still = false; state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
+    if (tb) { var v = tb.getAttribute('data-sv5-tab'); if (v !== state.tab) { if (state.prev) { if (state.tab === 'needs') state.prev.msgs = Date.now(); else if (state.tab === 'summary') state.prev.users = Date.now(); else if (state.tab === 'content' && state.contentMax != null) state.prev.content = state.contentMax; } state.still = false; state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
     var pb = t.closest('[data-sv5-period]');
     if (pb) { var p = pb.getAttribute('data-sv5-period'); if (p !== state.period) { state.still = false; state.period = p; state.q = ''; paint(); } return; }
     var gb = t.closest('[data-sv5-go]');
