@@ -362,8 +362,7 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div class="arc-btns"><button class="arc-b f" id="arc-fb" aria-label="مسح الفلاتر"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>مسح الفلاتر</span></button></div></div>
 <div class="arc-strip" id="arc-strip"></div>
 <div class="arc-s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="arc-q" type="search" placeholder="ابحث بالعنوان أو المسجد أو الشيخ…" autocomplete="off" aria-label="بحث في الأرشيف"></div>
-<div class="arc-mqbar"><button class="arc-chip" id="arc-mqb" aria-expanded="false"><span>المساجد</span><i id="arc-mqn" style="display:none"></i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
-<div class="arc-chips arc-mqp" id="arc-mqp" hidden></div>
+<div class="arc-mqbar" id="arc-mqbar"><button class="arc-chip" id="arc-mqb" aria-expanded="false"><span>المساجد</span><i id="arc-mqn" style="display:none"></i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="arc-mqp" id="arc-mqp" hidden></div></div>
 <div class="arc-chips" id="arc-chips"></div>
 <div class="arc-sort"><span id="arc-sortl">الترتيب: الأحدث</span><button id="arc-sortb">الأحدث ⇅</button></div>
 <div id="arc-body"></div>
@@ -413,9 +412,12 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 .arc-s input{border:0;background:transparent;flex:1;font-family:inherit;font-size:12.5px;color:#22302B;outline:0;min-width:0;height:100%}
 .arc-s input::placeholder{color:#A8A294}
 .arc-s svg{color:#A97F14;flex:none;width:16px;height:16px}
-.arc-mqbar{padding:12px 16px 0}
+.arc-mqbar{padding:12px 16px 0;position:relative;z-index:20}
 .arc-mqp[hidden]{display:none}
-.arc-mqp{padding-top:10px}
+.arc-mqp{position:absolute;top:calc(100% + 6px);right:16px;left:16px;max-height:252px;overflow-y:auto;overscroll-behavior:contain;background:#FFFDF7;border:1px solid #E4DED0;border-radius:16px;box-shadow:0 14px 30px #0b3f2e24;padding:6px;display:flex;flex-direction:column;gap:4px}
+.arc-mqp .arc-chip{width:100%;justify-content:space-between;border-radius:11px;border-color:transparent;background:transparent;height:40px}
+.arc-mqp .arc-chip.on{background:linear-gradient(#128062,#0B5740);color:#fff}
+.arc-sh{padding:14px 18px 6px;font-size:12px;font-weight:700;color:#8B6B14}
 .arc-chips{display:flex;gap:6px;padding:13px 16px 0;flex-wrap:wrap}
 .arc-chips::-webkit-scrollbar{display:none}
 .arc-chip{height:34px;border-radius:99px;border:1px solid #E4DED0;background:#FFFDF7;color:#5F6B65;font-family:inherit;font-size:11.5px;font-weight:600;padding:0 12px;display:inline-flex;align-items:center;gap:6px;flex:none;transition:background .22s,color .22s,box-shadow .22s}
@@ -483,9 +485,14 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 #nav button.on{color:#0F7558}
 #nav button.on:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:3px;background:linear-gradient(90deg,#EBD08C,#C79A2B);border-radius:0 0 3px 3px}
 /* motion */
-#v-arch2 .arc-row,#v-arch2 .arc-ser{animation:arcin .18s ease both}
+#v-arch2 .arc-row,#v-arch2 .arc-ser{animation:none}
 @keyframes arcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#v-arch2 .arc-row,#v-arch2 .arc-ser{animation:none}}
+.top{position:sticky}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+#arc-body .arc-h,#arc-body .arc-sh{scroll-margin-top:78px}
+.arc-m small .dt{white-space:nowrap}
+.arc-m small .mq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 </style>
 <script id="arc2js">
@@ -496,9 +503,15 @@ var TYPES=[["lesson","دروس"],["khutba","خطب"],["tilawa","تلاوات"],[
 var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function $(i){return document.getElementById(i)}
 function AR(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
-function nrm(s){return String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ؤئ]/g,function(x){return x==="ؤ"?"و":"ي"}).replace(/[\s\-_()\[\].،:؛]/g,"").toLowerCase()}
+function nrm(s){return String(s||"").replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\u00A0\uFEFF]/g," ").replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d))}).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ؤئ]/g,function(x){return x==="ؤ"?"و":"ي"}).replace(/[\s\-_()\[\].،:؛]/g,"").toLowerCase()}
 function dshort(a){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(a.recorded_on||"");if(!m)return"";return AR(String(+m[3]))+" "+MON[+m[2]-1]}
 function cmp(a,b){var x=a.recorded_on||"",y=b.recorded_on||"";if(x&&y&&x!==y)return sortNew?(x<y?1:-1):(x<y?-1:1);if(!x&&y)return 1;if(x&&!y)return-1;return sortNew?(b.id-a.id):(a.id-b.id)}
+var SUR=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+var ORDW={"الاول":1,"الثاني":2,"الثالث":3,"الرابع":4,"الخامس":5,"السادس":6,"السابع":7,"الثامن":8,"التاسع":9,"العاشر":10};
+function partNo(a){var t=String(a.t||""),m=/الجزء\s+([\u0621-\u064A]+)/.exec(t);if(m){var w=nrm(m[1]);if(ORDW[w])return ORDW[w]}m=/(?:^|\D)(\d+)\s*-\s*\d+/.exec(t.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}));if(m)return +m[1];return null}
+function cmpS(a,b){var x=partNo(a),y=partNo(b);if(x!=null&&y!=null&&x!==y)return x-y;var d=a.recorded_on||"",e=b.recorded_on||"";if(d&&e&&d!==e)return d<e?-1:1;return a.id-b.id}
+function serRank(sk){var m=/^تفسير سورة\s+(.+)$/.exec(sk||"");if(m){var n=nrm(m[1]);for(var i=0;i<SUR.length;i++){if(nrm(SUR[i])===n)return 1000+i}return 1999}if(/^شرح كتاب/.test(sk||""))return 0;return 2000}
+function serCmp(x,y){var a=serRank(x),b=serRank(y);return a!==b?a-b:(x<y?-1:1)}
 function items(){var L=A.getAll().slice();L.sort(cmp);return L}
 function seriesMap(L){var m={};L.forEach(function(a){if(a.sk){(m[a.sk]=m[a.sk]||[]).push(a)}});Object.keys(m).forEach(function(k){if(m[k].length<2)delete m[k]});return m}
 function heardN(arr){var n=0;arr.forEach(function(a){if(A.isHeard(a))n++});return n}
@@ -592,9 +605,26 @@ function mqPanel(L0){
   var names=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]});
   P.innerHTML="";
   names.forEach(function(m){var b=document.createElement("button");b.className="arc-chip"+(mosqueF.indexOf(m)>=0?" on":"");b.innerHTML="<span></span><i></i>";b.querySelector("span").textContent=m;b.querySelector("i").textContent=AR(cnt[m]);
-    b.onclick=function(){var i=mosqueF.indexOf(m);if(i>=0)mosqueF.splice(i,1);else mosqueF.push(m);seriesOpen=null;render()};P.appendChild(b)});
+    b.onclick=function(){var i=mosqueF.indexOf(m);if(i>=0)mosqueF.splice(i,1);else mosqueF.push(m);seriesOpen=null;P.hidden=true;B.setAttribute("aria-expanded","false");render();window.scrollTo(0,0)};P.appendChild(b)});
   var n=$("arc-mqn");n.textContent=mosqueF.length?AR(mosqueF.length):"";n.style.display=mosqueF.length?"inline-block":"none";
   B.classList.toggle("on",mosqueF.length>0);
+}
+function subEl(t,n){var d=document.createElement("div");d.className="arc-sh";d.textContent=t+" · "+AR(n);return d}
+function groupedBody(body,F,SM){
+  [["khutba","الخطب"],["lesson","الدروس"],["tilawa","التلاوات"],["excerpt","مقتطفات"]].forEach(function(t){
+    var arr=F.filter(function(a){return a.section===t[0]});
+    if(!arr.length)return;
+    body.appendChild(headEl(t[1],arr.length,null));
+    if(t[0]!=="lesson"){body.appendChild(cardEl(arr.map(rowEl)));return}
+    var taf=[],ser={},rest=[];
+    arr.forEach(function(a){if(a.sk&&SM[a.sk]){if(/^تفسير/.test(a.sk))taf.push(a);else(ser[a.sk]=ser[a.sk]||[]).push(a)}else rest.push(a)});
+    var groups=[];
+    if(taf.length){taf.sort(function(a,b){var x=serRank(a.sk),y=serRank(b.sk);return x!==y?x-y:cmpS(a,b)});groups.push(["دروس التفسير",taf])}
+    Object.keys(ser).sort(serCmp).forEach(function(k){ser[k].sort(cmpS);groups.push(["سلسلة: "+k,ser[k]])});
+    if(rest.length)groups.push([groups.length?"دروس أخرى":"",rest]);
+    groups.forEach(function(g){if(g[0])body.appendChild(subEl(g[0],g[1].length));body.appendChild(cardEl(g[1].map(rowEl)))});
+  });
+  if(!body.children.length)body.innerHTML='<div class="arc-empty">مفيش مقاطع هنا</div>';
 }
 function render(){
   if(!A)return;
@@ -613,12 +643,12 @@ function render(){
     if(mosqueF.length&&mosqueF.indexOf(a.mosque)<0)return false;
     if(typeF&&typeF!=="series"&&a.section!==typeF)return false;
     if(seriesOpen&&a.sk!==seriesOpen)return false;
-    if(Q){var h=nrm(a.t+" "+(a.mosque||"")+" "+(a.sheikh||""));if(h.indexOf(Q)<0)return false}
+    if(Q){var h=nrm(a.t+" "+(a.mosque||"")+" "+(a.sheikh||""));var QW=qs.trim().split(/[\s\u200B-\u200F\u00A0]+/).map(nrm).filter(Boolean);for(var qi=0;qi<QW.length;qi++){if(h.indexOf(QW[qi])<0)return false}}
     return true;
   });
 
   if(seriesOpen){
-    var P=F.slice();
+    var P=F.slice().sort(cmpS);
     body.appendChild(headEl("سلسلة: "+seriesOpen,P.length,null));
     body.appendChild(cardEl(P.map(rowEl)));
     var back=document.createElement("button");back.className="arc-all";back.textContent="‹ كل السلاسل";
@@ -626,7 +656,7 @@ function render(){
     return;
   }
 
-  var SM=seriesMap(L);
+  var SM=seriesMap(L);Object.keys(SM).forEach(function(k){SM[k].sort(cmpS)});
   var sks=Object.keys(SM);
   if(Q){
     if(!F.length){body.innerHTML='<div class="arc-empty">مفيش نتيجة. جرّب كلمة تانية</div>';return}
@@ -639,8 +669,9 @@ function render(){
     });
     return;
   }
+  if(mosqueF.length&&!typeF&&!Q){groupedBody(body,F,SM);return}
   if(typeF==="series"||(typeF===""&&sks.length&&!mosqueF.length)){
-    var cards=sks.sort(function(x,y){return SM[y].length-SM[x].length});
+    var cards=sks.sort(serCmp);
     var lim=typeF==="series"?cards.length:2;
     if(cards.length){
       body.appendChild(headEl("السلاسل",cards.length,typeF?null:function(){typeF="series";window.scrollTo(0,0);render()}));
@@ -677,9 +708,10 @@ function tick(){
 }
 
 function wire(){
-  $("arc-q").oninput=function(){qs=this.value;render()};
+  $("arc-q").oninput=function(){qs=this.value;if(qs.trim()){typeF="";seriesOpen=null}render()};
+  document.addEventListener("click",function(e){var P=$("arc-mqp");if(P&&!P.hidden&&!e.target.closest("#arc-mqbar")){P.hidden=true;$("arc-mqb").setAttribute("aria-expanded","false")}});
   $("arc-mqb").onclick=function(){var P=$("arc-mqp");P.hidden=!P.hidden;this.setAttribute("aria-expanded",P.hidden?"false":"true")};
-  $("arc-sortb").onclick=function(){sortNew=!sortNew;render();var r=document.querySelector("#arc-body .arc-h");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("arc-sortb").onclick=function(){sortNew=!sortNew;render();var r=document.querySelector("#arc-body .arc-h");if(r)r.scrollIntoView({behavior:"auto",block:"start"})};
   $("arc-fb").onclick=function(){typeF="";qs="";sortNew=true;seriesOpen=null;mosqueF=[];$("arc-q").value="";render()};
   var v1=$("v-arch"),v2=$("v-arch2");
   var sync=function(){var on=v1.classList.contains("on");v2.classList.toggle("on",on);if(!on)return;if(window.__pendingMosque){mosqueF=[window.__pendingMosque];window.__pendingMosque=null;typeF="";seriesOpen=null;qs="";var qq=document.getElementById("arc-q");if(qq)qq.value="";render();window.scrollTo(0,0);return}if(!v2.dataset.done){v2.dataset.done="1";render()}};
