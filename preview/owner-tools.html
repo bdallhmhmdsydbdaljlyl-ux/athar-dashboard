@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>أدوات المالك — رفع وجدولة (معاينة)</title>
+<style>
+  body { margin:0; background:#f6f3ec; font-family:system-ui,sans-serif; padding:16px; }
+  #banner { position:sticky; top:0; z-index:999; background:#c0392b; color:#fff; text-align:center; padding:8px 10px; font-weight:700; font-size:14px; border-radius:8px; }
+  .card { background:#fff; border:1px solid #e5e0d5; border-radius:12px; padding:16px; max-width:440px; margin:14px auto 0; }
+  label { display:block; margin:10px 0 4px; font-weight:600; }
+  input { width:100%; box-sizing:border-box; padding:8px; }
+  progress { width:100%; margin-top:8px; }
+  button { margin-top:14px; padding:10px 18px; font-size:15px; }
+  .hint { color:#7a7264; font-size:13px; }
+  #ot-path { direction:ltr; font-size:12px; word-break:break-all; color:#56635D; }
+</style>
+</head>
+<body>
+<div id="banner">⚠️ صفحة أدوات داخلية للمالك — معاينة ⚠️</div>
+<div class="card" id="loginCard">
+  <h2 style="margin-top:0">دخول المالك</h2>
+  <label for="ot-email">البريد الإلكتروني</label>
+  <input id="ot-email" type="email" dir="ltr" autocomplete="username">
+  <label for="ot-pass">كلمة السر</label>
+  <input id="ot-pass" type="password" dir="ltr" autocomplete="current-password">
+  <button id="ot-login" type="button">دخول</button>
+  <p class="hint" id="ot-status"></p>
+</div>
+<div class="card" id="upCard" hidden>
+  <h2 style="margin-top:0">رفع فيديو (استكمالي TUS)</h2>
+  <input type="file" id="ot-file" accept="video/mp4,video/quicktime,video/webm">
+  <progress id="ot-bar" max="100" value="0" hidden></progress>
+  <p class="hint" id="ot-note"></p>
+  <p id="ot-path"></p>
+</div>
+<script src="../config.js"></script>
+<script src="../remote.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cfg = window.ATHAR_CONFIG || {}, R = window.AtharRemote;
+  var BUCKET = 'videos', CHUNK = 6 * 1024 * 1024, MAX_TRIES = 8;
+  var base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+  function $(id) { return document.getElementById(id); }
+  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function note(t, bad) { var n = $('ot-note'); n.textContent = t; n.style.color = bad ? '#b3261e' : ''; }
+  function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function xhrReq(method, url, headers, body, onup) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open(method, url);
+      Object.keys(headers).forEach(function (k) { x.setRequestHeader(k, headers[k]); });
+      if (onup) x.upload.onprogress = onup;
+      x.onload = function () { resolve(x); };
+      x.onerror = function () { reject(new Error('network')); };
+      x.ontimeout = function () { reject(new Error('network')); };
+      x.timeout = 180000;
+      x.send(body || null);
+    });
+  }
+  function authH(s) { return { apikey: String(cfg.anonKey || ''), Authorization: 'Bearer ' + s.access_token }; }
+  function ensure() {
+    var s = R.session();
+    if (!s) return Promise.reject(new Error('سجّل الدخول الأول.'));
+    if (s.expires_at - Date.now() < 60000) return R.refresh().then(function () { return R.session(); });
+    return Promise.resolve(s);
+  }
+  function tusCreate(s, file, path) {
+    var h = authH(s);
+    h['tus-resumable'] = '1.0.0';
+    h['upload-length'] = String(file.size);
+    h['upload-metadata'] = 'bucketName ' + b64(BUCKET) + ',objectName ' + b64(path) + ',contentType ' + b64(file.type);
+    h['x-upsert'] = 'false';
+    return xhrReq('POST', base + '/storage/v1/upload/resumable', h).then(function (x) {
+      if (x.status !== 201) throw new Error('tus-create-' + x.status);
+      var loc = x.getResponseHeader('Location');
+      if (!loc) throw new Error('tus-create-nolocation');
+      return new URL(loc, base).href;
+    });
+  }
+  function tusOffset(s, url) {
+    var h = authH(s); h['tus-resumable'] = '1.0.0';
+    return xhrReq('HEAD', url, h).then(function (x) {
+      if (x.status >= 400) throw new Error('tus-head-' + x.status);
+      return parseInt(x.getResponseHeader('Upload-Offset') || '0', 10) || 0;
+    });
+  }
+  function tusPatch(s, url, off, blob, onup) {
+    var h = authH(s); h['tus-resumable'] = '1.0.0'; h['upload-offset'] = String(off); h['Content-Type'] = 'application/offset+octet-stream';
+    return xhrReq('PATCH', url, h, blob, onup).then(function (x) {
+      if (x.status !== 204) throw new Error('tus-patch-' + x.status);
+      return parseInt(x.getResponseHeader('Upload-Offset') || String(off + blob.size), 10);
+    });
+  }
+  function upload(file) {
+    var bar = $('ot-bar');
+    bar.hidden = false; bar.value = 0;
+    note('جارٍ الرفع… ٠٪');
+    return ensure().then(function (s) {
+      var ext = (file.type === 'video/quicktime' ? 'mov' : file.type === 'video/webm' ? 'webm' : 'mp4');
+      var path = (s.user_id || 'owner') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      var url = '', offset = 0, tries = 0;
+      return tusCreate(s, file, path).then(function (u) {
+        url = u;
+        function step() {
+          if (offset >= file.size) return path;
+          var end = Math.min(offset + CHUNK, file.size);
+          return tusPatch(s, url, offset, file.slice(offset, end), function (e) {
+            if (e.lengthComputable) { var p = Math.round((offset + e.loaded) / file.size * 100); bar.value = p; note('جارٍ الرفع… ' + ar(p) + '٪'); }
+          }).then(function (newOff) { offset = newOff; tries = 0; bar.value = Math.round(offset / file.size * 100); note('جارٍ الرفع… ' + ar(bar.value) + '٪'); return step(); },
+          function (err) {
+            tries++;
+            if (tries > MAX_TRIES) throw err;
+            note('النت فصل — بنحاول تاني (' + ar(tries) + '/' + ar(MAX_TRIES) + ')…');
+            return new Promise(function (r) { setTimeout(r, Math.min(15000, 2000 * tries)); }).then(function () {
+              return tusOffset(s, url).then(function (off) { offset = off; }, function () {});
+            }).then(step);
+          });
+        }
+        return step();
+      }).then(function (donePath) {
+        note('اترفع بنجاح: ' + file.name);
+        $('ot-path').textContent = donePath;
+        bar.hidden = true;
+        return donePath;
+      }, function (err) { bar.hidden = true; note('فشل الرفع: ' + ((err && err.message) || ''), true); throw err; });
+    });
+  }
+  $('ot-login').addEventListener('click', function () {
+    var st = $('ot-status'); st.textContent = 'بيسجّل…';
+    R.signIn($('ot-email').value.trim(), $('ot-pass').value).then(function (s) {
+      st.textContent = 'تم الدخول ✓';
+      $('loginCard').hidden = true; $('upCard').hidden = false;
+    }, function (e) { st.textContent = (e && e.message) || 'فشل الدخول'; });
+  });
+  $('ot-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) { upload(f).then(function (p) { window.__lastPath = p; }, function () {}); e.target.value = ''; }
+  });
+  window.__tools = {
+    session: function () { var s = R.session(); return s ? s.user_id : null; },
+    upload: upload,
+    insertVideo: function (title, path) {
+      return R.insert('dashboard_videos', { title: title, source_kind: 'storage', source_ref: path, platform: 'تيليجرام', status: 'ready' }).then(function (r) { return r[0].id; });
+    },
+    insertCommand: function (videoId, runAt, caption) {
+      var payload = { video_id: videoId, target: 'channel', confirm: true };
+      if (caption) payload.caption = caption;
+      return R.insert('dashboard_commands', { kind: 'post_video', payload: payload, run_at: runAt, dedupe_key: 'post_video:' + videoId + ':' + Date.now() }).then(function (r) { return r[0].id; });
+    },
+    cancelCommand: function (id) {
+      return R.update('dashboard_commands', 'id=eq.' + id, { status: 'cancelled' }).then(function () { return 'cancelled'; });
+    },
+    select: function (table, qs) { return R.select(table, qs); },
+    storageList: function (prefix) {
+      return ensure().then(function (s) {
+        var h = authH(s); h['Content-Type'] = 'application/json';
+        return xhrReq('POST', base + '/storage/v1/object/list/' + BUCKET, h, JSON.stringify({ prefix: prefix, limit: 100 }), null)
+          .then(function (x) { return JSON.parse(x.responseText); });
+      });
+    }
+  };
+  if (R.session()) { $('loginCard').hidden = true; $('upCard').hidden = false; $('ot-status').textContent = 'في جلسة محفوظة ✓'; }
+})();
+</script>
+</body>
+</html>
