@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار نقط «جديد» — بيانات تجريبية</title>
+<style>
+  body { margin:0; background:#f6f3ec; font-family: system-ui, sans-serif; }
+  #testbanner { position:sticky; top:0; z-index:999; background:#c0392b; color:#fff; text-align:center; padding:8px 10px; font-weight:700; font-size:14px; }
+  #testnote { text-align:center; color:#7a7264; font-size:12px; padding:6px; }
+</style>
+</head>
+<body>
+<div id="testbanner">⚠️ بيانات تجريبية — اختبار نقطة «جديد» في الإحصائيات ⚠️</div>
+<div id="testnote">كل الأسماء والأرقام dummy — مفيش بيانات حقيقية هنا</div>
+<section id="view"></section>
+<script>
+/* stubs: طبقة بيانات وهمية بالكامل — مفيش أي اتصال بقاعدة البيانات */
+window.ATHAR_CONFIG = { supabaseUrl: 'https://offline.invalid', anonKey: 'dummy' };
+var NOW = Date.now(), DAY = 86400000;
+function iso(t) { return new Date(t).toISOString(); }
+var DUMMY = {
+  events: [
+    { user_id: '111', kind: 'text', detail: 'السلام عليكم، عايز سورة البقرة', at: iso(NOW - 0.2 * DAY), name: 'أحمد تجريبي (@ahmed_test)' },
+    { user_id: '222', kind: 'text', detail: 'ممكن درس عن الصبر؟', at: iso(NOW - 0.5 * DAY), name: 'محمد تجريبي (@mohamed_test)' },
+    { user_id: '333', kind: 'miss', detail: 'بحث بلا نتيجة تجريبي', at: iso(NOW - 0.8 * DAY), name: 'سارة تجريبية (@sara_test)' },
+    { user_id: '111', kind: 'text', detail: 'رسالة قديمة قبل آخر زيارة', at: iso(NOW - 5 * DAY), name: 'أحمد تجريبي (@ahmed_test)' },
+    { user_id: '444', kind: 'play', detail: 'تشغيل تسجيل', at: iso(NOW - 0.3 * DAY), name: 'يوسف تجريبي' }
+  ],
+  users: [
+    { user_id: '222', first_name: 'محمد', username: 'mohamed_test', joined_at: iso(NOW - 0.4 * DAY), events: 3 },
+    { user_id: '333', first_name: 'سارة', username: 'sara_test', joined_at: iso(NOW - 0.9 * DAY), events: 1 },
+    { user_id: '111', first_name: 'أحمد', username: 'ahmed_test', joined_at: iso(NOW - 6 * DAY), events: 9 }
+  ],
+  content: [
+    { id: 185, title: 'تفسير سورة الفلق (تجريبي)', mosque: 'مسجد التوحيد', recorded_on: '2026-11-29' },
+    { id: 184, title: 'درس رياض الصالحين (تجريبي)', mosque: 'مسجد الخلفاء الراشدين', recorded_on: '2026-11-28' },
+    { id: 183, title: 'خطبة الجمعة الماضية (تجريبي)', mosque: 'مسجد الرحمة', recorded_on: '2026-11-20' }
+  ]
+};
+window.AtharRemote = {
+  configured: function () { return true; },
+  configuredB: function () { return true; },
+  session: function () { return { user_id: '7264874455', access_token: 'dummy-token' }; },
+  signedIn: function () { return true; },
+  onSession: function () {},
+  rpc: function (name) {
+    if (name === 'dashboard_user_stats') return Promise.resolve(DUMMY.users);
+    if (name === 'dashboard_stats') return Promise.resolve({ users_total: 3, events_total: DUMMY.events.length, events_today: 2, events_7d: 5 });
+    if (name === 'dashboard_done_list') return Promise.resolve([]);
+    if (name === 'dashboard_done_set') return Promise.resolve({});
+    return Promise.resolve(null);
+  },
+  select: function (table, qs) {
+    if (table === 'usage_events') return Promise.resolve(DUMMY.events);
+    if (table === 'dashboard_tasks') return Promise.resolve([]);
+    if (table === 'archive_public') {
+      var rows = DUMMY.content.slice();
+      var m = qs && qs.match(/id=gt\.(\d+)/);
+      if (m) rows = rows.filter(function (r) { return r.id > +m[1]; });
+      return Promise.resolve(rows);
+    }
+    return Promise.resolve([]);
+  },
+  insert: function () { return Promise.resolve([]); }
+};
+window.AtharViews = { stats: {} };
+/* خط أساس «آخر زيارة»: من يومين — المحتوى لحد id 183 */
+try {
+  localStorage.setItem('athar.sv.seen.v1', JSON.stringify({ msgs: NOW - 2 * DAY, users: NOW - 2 * DAY, content: 183 }));
+} catch (e) {}
+</script>
+<script src="/preview/stats-view.js"></script>
+<script>
+document.getElementById('view').innerHTML = window.AtharViews.stats.render();
+</script>
+</body>
+</html>
