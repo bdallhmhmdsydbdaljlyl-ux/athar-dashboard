@@ -168,6 +168,7 @@
     '.sv5-need{padding:12px 0;border-top:1px solid var(--border)}.sv5-need:first-of-type{border-top:none}' +
     '.sv5-nh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sv5-nh q{quotes:none;font-size:15.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere;flex:1}' +
     '.sv5-x{font-size:12.5px;font-weight:800;color:#8A6A14;background:#F6EBD3;border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+    '.sv5-nr{display:flex;gap:10px;margin:2px 0 12px}.sv5-nr-row{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--text)}.sv5-nr-row b{margin-inline-start:auto;font-size:24px;font-weight:800;color:#0F7558;font-variant-numeric:tabular-nums}.sv5-nr-dot{width:10px;height:10px;border-radius:50%;flex:none}.sv5-nr-dot.is-new{background:#D9A92E}.sv5-nr-dot.is-back{background:#0F7558}.sv5-nrbar{height:8px;border-radius:99px;background:#EAF0EC;overflow:hidden;display:flex}.sv5-nrbar i{display:block;height:100%;background:#D9A92E}' +
     '.sv5-na{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv5-na .sv5-btn:nth-child(3){grid-column:1/-1}' +
     '.sv5-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#F1EBDD;color:#4A4332}.sv5-btn.is-done{background:#E4F3EB;color:#0B6B4F}.sv5-btn:active{transform:scale(.98)}' +
     '.sv5-donehd{margin-top:10px;border-top:1.5px dashed var(--border);padding-top:6px}' +
@@ -619,6 +620,16 @@
       tile(IC.pulse, 'نشطون النهارده', activeToday, '', false, 'active:today') +
       tile(IC.again, 'رجعوا أكتر من يوم', returned) +
       tile(IC.power, 'وقفوا البوت', left, left ? '' : 'مفيش حد وقف لحد دلوقتي', true) + '</div><p class="sv4-note" style="margin:-4px 2px 0">المربعات دي حالية ومش بتتغير بفلتر الفترة. الفلتر بيغيّر ساعات النشاط والمستخدمين والمحتوى.</p>';
+    /* جداد ولا رجعوا؟ — النهارده: الجديد أول يوم له مع البوت، والراجع استخدمه قبل كده */
+    var nwN = 0, bkN = 0;
+    users.forEach(function (u) { var et = Number(u.events_today) || 0, tt = Number(u.events_total) || 0; if (et <= 0) return; if (et >= tt) nwN++; else bkN++; });
+    var nrT = nwN + bkN, nwP = nrT ? Math.round(nwN / nrT * 100) : 0;
+    h += card(IC.again, 'جداد ولا رجعوا؟', 'من نشطين النهارده: مين أول مرة ومين راجع',
+      '<div class="sv5-nr">' +
+      '<div class="sv5-nr-row"><span class="sv5-nr-dot is-new"></span>جداد<b>' + nwN + '</b></div>' +
+      '<div class="sv5-nr-row"><span class="sv5-nr-dot is-back"></span>رجعوا<b>' + bkN + '</b></div></div>' +
+      (nrT ? '<div class="sv5-nrbar"><i style="width:' + nwP + '%"></i></div>' : '') +
+      '<p class="sv4-note" style="margin-top:8px">الجديد = أول يوم له مع البوت. الراجع = استخدمه قبل كده وجه تاني النهارده. الشريط الدهبي = نسبة الجداد.</p>');
     if (OPEN['active:today']) {
       var tm = {}; todayEv.forEach(function (x) { if (!ACTIVE_KINDS[x.kind]) return; var id = String(x.user_id), t = +new Date(x.at); var o = tm[id] || (tm[id] = { n: 0, last: 0 }); o.n++; if (t > o.last) o.last = t; });
       var an = users.filter(function (u) { return tm[String(u.user_id)]; }).map(function (u) { var o = tm[String(u.user_id)]; return { u: u, n: o.n, last: o.last }; }).sort(function (a, b) { return b.last - a.last; });
