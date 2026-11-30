@@ -62,7 +62,7 @@
     if (!el) return;
     if (!el._d) { el.innerHTML = '<i class="dg"><s></s><s></s></i><i class="dg"><s></s><s></s></i>'; el._d = el.querySelectorAll('i.dg'); el._v = ['\u0000', '\u0000']; }
     var ch = str.split(''); if (ch.length === 1) ch = ['', ch[0]];
-    var rm = false; try { rm = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { /* ignore */ }
+    var rm = true; /* حركة الأرقام متعطّلة دائمًا: بتعمل وميض/شرخ على أندرويد — التبديل الفوري أثبت */ try { rm = rm || matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { /* ignore */ }
     for (var k = 0; k < 2; k++) {
       if (el._v[k] === ch[k]) continue;
       var w = el._d[k], a = w.children[0], b = w.children[1];
