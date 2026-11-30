@@ -114,7 +114,15 @@
   function load(){
     Promise.all([
       R.select('channel_inbox', 'select=message_id,title,series,code_num,mosque,recorded_on,post_url,synced_at&order=message_id.desc&limit=60'),
-      R.select('archive_public', 'select=title,mosque,ia_identifier&limit=1000').catch(function(){ return []; })
+      (function(){
+        var SU='https://nmtqcvwklxvswjfvolrm.supabase.co';
+        return fetch('config.js').then(function(r){return r.text();}).then(function(t){
+          var m=t.match(/anonKey:\s*'([^']+)'/); if(!m) return [];
+          var k=m[1];
+          return fetch(SU+'/rest/v1/archive_public?select=title,mosque,ia_identifier&limit=1000',{headers:{apikey:k,Authorization:'Bearer '+k}})
+            .then(function(r){return r.json();});
+        }).catch(function(){ return []; });
+      })()
     ]).then(function(res){
       items = res[0] || [];
       (res[1] || []).forEach(function(a){ var k = nrm(a.title); if (k && !archived[k]) archived[k] = a; });
