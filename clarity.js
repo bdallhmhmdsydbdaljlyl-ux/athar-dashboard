@@ -2,7 +2,7 @@
 (function () {
   var ID = "zlf0fev140", KEY = "athar.consent.v1";
   if (!/^[a-z0-9]{6,14}$/i.test(ID)) return;
-  var ADMIN = "5a3f8ae8-a698-461d-be65-548ebf2210e2";
+  var ADMIN = "00000000-0000-0000-0000-000000000000";
   try { var s = JSON.parse(localStorage.getItem("athar.session.v1") || "null"); if (s && s.user_id === ADMIN) return; } catch (e) {}
   var TXT = "بنستخدم أداة مجانية (Microsoft Clarity) تسجّل شكل استخدام الموقع بدون أسماء ولا بيانات شخصية، عشان نعرف إيه اللي بيصعّب على الناس ونحسّنه. أي حاجة بتكتبها (زي البحث أو الإيميل) بتتخفى ومش بتتسجل. تقدر ترفض وهيشتغل الموقع عادي.";
   var started = false;
