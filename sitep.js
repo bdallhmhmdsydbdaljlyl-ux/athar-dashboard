@@ -1,4 +1,4 @@
-(function(){"use strict";
+ (function(){"use strict";
 var cfg=window.ATHAR_CONFIG||{};
 var U="https://nmtqcvwklxvswjfvolrm.supabase.co",K=null,BOT="https://athar-archive-bot.onrender.com",ADMIN="5a3f8ae8-a698-461d-be65-548ebf2210e2",VK="athar.visitor.v1",AK="athar.session.v1";
 var SEC={khutba:"خطبة",lesson:"درس",tilawa:"تلاوة",excerpt:"مقتطف"},TAB={khutba:"الخطب",lesson:"الدروس",series:"السلاسل",tilawa:"التلاوات",excerpt:"المقتطفات"},ORD=["khutba","lesson","series","tilawa","excerpt"];
