@@ -57,7 +57,7 @@
     h['upload-length'] = String(file.size);
     h['upload-metadata'] = 'bucketName ' + b64(BUCKET) + ',objectName ' + b64(path) + ',contentType ' + b64(file.type);
     h['x-upsert'] = 'false';
-    return xhrReq('POST', base + '/storage/v1/object/resumable', h).then(function (x) {
+    return xhrReq('POST', base + '/storage/v1/upload/resumable', h).then(function (x) {
       if (x.status !== 201) throw new Error('tus-create-' + x.status);
       var loc = x.getResponseHeader('Location');
       if (!loc) throw new Error('tus-create-nolocation');
