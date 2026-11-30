@@ -200,11 +200,11 @@
 
     // الرسالة
     var html =
-      '<b>🆔</b> <span dir="ltr" style="unicode-bidi:isolate">' + code + '</span>\n\n' +
+      '<b>🆔</b> ' + code + '\n\n' +
       '<b>🎙 العنوان</b>:<b> ' + (title || '…') + '</b>\n\n' +
       '<b>👤 الشيخ</b>: <i>' + SHEIKH + '</i>\n\n' +
       '<b>🕌 المسجد</b>: <i>' + (mosque || '…') + '</i>\n\n' +
-      '<b>📅 التاريخ</b>: <i dir="ltr" style="unicode-bidi:isolate">' + (iso || '…') + '</i>\n\n' +
+      '<b>📅 التاريخ</b>: <i><bdi dir="ltr">' + (iso || '…') + '</bdi></i>\n\n' +
       '<span class="sep">━━━━━━━━━━━━</span>\n' +
       lines.join('\n');
     $('out').innerHTML = html;
