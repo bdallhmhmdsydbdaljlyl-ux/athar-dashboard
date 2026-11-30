@@ -108,14 +108,16 @@
         if (!v) return;
         if (v.status === 'published') { toast('هذا الفيديو منشور بالفعل.', 'warn'); return; }
         var key = 'post_video:' + v.id;
-        var d = openForm('نشر: ' + v.title, 'اختار الوجهة والوقت. النشر في القناة مقفول من البوت لحد ما تفتحه، وقتها بيعمل فحص بس.',
+        var d = openForm('نشر: ' + v.title, 'اختار الوجهة والكابشن والوقت. القناة مش هينزل فيها أي حاجة غير بعد ما تراجع شاشة التأكيد وتدوس بنفسك.',
             '<p class="muted" style="margin:0 0 8px">المصدر: <bdi dir="ltr">' + esc(v.sourceRef || 'غير محدد') + '</bdi></p>' +
             '<fieldset class="field" style="border:0;padding:0;margin:0 0 8px"><legend class="field__label">الوجهة</legend>' +
             '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="admin" checked> تجربة: ابعته لشات الأدمن بس (مش القناة)</label>' +
-            '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="channel"> القناة (مقفول من البوت حاليًا)</label></fieldset>' + whenHtml('ابعت'),
-            'تأكيد', function (dd) {
+            '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="channel"> القناة</label></fieldset>' +
+            '<div class="field"><label class="field__label" for="ops-cap">الكابشن تحت الفيديو</label><textarea class="textarea" id="ops-cap" rows="3" maxlength="1024">' + esc(v.caption || '') + '</textarea></div>' + whenHtml('ابعت'),
+            'مراجعة وتأكيد', function (dd) {
                 if (!v.sourceRef) throw new Error('حدّد اسم الملف أو الرابط في تعديل الفيديو أولًا.');
                 var when = readWhen(dd);
+                var cap = (dd.querySelector('#ops-cap').value || '').trim();
                 if (dd.querySelector('input[name="vtarget"]:checked').value === 'admin') {
                     var futureT = new Date(when) > new Date(Date.now() + 60000);
                     return enqueue('post_video', { video_id: v.id, target: 'admin' }, when, 'post_video_admin:' + v.id + ':' + Date.now()).then(function () {
@@ -124,23 +126,27 @@
                     });
                 }
                 var future = new Date(when) > new Date(Date.now() + 60000);
-                return enqueue('post_video', { video_id: v.id }, when, key).then(function () {
-                    if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
-                    toast(future ? 'تمت جدولة النشر.' : 'أُضيف أمر النشر، ينفّذه البوت خلال دقائق.');
-                    loadCommands();
-                }, function (error) {
-                    if (error.status !== 409) throw error;
-                    /* أمر نشر لنفس الفيديو موجود: لو اتلغى أو فشل نعيد تفعيله، غير كده منمنعش التكرار. */
-                    return R.select('dashboard_commands', 'select=id,status&dedupe_key=eq.' + encodeURIComponent(key)).then(function (rows) {
-                        var old = rows && rows[0];
-                        if (old && (old.status === 'cancelled' || old.status === 'failed')) {
-                            return R.update('dashboard_commands', 'id=eq.' + encodeURIComponent(old.id) + '&status=eq.' + old.status, { status: 'pending', run_at: when, attempts: 0, error: '', result: null, claimed_at: null, done_at: null }).then(function () {
-                                if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' });
-                                toast(future ? 'تمت جدولة النشر.' : 'أُضيف أمر النشر، ينفّذه البوت خلال دقائق.');
-                                loadCommands();
-                            });
-                        }
-                        throw new Error('فيه أمر نشر لهذا الفيديو بالفعل (' + (old ? cmdState(old)[0] : 'موجود') + '). راجع صفحة الأوامر.');
+                var whenText = new Date(when).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: 'short' });
+                return A().confirm('القناة: دروس وخطب الشيخ محمد عبد الجليل (t.me/doroos_khotab_mohamed)\nالمعاد: ' + whenText + '\nالكابشن:\n' + (cap || 'بدون كابشن'), v.title, { title: 'مراجعة النشر في القناة', sub: 'الفيديو مش هينزل في القناة إلا بعد ما تدوس «تأكيد النشر في القناة». تقدر تلغي الأمر من صفحة الأوامر في أي وقت قبل التنفيذ.', ok: 'تأكيد النشر في القناة', cancel: 'رجوع' }).then(function (ok) {
+                    if (ok === false) return;
+                    return enqueue('post_video', { video_id: v.id, caption: cap, confirm: true }, when, key).then(function () {
+                        if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
+                        toast(future ? 'اتسجل أمر النشر للقناة في المعاد المحدد.' : 'اتسجل أمر النشر للقناة — هيتنفذ خلال دقايق بعد تفعيل النشر.');
+                        loadCommands();
+                    }, function (error) {
+                        if (error.status !== 409) throw error;
+                        /* أمر نشر لنفس الفيديو موجود: لو اتلغى أو فشل نعيد تفعيله، غير كده منمنعش التكرار. */
+                        return R.select('dashboard_commands', 'select=id,status&dedupe_key=eq.' + encodeURIComponent(key)).then(function (rows) {
+                            var old = rows && rows[0];
+                            if (old && (old.status === 'cancelled' || old.status === 'failed')) {
+                                return R.update('dashboard_commands', 'id=eq.' + encodeURIComponent(old.id) + '&status=eq.' + old.status, { status: 'pending', run_at: when, attempts: 0, error: '', result: null, claimed_at: null, done_at: null }).then(function () {
+                                    if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' });
+                                    toast('اتسجل أمر النشر للقناة من جديد.');
+                                    loadCommands();
+                                });
+                            }
+                            throw new Error('فيه أمر نشر لهذا الفيديو بالفعل (' + (old ? cmdState(old)[0] : 'موجود') + '). راجع صفحة الأوامر.');
+                        });
                     });
                 });
             });
