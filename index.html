@@ -450,8 +450,8 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 .arc-pl svg{width:13px;height:13px}
 .arc-pl:after{content:"";position:absolute;inset:-3px;border-radius:50%}
 .arc-m{flex:1;min-width:0}
-.arc-m b{display:block;font-size:13.5px;font-weight:600;line-height:1.45;color:#22302B;max-height:2.9em;overflow:hidden}
-.arc-m small{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8B8674;margin-top:4px}
+.arc-m b{display:block;font-size:13.5px;font-weight:600;line-height:1.45;color:#22302B}
+.arc-m small{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8B8674;margin-top:4px;flex-wrap:wrap}
 .arc-m small .dot{width:3.5px;height:3.5px;border-radius:50%;background:#C7BFA9;flex:none}
 .arc-dur{font-size:11px;font-weight:600;background:#F5F0E2;color:#5F6B65;padding:3px 7px;border-radius:8px;font-variant-numeric:tabular-nums;direction:ltr;flex:none}
 .arc-lk{display:flex;align-items:center;gap:4px;font-size:10px;color:#A8A294;background:none;border:0;padding:12px 10px;margin:-6px -4px;font-family:inherit;flex:none;touch-action:manipulation;cursor:pointer}
@@ -489,10 +489,11 @@ function boot(){var v=document.querySelector(".view.on")||document.querySelector
 @keyframes arcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#v-arch2 .arc-row,#v-arch2 .arc-ser{animation:none}}
 .top{position:sticky}
+body{padding-top:0}
 .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 #arc-body .arc-h,#arc-body .arc-sh{scroll-margin-top:78px}
 .arc-m small .dt{white-space:nowrap}
-.arc-m small .mq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arc-m small .mq{min-width:0}
 
 </style>
 <script id="arc2js">
@@ -741,7 +742,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 </script>
 <style id="herofont">.hero2 h2.fh{font-family:"Aref Ruqaa",Norsal,Cairo,serif;font-weight:700;font-size:36px;line-height:1.5}</style><style id="seccss">.cdb #cdb3>div{width:56px}.cdb #cdb3>div b{display:block;will-change:transform}#cdS{transform-origin:50% 60%}</style><style id="datecss">.hdate{font-family:"Amiri",Norsal,Cairo,serif!important;font-weight:700!important;font-size:23px!important;line-height:1.6!important}.hdate .hdn{font-size:25px;font-weight:700}</style><script id="datejs">(function(){var el=document.getElementById("nxd");if(!el)return;var busy=false;function paint(){if(busy)return;var t=el.textContent;if(!t)return;var html=t.replace(/([\u0660-\u0669\u06F0-\u06F9][\u0660-\u0669\u06F0-\u06F9:.\u066B]*)/g,'<span class="hdn">$1</span>');if(html!==el.innerHTML){busy=true;el.innerHTML=html;busy=false}}try{new MutationObserver(function(){paint()}).observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}paint();setTimeout(paint,1500);setTimeout(paint,4000)})();</script><style id="fix2css">#cdb3 b{font-family:"Norsal",Cairo,sans-serif!important;font-weight:800}#cdb3 i.dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal;width:.68em;height:1.15em;text-align:center}#cdb3 i.dg s{display:block;text-decoration:none;line-height:1.15}#cdb3 i.dg s+s{position:absolute;inset:0;transform:translateY(100%)}.fctl{direction:ltr;justify-content:center;align-items:center;gap:12px;position:static}.fctl>*{position:static!important;margin:0!important;flex:none;transform:none!important}#arc-fb{display:none;width:auto;height:38px;padding:0 11px;gap:6px;align-items:center;font-size:12.5px;font-weight:600;font-family:inherit}#arc-fb span{white-space:nowrap}#arc-fb.show{display:flex}}
-.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style><div id="vstamp" style="position:fixed;bottom:74px;left:8px;z-index:60;font-size:10px;color:#8B8474;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:8px;pointer-events:none" dir="rtl">آخر تحديث ٥:٣٥ م</div>
+.fctl .cb{width:48px;height:48px}.fctl .cnx{width:44px;height:44px}.fctl .cplay{width:76px;height:76px}</style><div id="vstamp" style="position:fixed;bottom:74px;left:8px;z-index:60;font-size:10px;color:#8B8474;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:8px;pointer-events:none" dir="rtl">آخر تحديث ٨:١٠ م</div>
 <script id="dbgjs">
 (function(){
 if(!/[?&#]debug=1/.test(location.href))return;
