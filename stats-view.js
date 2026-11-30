@@ -249,6 +249,7 @@
       if (x.kind !== 'miss') return;
       var raw = String(x.detail || '').trim();
       if (!raw || NOISE.test(raw)) return;
+      if (raw.replace(/[^\u0621-\u064Aa-zA-Z0-9]/g, '').length < 2) return; /* حرف واحد أو رمز مش طلب */
       var k = cleanLabel(raw) || raw;
       if (!g[k]) g[k] = { label: raw, count: 0, mosque: mosqueOf(k), topic: topicOf(k), last: 0 };
       g[k].count++; var t4 = +new Date(x.at); if (t4 > g[k].last) g[k].last = t4;
@@ -796,7 +797,7 @@
       });
     }
     Promise.all([
-      page(0, []).catch(function () { return []; }),
+      page(0, []).catch(function (e) { state.evErr = (e && e.message) || 'فشل'; return []; }),
       R.rpc('dashboard_user_stats').catch(function () { return []; }),
       R.rpc('dashboard_stats').catch(function () { return null; }),
       R.rpc('dashboard_done_list').then(function (x) { state.doneOk = true; return Array.isArray(x) ? x : []; }).catch(function () { state.doneOk = false; return []; })
@@ -807,7 +808,7 @@
       state.s = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null;
       state.cover = null;
       state.ev.forEach(function (x) { var t = +new Date(x.at); if (state.cover === null || t < state.cover) state.cover = t; });
-      state.err = ''; state.loadedAt = Date.now();
+      state.err = state.evErr ? ((R.signedIn && !R.signedIn()) ? 'سجّل الدخول بحساب المالك عشان تظهر الإحصائيات الحقيقية.' : 'مقدرتش أقرا سجل استخدام البوت (' + state.evErr + ').') : ''; state.evErr = ''; state.loadedAt = Date.now();
       paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
   }

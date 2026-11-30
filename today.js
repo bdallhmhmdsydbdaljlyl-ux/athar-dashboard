@@ -37,11 +37,22 @@
     });
     return best;
   }
+  function cairoTs(y, m, d, hh, mm) {
+    var g = Date.UTC(y, m - 1, d, hh, mm), i, p, o;
+    for (i = 0; i < 2; i++) {
+      p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(g)).forEach(function (x) { p[x.type] = x.value; });
+      o = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second) - g;
+      g = Date.UTC(y, m - 1, d, hh, mm) - o;
+    }
+    return g;
+  }
   function cdHTML() {
     var e = data.next; if (!e) return '';
-    var t = parseTime(e), d = new Date(e.date + 'T' + (t ? two(t[0]).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }) + ':' + String(t[1]).padStart(2, '0') : '00:00') + ':00+02:00');
-    var ms = d - Date.now();
+    var t = parseTime(e);
+    if (!t && /خطب/.test(String(e.kind || e.title || ''))) t = [11, 41]; /* نفس وقت الخطبة الافتراضي في الموقع العام */
     if (!t) { var days = Math.round((new Date(e.date + 'T00:00:00+02:00') - new Date(cairoNowKey() + 'T00:00:00+02:00')) / 864e5); return '<div><b>' + AR(days) + '</b><small>' + (days === 0 ? 'النهارده' : days === 1 ? 'يوم (بكرة)' : 'يوم') + '</small></div>'; }
+    var ym = /^(\d{4})-(\d{2})-(\d{2})/.exec(e.date); if (!ym) return '';
+    var ms = cairoTs(+ym[1], +ym[2], +ym[3], t[0], t[1]) - Date.now();
     if (ms < 0) return '<div><b>الآن</b><small>جارٍ</small></div>';
     var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
     return (dd ? '<div><b>' + AR(dd) + '</b><small>يوم</small></div>' : '') + '<div><b>' + two(h) + '</b><small>ساعة</small></div><div><b>' + two(mi) + '</b><small>دقيقة</small></div><div><b>' + two(se) + '</b><small>ثانية</small></div>';
