@@ -66,12 +66,19 @@
     for (var k = 0; k < 2; k++) {
       if (el._v[k] === ch[k]) continue;
       var w = el._d[k], a = w.children[0], b = w.children[1];
-      if (!a.textContent || rm || !a.animate) { a.textContent = ch[k]; b.textContent = ''; el._v[k] = ch[k]; continue; }
-      b.textContent = ch[k]; b.style.transform = 'translateY(100%)';
+      /* أوقف أي حركة لسه شغالة وارجّع الرقم المثبّت قبل ما أبدأ حركة جديدة،
+         عشان دورتين متداخلين ما يقصّوش الرقم نصين */
+      var prev = (el._c && el._c[k]) || a.textContent || '';
+      if (w._an) { try { w._an.cancel(); } catch (e) { /* ignore */ } w._an = null; }
+      a.textContent = prev; a.style.transform = 'none';
+      b.textContent = ''; b.style.transform = 'translateY(100%)';
+      el._c = el._c || ['', '']; el._c[k] = ch[k]; el._v[k] = ch[k];
+      if (!prev || rm || !a.animate) { a.textContent = ch[k]; b.textContent = ''; continue; }
+      b.textContent = ch[k];
       a.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
       var an = b.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
-      (function (a, b, ch, k) { an.onfinish = function () { a.textContent = ch[k]; a.style.transform = 'none'; b.textContent = ''; b.style.transform = 'translateY(100%)'; }; })(a, b, ch, k);
-      el._v[k] = ch[k];
+      w._an = an;
+      (function (w, a, b, ch, k, an) { an.onfinish = function () { if (w._an !== an) return; w._an = null; a.textContent = ch[k]; a.style.transform = 'none'; b.textContent = ''; b.style.transform = 'translateY(100%)'; }; })(w, a, b, ch, k, an);
     }
   }
   function cdTick(el) {
