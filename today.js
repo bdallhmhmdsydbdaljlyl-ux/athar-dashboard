@@ -57,6 +57,37 @@
     var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
     return (dd ? '<div><b>' + AR(dd) + '</b><small>يوم</small></div>' : '') + '<div><b>' + two(h) + '</b><small>ساعة</small></div><div><b>' + two(mi) + '</b><small>دقيقة</small></div><div><b>' + two(se) + '</b><small>ثانية</small></div>';
   }
+  function setDigits(el, str) {
+    if (!el) return;
+    if (!el._d) { el.innerHTML = '<i class="dg"><s></s><s></s></i><i class="dg"><s></s><s></s></i>'; el._d = el.querySelectorAll('i.dg'); el._v = ['\u0000', '\u0000']; }
+    var ch = str.split(''); if (ch.length === 1) ch = ['', ch[0]];
+    var rm = false; try { rm = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { /* ignore */ }
+    for (var k = 0; k < 2; k++) {
+      if (el._v[k] === ch[k]) continue;
+      var w = el._d[k], a = w.children[0], b = w.children[1];
+      if (!a.textContent || rm || !a.animate) { a.textContent = ch[k]; b.textContent = ''; el._v[k] = ch[k]; continue; }
+      b.textContent = ch[k]; b.style.transform = 'translateY(100%)';
+      a.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+      var an = b.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+      (function (a, b, ch, k) { an.onfinish = function () { a.textContent = ch[k]; a.style.transform = 'none'; b.textContent = ''; b.style.transform = 'translateY(100%)'; }; })(a, b, ch, k);
+      el._v[k] = ch[k];
+    }
+  }
+  function cdTick(el) {
+    if (!el) return;
+    var e = data.next, t = e && parseTime(e);
+    if (e && !t && /خطب/.test(String(e.kind || e.title || ''))) t = [11, 41];
+    var ym = e && t && /^(\d{4})-(\d{2})-(\d{2})/.exec(e.date), ms = ym ? cairoTs(+ym[1], +ym[2], +ym[3], t[0], t[1]) - Date.now() : -1;
+    if (ms < 0) { el.removeAttribute('data-m'); el.innerHTML = cdHTML(); return; }
+    var sec = Math.floor(ms / 1000), dd = Math.floor(sec / 86400), mode = dd ? 'd' : 'n';
+    if (el.getAttribute('data-m') !== mode) {
+      el.innerHTML = (dd ? '<div><b data-u="d"></b><small>يوم</small></div>' : '') + '<div><b data-u="h"></b><small>ساعة</small></div><div><b data-u="m"></b><small>دقيقة</small></div><div><b data-u="s"></b><small>ثانية</small></div>';
+      el.setAttribute('data-m', mode);
+    }
+    var set = function (u, v) { var b = el.querySelector('[data-u="' + u + '"]'); if (b) setDigits(b, v); };
+    if (dd) el.querySelector('[data-u="d"]').textContent = AR(dd);
+    set('h', two(Math.floor(sec % 86400 / 3600))); set('m', two(Math.floor(sec % 3600 / 60))); set('s', two(sec % 60));
+  }
   function unit(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? AR(n) + ' ' + few : AR(n) + ' ' + many; }
   function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? unit(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : unit(Math.floor(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة'); }
   function inT(ms) { var t = ago(ms); return t === 'الآن' ? 'بعد أقل من دقيقة' : 'بعد ' + t; }
@@ -69,7 +100,8 @@
     var tail = !c.msg ? 'لسه ما اشتغلش' : (c.msg.finished ? 'آخر مرة اشتغل ' + last : 'شغّال دلوقتي (' + last + ')');
     return st + ' · ' + tail;
   }
-  function paint() {
+  function paint() { paint0(); cdTick(document.getElementById('today-cd')); }
+  function paint0() {
     if (!host || !document.body.contains(host)) return;
     var e = data.next, nr = nextReminder(), beatMs = data.beat ? Date.now() - new Date(data.beat) : Infinity;
     var bot = !data.beatFresh ? '<span class="today__ok is-unknown">بيتأكد من حالة البوت…</span>' : !data.beat ? '<span class="today__ok is-unknown">غير معروف</span>' : beatMs < 120000 ? '<span class="today__ok">البوت شغال</span>' : '<span class="today__ok is-stale">متوقف · منذ ' + ago(beatMs) + '</span>';
@@ -94,7 +126,7 @@
   function start() {
     var view = document.getElementById('view'); if (!view) return;
     new MutationObserver(mount).observe(view, { childList: true }); mount();
-    setInterval(function () { if (document.hidden || !host) return; var cd = document.getElementById('today-cd'); if (cd) cd.innerHTML = cdHTML(); }, 1000);
+    setInterval(function () { if (document.hidden || !host) return; cdTick(document.getElementById('today-cd')); }, 1000);
     setInterval(function () { if (!document.hidden && host) { fetchAll(); } }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -19,3 +19,5 @@
 .today__q button:active{transform:translateY(4px);box-shadow:0 1px 0 -1px var(--border-strong,var(--border))}
 .today__q .icon{width:22px;height:22px;color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.today__ok::before{animation:none}.today__q button{transition:none}}
+
+.today__cd .dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal}.today__cd .dg s{display:block;text-decoration:none;line-height:1.2}.today__cd .dg s+s{position:absolute;inset:0;transform:translateY(100%)}
