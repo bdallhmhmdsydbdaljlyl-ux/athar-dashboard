@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R = window.AtharRemote; if (!R) return;
-  var data = { next: null, beat: '', beatFresh: false, rem: null, cd: undefined, act: undefined }, host = null, tick = 0, lastFetch = 0;
+  var data = { users: undefined, open: '', next: null, beat: '', beatFresh: false, rem: null, cd: undefined, act: undefined }, host = null, tick = 0, lastFetch = 0;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(n) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -24,6 +24,7 @@
       (r || []).forEach(function (x) { if (k[x.kind] && String(x.user_id) !== '7264874455' && f.format(new Date(x.at)) === day) m[String(x.user_id)] = 1; });
       data.act = Object.keys(m).length; paint();
     }, function () { data.act = null; paint(); });
+    R.rpc('dashboard_user_stats').then(function (r) { data.users = Array.isArray(r) ? r : null; paint(); }, function () { data.users = null; paint(); });
     R.select('khutba_config', 'select=data&id=eq.7').then(function (r) { data.cd = r && r[0] && r[0].data ? r[0].data : null; paint(); }, function () { data.cd = null; paint(); });
     R.select('reminder_subs', 'select=mode,last_sent_at&order=updated_at.desc&limit=200').then(function (r) { data.rem = r || []; paint(); }, function () {});
   }
@@ -91,6 +92,26 @@
   function unit(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? AR(n) + ' ' + few : AR(n) + ' ' + many; }
   function ago(ms) { var m = Math.floor(ms / 60000); return m < 1 ? 'الآن' : m < 60 ? unit(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : unit(Math.floor(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة'); }
   function inT(ms) { var t = ago(ms); return t === 'الآن' ? 'بعد أقل من دقيقة' : 'بعد ' + t; }
+  /* تعريفات (زي GA4/Mixpanel): نشط = أي حدث النهارده. جديد = أول حدث في حياته النهارده (كل أحداثه النهارده).
+     قديم = نشط النهارده وليه أحداث قبل النهارده. نشط = جديد + قديم. بتوقيت القاهرة، من غير حساب المالك. */
+  function split() {
+    if (!Array.isArray(data.users)) return null;
+    var act = data.users.filter(function (u) { return String(u.user_id) !== '7264874455' && Number(u.events_today) > 0; });
+    var nw = act.filter(function (u) { return Number(u.events_today) >= Number(u.events_total); });
+    var old = act.filter(function (u) { return Number(u.events_total) > Number(u.events_today); });
+    return { act: act, nw: nw, old: old };
+  }
+  function who(u) {
+    var nm = String(u.first_name || u.display_name || '').trim(), un = String(u.username || '').replace(/[^A-Za-z0-9_]/g, '');
+    return '<div class="today__p"><span>' + esc(nm || (un ? '@' + un : 'مستخدم #' + u.user_id)) + '</span>' +
+      (un ? '<a href="https://t.me/' + un + '" target="_blank" rel="noopener noreferrer">@' + esc(un) + ' · راسله</a>' : '<small>من غير يوزر · ' + esc(u.user_id) + '</small>') + '</div>';
+  }
+  function listHTML(sp) {
+    if (!sp || !data.open) return '';
+    var grp = function (t, a) { return '<p class="today__gh">' + t + ' (' + AR(a.length) + ')</p>' + (a.map(who).join('') || '<p class="today__e">محدش</p>'); };
+    if (data.open === 'new') return '<div class="today__list">' + grp('دخلوا النهارده (أول نشاط ليهم النهارده)', sp.nw) + '</div>';
+    return '<div class="today__list"><p class="today__e">نشطون = جداد + قدامى: ' + AR(sp.act.length) + ' = ' + AR(sp.nw.length) + ' + ' + AR(sp.old.length) + '</p>' + grp('جداد', sp.nw) + grp('قدامى (كانوا موجودين قبل النهارده)', sp.old) + '</div>';
+  }
   function cdStatus() {
     var c = data.cd;
     if (c === undefined) return '…';
@@ -110,7 +131,13 @@
       '<div class="today__next"><p class="today__k">' + (e ? 'الموعد الجاي · ' + esc(wd) : 'جدول الشيخ') + '</p>' +
       '<p class="today__t">' + (e ? esc(e.kind || 'موعد') + (e.title ? ' «' + esc(e.title) + '»' : '') : 'مفيش مواعيد جاية') + '</p>' +
       '<p class="today__m">' + (e ? esc(e.mosque || '') : 'ضيف موعد من صفحة جدول الشيخ') + '</p>' + (e ? '<div class="today__cd" id="today-cd">' + cdHTML() + '</div>' : '') + '</div>' +
-      '<div class="today__row"><div class="today__c"><small>نشطون النهارده</small><b>' + (data.act === undefined ? '…' : data.act === null ? '—' : AR(data.act)) + '</b></div><div class="today__c"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' +
+      (function () {
+        var sp = split(), nA = sp ? AR(sp.act.length) : (data.act === undefined ? '…' : data.act === null ? '—' : AR(data.act));
+        return '<div class="today__row">' +
+          '<button type="button" class="today__c today__c--b" data-today-open="new" aria-expanded="' + (data.open === 'new') + '"><small>دخلوا النهارده</small><b>' + (sp ? AR(sp.nw.length) : '—') + '</b>' + (sp ? '<em>اضغط للأسماء</em>' : '') + '</button>' +
+          '<button type="button" class="today__c today__c--b" data-today-open="act" aria-expanded="' + (data.open === 'act') + '"><small>نشطون النهارده</small><b>' + nA + '</b>' + (sp ? '<em>' + AR(sp.nw.length) + ' جداد · ' + AR(sp.old.length) + ' قدامى</em>' : '') + '</button>' +
+          '<div class="today__c today__c--w"><small>التذكير القادم</small><b>' + (nr ? inT(Math.max(0, nr - Date.now())) : '—') + '</b></div></div>' + listHTML(sp);
+      })() +
       '<p class="today__m" id="today-cdstat" style="margin:8px 2px 0">عدّاد الجمعة: ' + esc(cdStatus()) + '</p>' +
       '<div class="today__q"><button type="button" data-action="new-task">' + icon('plus') + 'مهمة</button><button type="button" data-action="new-video">' + icon('video') + 'فيديو</button><button type="button" data-ops="reminder">' + icon('bell') + 'تذكير</button></div>';
   }
@@ -123,6 +150,10 @@
     hero.parentNode.insertBefore(host, hero); paint();
     if (!lastFetch || Date.now() - lastFetch > 30000) fetchAll();
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-today-open]'); if (!b) return;
+    var k = b.getAttribute('data-today-open'); data.open = data.open === k ? '' : k; paint();
+  });
   function start() {
     var view = document.getElementById('view'); if (!view) return;
     new MutationObserver(mount).observe(view, { childList: true }); mount();

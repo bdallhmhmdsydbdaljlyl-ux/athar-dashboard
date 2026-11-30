@@ -714,6 +714,32 @@
 
   /* ---------- v5: الرسائل ---------- */
   function msgKind(t) { return COURTESY.test(t) ? 'thanks' : 'ask'; }
+  /* ---------- نقط «جديد» جوه الصفحة (آخر زيارة محفوظة على الجهاز في localStorage) ---------- */
+  var SEEN_KEY = 'athar.sv.seen.v1';
+  function seenGet() {
+    var m = null; try { m = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { m = null; }
+    if (!m || !m.msgs || !m.users) { m = { msgs: Date.now(), users: Date.now() }; try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+    return m;
+  }
+  function seenSet(k) { var m = seenGet(); m[k] = Date.now(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+  function newMsgsN() {
+    var p = state.prev && state.prev.msgs; if (!p) return 0;
+    return nonOwner(state.ev).filter(function (x) { return (x.kind === 'text' || x.kind === 'miss') && +new Date(x.at) > p; }).length;
+  }
+  function newUsersList() {
+    var p = state.prev && state.prev.users; if (!p) return [];
+    return nonOwner(state.users).filter(function (u) { return u.joined_at && +new Date(u.joined_at) > p; }).sort(function (a, b) { return new Date(b.joined_at) - new Date(a.joined_at); });
+  }
+  var DOT = '<i style="display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:99px;background:#c0392b;color:#fff;font-size:10px;font-style:normal;font-weight:700;padding:0 4px;margin-inline-start:5px;text-align:center">';
+  function newUsersCard() {
+    var l = newUsersList(); if (!l.length) return '';
+    var rows = l.slice(0, 30).map(function (u) {
+      var un = String(u.username || '').replace(/[^A-Za-z0-9_]/g, ''), nm = String(u.first_name || u.display_name || '').trim();
+      return '<div class="sv5-who" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--border);font-size:13px"><b>' + esc(nm || (un ? '@' + un : 'مستخدم #' + u.user_id)) + '</b><span style="display:flex;gap:8px;align-items:center"><small style="opacity:.65">' + ago(u.joined_at) + '</small>' +
+        (un ? '<a href="https://t.me/' + un + '" target="_blank" rel="noopener noreferrer" style="color:#0a6b52;text-decoration:none;border:1px solid #d9c98f;border-radius:999px;padding:1px 9px;font-size:12px">@' + un + ' · راسله</a>' : '') + '</span></div>';
+    }).join('');
+    return card('', 'دخلوا من آخر زيارة (' + l.length + ')', 'مستخدمين جداد من آخر مرة فتحت فيها الصفحة دي', rows);
+  }
   function whoHTML(x) {
     var nm = String(x.name || '').trim(), um = /@([A-Za-z0-9_]{4,32})/.exec(nm), base = nm.replace(/\s*\(?@[A-Za-z0-9_]{4,32}\)?\s*$/, '').trim();
     var h = '<div class="sv5-who" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:3px 0 4px;font-size:13px;font-weight:700">';
@@ -785,7 +811,7 @@
     if (state.doneOk === false) inner += '<p class="sv4-note" style="color:#B3261E">زر «تم التنفيذ» مش قادر يوصل لقاعدة البيانات دلوقتي. جرب تاني بعد شوية.</p>';
     inner += shown.map(function (x) {
       var k = reqKey(x.label), isMiss = x.kind === 'miss';
-      return '<div class="sv5-need"><div class="sv5-nh"><span class="sv5-x">' + (x.count > 1 ? '×' + x.count : '·') + '</span><div style="min-width:0;flex:1"><div class="sv5-mt"><span class="sv5-tag ' + (isMiss ? '' : 'is-thx') + '">' + (isMiss ? 'بحث بلا نتيجة' : 'رسالة') + '</span><small>' + ago(x.at) + '</small></div>' + whoHTML(x) + '<q>' + esc(x.label) + '</q></div></div>' +
+      return '<div class="sv5-need"><div class="sv5-nh"><span class="sv5-x">' + (x.count > 1 ? '×' + x.count : '·') + '</span><div style="min-width:0;flex:1"><div class="sv5-mt"><span class="sv5-tag ' + (isMiss ? '' : 'is-thx') + '">' + (isMiss ? 'بحث بلا نتيجة' : 'رسالة') + '</span><small>' + ago(x.at) + '</small>' + (state.prev && +new Date(x.at) > state.prev.msgs ? '<span class="sv5-tag" style="background:#c0392b;color:#fff;margin-inline-start:6px">جديد</span>' : '') + '</div>' + whoHTML(x) + '<q>' + esc(x.label) + '</q></div></div>' +
         '<div class="sv5-na"><button type="button" class="sv5-btn is-done" data-sv5-done="' + esc(k) + '">' + IC.check.replace('width="22" height="22"', 'width="18" height="18"') + 'تم التنفيذ</button>' +
         '<button type="button" class="sv5-btn" data-sv5-copy="' + esc(x.label) + '">' + IC.copy.replace('width="22" height="22"', 'width="18" height="18"') + 'نسخ</button>' + taskBtn(x) + '</div></div>';
     }).join('') || naBox('مفيش حاجة هنا', q ? 'جرّب كلمة تانية.' : 'أي رسالة أو بحث بلا نتيجة هيظهر هنا.');
@@ -809,9 +835,14 @@
       '<button type="button" role="tab" aria-selected="' + (state.view === 'me') + '" data-sv5-view="me">' + IC.me.replace('width="22" height="22"', 'width="18" height="18"') + 'حسابي</button></div>' +
       '<div class="sv5-title"><h2>أثر</h2><small>إحصائيات البوت</small></div></div>';
   }
+  function tabDot(k) {
+    if (!state.prev || state.tab === k) return '';
+    var n = k === 'needs' ? newMsgsN() : (k === 'summary' ? newUsersList().length : 0);
+    return n > 0 ? DOT + (n > 99 ? '99+' : n) + '</i>' : '';
+  }
   function tabsHTML() {
     return '<div class="sv5-tabs" role="tablist">' + TABS.map(function (t) {
-      return '<button type="button" role="tab" class="sv5-tab" aria-selected="' + (state.tab === t[0]) + '" data-sv5-tab="' + t[0] + '">' + t[1] + '</button>';
+      return '<button type="button" role="tab" class="sv5-tab" aria-selected="' + (state.tab === t[0]) + '" data-sv5-tab="' + t[0] + '">' + t[1] + tabDot(t[0]) + '</button>';
     }).join('') + '</div>';
   }
   function chipsHTML() {
@@ -821,11 +852,12 @@
   }
   function body() {
     sec.i = 0;
+    if (state.prev && state.view !== 'me') { if (state.tab === 'needs' || state.tab === 'msgs') seenSet('msgs'); else if (state.tab === 'summary') seenSet('users'); }
     var inner;
     if (state.view === 'me') inner = '<p class="sv4-note" style="margin:0">ده نشاطك انت على البوت، ومش داخل في أرقام المستخدمين.</p>' + meBody();
     else if (state.tab === 'content') inner = chipsHTML() + tabsHTML() + contentBody();
     else if (state.tab === 'needs' || state.tab === 'msgs') inner = chipsHTML() + tabsHTML() + mergedBody();
-    else inner = chipsHTML() + tabsHTML() + summaryBody();
+    else inner = chipsHTML() + tabsHTML() + newUsersCard() + summaryBody();
     return '<div class="sv4 sv5' + (state.still ? ' sv4-still' : '') + '">' + headHTML() + inner + '</div>';
   }
 
@@ -873,6 +905,7 @@
       state.s = (r[2] && !Array.isArray(r[2])) ? r[2] : (r[2] && r[2][0]) || null;
       state.cover = null;
       state.ev.forEach(function (x) { var t = +new Date(x.at); if (state.cover === null || t < state.cover) state.cover = t; });
+      if (!state.prev) state.prev = seenGet();
       state.err = state.evErr ? ((R.signedIn && !R.signedIn()) ? 'سجّل الدخول بحساب المالك عشان تظهر الإحصائيات الحقيقية.' : 'مقدرتش أقرا سجل استخدام البوت (' + state.evErr + ').') : ''; state.evErr = ''; state.loadedAt = Date.now();
       paint();
     }, function (e) { state.err = (e && e.message) || 'تعذّر تحميل الإحصائيات.'; paint(); });
@@ -906,7 +939,7 @@
     var rb = t.closest('[data-sv5-row]');
     if (rb) { var rk = rb.getAttribute('data-sv5-row'), rd = document.getElementById('rd-' + rk); if (rd) { var on = rd.hasAttribute('hidden'); if (on) rd.removeAttribute('hidden'); else rd.setAttribute('hidden', ''); rb.setAttribute('aria-expanded', on ? 'true' : 'false'); } return; }
     var tb = t.closest('[data-sv5-tab]');
-    if (tb) { var v = tb.getAttribute('data-sv5-tab'); if (v !== state.tab) { state.still = false; state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
+    if (tb) { var v = tb.getAttribute('data-sv5-tab'); if (v !== state.tab) { if (state.prev) { if (state.tab === 'needs') state.prev.msgs = Date.now(); else if (state.tab === 'summary') state.prev.users = Date.now(); } state.still = false; state.tab = v; state.q = ''; paint(); window.scrollTo(0, 0); } return; }
     var pb = t.closest('[data-sv5-period]');
     if (pb) { var p = pb.getAttribute('data-sv5-period'); if (p !== state.period) { state.still = false; state.period = p; state.q = ''; paint(); } return; }
     var gb = t.closest('[data-sv5-go]');
