@@ -73,6 +73,10 @@
     return '';
   }
 
+  function nrm(s){
+    return String(s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0627]/g,'\u0627')
+      .replace(/[^\u0621-\u064A0-9]/g,'').toLowerCase();
+  }
   function draw(){
     var el = $('list'), h = '';
     if (!items.length) {
@@ -81,7 +85,7 @@
     }
     items.forEach(function(it){
       var code = codeOf(it);
-      var arch = archived[String(it.message_id)];
+      var arch = archived[nrm(it.title)];
       var line2;
       if (view === 'site') {
         line2 = '<span>🕌 ' + esc(it.mosque || 'غير مذكور') + '</span>' +
@@ -110,10 +114,10 @@
   function load(){
     Promise.all([
       R.select('channel_inbox', 'select=message_id,title,series,code_num,mosque,recorded_on,post_url,synced_at&order=message_id.desc&limit=60'),
-      R.select('archive_audio', 'select=tg_message_id,mosque,ia_identifier&tg_message_id=not.is.null&limit=1000').catch(function(){ return []; })
+      R.select('archive_public', 'select=title,mosque,ia_identifier&limit=1000').catch(function(){ return []; })
     ]).then(function(res){
       items = res[0] || [];
-      (res[1] || []).forEach(function(a){ if (a.tg_message_id) archived[String(a.tg_message_id)] = a; });
+      (res[1] || []).forEach(function(a){ var k = nrm(a.title); if (k && !archived[k]) archived[k] = a; });
       var last = items.length ? String(items[0].synced_at).replace('T',' ').slice(0,16) : '—';
       $('stat').textContent = items.length + ' تسجيل متسجل من القناة — آخر مزامنة: ' + last + ' (بتتحدث لوحدها كل ١٠ دقايق)';
       draw();
