@@ -20,7 +20,7 @@
 .today__q .icon{width:22px;height:22px;color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.today__ok::before{animation:none}.today__q button{transition:none}}
 
-.today__cd .dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal}.today__cd .dg s{display:block;text-decoration:none;line-height:1.2}.today__cd .dg s+s{position:absolute;inset:0;transform:translateY(100%)}
+.today__cd .dg{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;font-style:normal;width:.68em;text-align:center}.today__cd .dg s{display:block;text-decoration:none;line-height:1.2}.today__cd .dg s+s{position:absolute;inset:0;transform:translateY(100%)}
 
 .today__c--b{font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%}.today__c--b em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:3px}.today__c--b[aria-expanded="true"]{border-color:#0f6b4b;box-shadow:0 0 0 2px rgba(15,107,75,.18)}
 .today__c--w{grid-column:1/-1}
