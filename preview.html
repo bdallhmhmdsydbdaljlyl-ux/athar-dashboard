@@ -512,7 +512,7 @@ function rowEl(a){
   d.querySelector("b").textContent=esc(a.t);
   d.querySelector(".mq").textContent=esc(a.mosque||"");
   d.querySelector(".dt").textContent=dshort(a);
-  d.querySelector(".arc-pl").onclick=function(e){e.stopPropagation();A.play(a,0)};
+  d.querySelector(".arc-pl").onclick=function(e){e.stopPropagation();var c=A.cur&&A.cur();if(c&&c.id===a.id&&A.togglePlay){A.togglePlay(a)}else{A.play(a,0)}};
   d.querySelector(".arc-lk").onclick=function(e){e.stopPropagation();var b=this,em=b.querySelector("em");
     var stub={className:"",classList:{add:function(){},remove:function(){}}};
     A.toggleLike(a,stub,em);
