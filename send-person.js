@@ -1,12 +1,14 @@
-/* رسالة لشخص: صفحة تجريبية (بروفة). بتختار شخص وتكتب الرسالة وتشوف كارت التأكيد.
-   الإرسال مفتوح لحساب المالك بس (OWNER) وبتأكيد مزدوج. */
+/* رسالة لناس: بتختار أكتر من مستخدم (تحديد متعدد) أو «كل المستخدمين»، تكتب الرسالة، تراجع كارت التأكيد، وتأكّد مرتين.
+   الأمر بيروح للبوت (send_many) وهو اللي بيبعت واحد واحد بفاصل عشان حدود تليجرام. */
 (function () {
   'use strict';
   var R = window.AtharRemote, V = window.AtharViews;
   if (!V) return;
   var OWNER = '7264874455', MAXC = 1000;
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var S = { users: [], ev: [], err: '', ready: false, q: '', pick: null, text: '', topic: '', sentOnce: false, armed: false, status: '', cmdId: '' };
+  var MAXN = 500;
+  var S = { users: [], ev: [], err: '', ready: false, q: '', sel: {}, all: false, text: '', topic: '', armed: false, status: '', busy: false };
+  function selIds() { return Object.keys(S.sel); }
 
   var CSS = '.sp{display:grid;gap:12px}.sp .spc{background:var(--surface,#fff);border:1px solid var(--border,#E7DEC9);border-radius:18px;padding:16px}' +
     '.sp h3{margin:0 0 4px;font-size:17px}.sp .spm{color:var(--muted,#6b6b60);font-size:13px;margin:0 0 10px;line-height:1.6}' +
@@ -20,6 +22,11 @@
     '.sp .spbtn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:16px;background:#17795B;color:#fff}' +
     '.sp .spbtn[disabled]{background:#cfd6d2;color:#6b756f;cursor:not-allowed}' +
     '.sp .spwarn{background:#FFF6DC;border:1px solid #E8D18A;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}' +
+    '.sp .sptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp .spt{border:1px solid var(--border,#E7DEC9);border-radius:14px;padding:12px 8px;font:inherit;font-weight:700;background:transparent;color:inherit;cursor:pointer}.sp .spt.on{background:#17795B;color:#fff;border-color:#17795B}' +
+    '.sp .spmini{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sp .spmini button{border:1px solid var(--border,#E7DEC9);border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;background:transparent;color:inherit;cursor:pointer}' +
+    '.sp .spck{width:20px;height:20px;border:2px solid #b9b19b;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex:none}.sp .spr.on .spck{background:#17795B;border-color:#17795B}' +
+    '.sp .spwho{direction:rtl;color:var(--muted,#6b6b60);font-size:12px;line-height:1.7}.sp .spr{text-align:right;align-items:flex-start}' +
+    '.sp .splink{flex:none;border:1px solid #17795B;color:#17795B;border-radius:10px;padding:5px 10px;font-size:12px;text-decoration:none;white-space:nowrap}' +
     '.sp .spdim{color:var(--muted,#6b6b60);font-size:13px;text-align:center;padding:8px 0}';
 
   function nm(u) {
@@ -47,46 +54,73 @@
     return out;
   }
   function matches() {
-    var q = S.q.trim().toLowerCase().replace(/^@/, ''); if (!q) return [];
+    var q = S.q.trim().toLowerCase().replace(/^@/, ''); if (!q) return S.users.slice(0, 300);
     return S.users.filter(function (u) {
       return String(u.user_id).indexOf(q) >= 0 || String(u.username || '').toLowerCase().indexOf(q) >= 0 || String(u.first_name || u.display_name || '').toLowerCase().indexOf(q) >= 0;
-    }).slice(0, 8);
+    }).slice(0, 300);
+  }
+  function ago(iso) {
+    var t = Date.parse(iso); if (!t) return '';
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 60) return 'من شوية'; var h = Math.round(m / 60); if (h < 24) return 'من ' + h + ' ساعة';
+    var d = Math.round(h / 24); return d === 1 ? 'من يوم' : 'من ' + d + ' يوم';
+  }
+  function who(u) {
+    var p = [];
+    p.push(u.username ? '<bdi dir="ltr">@' + esc(u.username) + '</bdi>' : 'من غير يوزر');
+    p.push('رقم <bdi dir="ltr">' + esc(u.user_id) + '</bdi>');
+    var a = ago(u.last_seen); if (a) p.push('آخر نشاط ' + a);
+    if (u.events_total != null) p.push(esc(u.events_total) + ' نشاط');
+    if (u.status === 'left') p.push('سابوا البوت');
+    return p.join(' · ');
   }
   function row(u, extra) {
-    return '<button type="button" class="spr' + (S.pick && String(S.pick) === String(u.user_id) ? ' on' : '') + '" data-sp-pick="' + esc(u.user_id) + '"><span>' + nm(u) + (extra ? '<br><small style="direction:rtl">' + esc(extra) + '</small>' : '') + '</span><small>' + handle(u) + '</small></button>';
+    var on = !!S.sel[String(u.user_id)];
+    var href = u.username ? 'https://t.me/' + encodeURIComponent(u.username) : 'tg://user?id=' + encodeURIComponent(u.user_id);
+    return '<div role="button" tabindex="0" class="spr' + (on ? ' on' : '') + '" data-sp-pick="' + esc(u.user_id) + '" aria-pressed="' + on + '"><span style="display:flex;align-items:center;gap:10px"><i class="spck">' + (on ? '✓' : '') + '</i><span><b>' + nm(u) + '</b><br><small class="spwho">' + who(u) + '</small>' + (extra ? '<br><small class="spwho">بحث: ' + esc(extra) + '</small>' : '') + '</span></span><a class="splink" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="فتح المحادثة">محادثة ↗</a></div>';
   }
+  function activeCount() { return S.users.filter(function (u) { return u.status !== 'left'; }).length; }
+  function recipients() { return S.all ? null : selIds().map(find).filter(Boolean); }
   function paint() {
     var h = document.getElementById('sp-host'); if (!h) return;
     if (!S.ready) { h.innerHTML = S.err ? '<div class="spc"><p class="spm">' + esc(S.err) + '</p></div>' : '<div class="spc"><p class="spm">جارٍ التحميل…</p></div>'; return; }
     var focus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-sp-f');
     var pos = document.activeElement && document.activeElement.selectionStart;
-    var u = S.pick ? find(S.pick) : null, m = matches(), a = askers();
+    var m = matches(), a = askers(), n = S.all ? S.users.length : selIds().length;
     var o = '<div class="sp">';
-    o += '<div class="spwarn">رسالة لشخص واحد في المرة، وبتتبعت من البوت لحسابه على تيليجرام. مفيش إرسال جماعي ولا تلقائي، ولازم تضغط تأكيد مرتين بعد ما تراجع الاسم والرقم والنص.</div>';
-    o += '<div class="spc"><h3>1. اختار الشخص</h3><p class="spm">دوّر بالاسم أو اليوزر أو الرقم. شخص واحد بس في المرة.</p>' +
-      '<input type="search" data-sp-f="q" placeholder="اسم أو @يوزر أو رقم" value="' + esc(S.q) + '">';
-    if (!S.q.trim()) o += '<div style="margin-top:6px;max-height:260px;overflow:auto">' + S.users.slice(0, 300).map(function (x) { return row(x); }).join('') + '</div><p class="spm" style="margin:6px 0 0">' + S.users.length + ' مستخدم جرّبوا البوت. اختار واحد.</p>';
-    if (S.q.trim()) o += m.length ? '<div style="margin-top:6px">' + m.map(function (x) { return row(x); }).join('') + '</div>' : '<div class="spdim">مفيش حد بالاسم ده</div>';
-    o += '</div>';
-    o += '<div class="spc"><h3>أو: اللي سألوا عن حاجة</h3><p class="spm">اكتب كلمة (مثلًا: التوحيد) وهتظهر أسامي اللي بحثوا عنها وملقوهاش.</p>' +
-      '<input type="text" data-sp-f="topic" placeholder="كلمة من البحث" value="' + esc(S.topic) + '">';
-    if (S.topic.trim().length >= 2) o += a.length ? '<div style="margin-top:6px">' + a.map(function (x) { return row(x.u, x.q); }).join('') + '</div>' : '<div class="spdim">محدش سأل عن «' + esc(S.topic.trim()) + '»</div>';
-    o += '</div>';
-    o += '<div class="spc"><h3>2. اكتب الرسالة</h3>' + (u ? '<p class="spm">هتتبعت لـ <b>' + nm(u) + '</b></p>' : '<p class="spm">اختار شخص الأول.</p>') +
-      '<textarea data-sp-f="text" maxlength="' + MAXC + '" placeholder="نص الرسالة" ' + (u ? '' : 'disabled') + '>' + esc(S.text) + '</textarea><div class="spcnt">' + S.text.length + ' / ' + MAXC + '</div></div>';
-    var ready = u && S.text.trim();
+    o += '<div class="spwarn">بتتبعت من البوت لحسابات الناس على تيليجرام. لازم تراجع العدد والنص وتضغط تأكيد مرتين. البوت بيبعت واحد واحد بفاصل صغير عشان حدود تيليجرام، فالرسايل الكتير ممكن تاخد دقيقة أو أكتر.</div>';
+    o += '<div class="spc"><h3>1. تبعت لمين؟</h3><div class="sptabs"><button type="button" class="spt' + (S.all ? '' : ' on') + '" data-sp-mode="pick">ناس محددين</button><button type="button" class="spt' + (S.all ? ' on' : '') + '" data-sp-mode="all">كل المستخدمين</button></div></div>';
+    if (S.all) {
+      o += '<div class="spc"><h3>كل المستخدمين</h3><p class="spm">هتتبعت لكل المسجلين في البوت (' + S.users.length + ' مستخدم). اللي سابوا البوت أو حاجبينه مش هتوصلهم، والباقي مش هيتأثر.</p></div>';
+    } else {
+      o += '<div class="spc"><h3>اختار الناس</h3><p class="spm">دوّر بالاسم أو اليوزر أو الرقم، وعلّم على أكتر من واحد.</p>' +
+        '<input type="search" data-sp-f="q" placeholder="اسم أو @يوزر أو رقم" value="' + esc(S.q) + '">' +
+        '<div class="spmini"><button type="button" data-sp-selshown="1">حدّد اللي ظاهر (' + m.length + ')</button><button type="button" data-sp-clear="1">إلغاء الكل</button></div>' +
+        '<div style="max-height:300px;overflow:auto">' + (m.length ? m.map(function (x) { return row(x); }).join('') : '<div class="spdim">مفيش حد بالاسم ده</div>') + '</div>' +
+        '<p class="spm" style="margin:8px 0 0"><b>المختارين: ' + selIds().length + '</b> من ' + S.users.length + (selIds().length > MAXN ? ' (الحد الأقصى ' + MAXN + ')' : '') + '</p></div>';
+      o += '<div class="spc"><h3>أو: اللي سألوا عن حاجة</h3><p class="spm">اكتب كلمة (مثلًا: التوحيد) وهتظهر أسامي اللي بحثوا عنها وملقوهاش.</p>' +
+        '<input type="text" data-sp-f="topic" placeholder="كلمة من البحث" value="' + esc(S.topic) + '">';
+      if (S.topic.trim().length >= 2) o += a.length ? '<div class="spmini"><button type="button" data-sp-selasked="1">حدّدهم كلهم (' + a.length + ')</button></div><div>' + a.map(function (x) { return row(x.u, x.q); }).join('') + '</div>' : '<div class="spdim">محدش سأل عن «' + esc(S.topic.trim()) + '»</div>';
+      o += '</div>';
+    }
+    o += '<div class="spc"><h3>2. اكتب الرسالة</h3><p class="spm">' + (n ? 'هتتبعت لـ <b>' + n + '</b> ' + (n === 1 ? 'شخص' : 'مستخدم') : 'اختار الناس الأول.') + '</p>' +
+      '<textarea data-sp-f="text" maxlength="' + MAXC + '" placeholder="نص الرسالة" ' + (n ? '' : 'disabled') + '>' + esc(S.text) + '</textarea><div class="spcnt">' + S.text.length + ' / ' + MAXC + '</div></div>';
+    var ready = n && S.text.trim() && n <= MAXN || (S.all && S.text.trim());
     o += '<div class="spc"><h3>3. راجع وأكّد</h3>';
     if (ready) {
-      o += '<div class="spcard"><div>الاسم: <b>' + nm(u) + '</b></div><div>اليوزر: <b dir="ltr">' + (handle(u) || '—') + '</b></div><div>الرقم: <b dir="ltr">' + esc(u.user_id) + '</b></div><div>نص الرسالة بالظبط:</div><p>' + esc(S.text.trim()) + '</p></div>';
-    } else o += '<div class="spdim">لما تختار شخص وتكتب رسالة هيظهر هنا كارت المراجعة.</div>';
+      var rc = recipients(), who;
+      if (S.all) who = '<b>كل المستخدمين (' + S.users.length + ')</b>';
+      else who = '<b>' + n + ' مستخدم</b>: ' + rc.slice(0, 5).map(function (u) { return nm(u); }).join('، ') + (n > 5 ? ' و' + (n - 5) + ' كمان' : '');
+      o += '<div class="spcard"><div>المستلمين: ' + who + '</div><div>الوقت التقريبي: <b>' + (n < 15 ? 'ثواني' : (Math.ceil(n * 0.1 / 60) <= 1 ? 'حوالي دقيقة' : 'حوالي ' + Math.ceil(n * 0.1 / 60) + ' دقايق')) + '</b></div><div>نص الرسالة بالظبط:</div><p>' + esc(S.text.trim()) + '</p></div>';
+    } else o += '<div class="spdim">لما تختار الناس وتكتب رسالة هيظهر هنا كارت المراجعة.</div>';
     var canSend = !!(ready && !S.busy);
     o += '<div style="height:10px"></div>';
-    o += '<button type="button" class="spbtn" data-sp-send="1"' + (canSend ? '' : ' disabled') + '>' + (S.armed ? 'اضغط تاني للتأكيد: إرسال لـ ' + (u ? nmPlain(u) : '') : 'إرسال (تأكيد)') + '</button>';
+    o += '<button type="button" class="spbtn" data-sp-send="1"' + (canSend ? '' : ' disabled') + '>' + (S.armed ? 'اضغط تاني للتأكيد: إرسال لـ ' + n : 'إرسال (تأكيد)') + '</button>';
     if (S.status) o += '<p class="spm" style="margin:8px 0 0;text-align:center"><b>' + esc(S.status) + '</b></p>';
-    else o += '<p class="spm" style="margin:8px 0 0;text-align:center">الضغطة الأولى بتجهّز، والتانية بتبعت الرسالة دي فعلًا للشخص ده.</p>';
+    else o += '<p class="spm" style="margin:8px 0 0;text-align:center">الضغطة الأولى بتجهّز، والتانية بتبعت الرسالة دي فعلًا.</p>';
     o += '</div>';
     h.innerHTML = o;
-    if (focus) { var n = h.querySelector('[data-sp-f="' + focus + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
+    if (focus) { var nn = h.querySelector('[data-sp-f="' + focus + '"]'); if (nn) { nn.focus(); try { nn.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
   }
   function load() {
     Promise.all([
@@ -99,50 +133,72 @@
     });
   }
   V.sendperson = {
-    meta: ['رسالة لشخص', 'رسالة لشخص'],
+    meta: ['رسالة لناس', 'رسالة لناس'],
     render: function () {
       if (!document.getElementById('sp-style')) { var st = document.createElement('style'); st.id = 'sp-style'; st.textContent = CSS; document.head.appendChild(st); }
       S.ready = false; setTimeout(function () { paint(); load(); }, 0);
       return '<section><div id="sp-host"></div></section>';
     }
   };
+  function repaint() { S.armed = false; S.status = ''; var y = window.scrollY; paint(); window.scrollTo(0, y); }
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('[data-sp-pick]');
-    if (!b) return;
-    S.pick = b.getAttribute('data-sp-pick'); S.armed = false; S.status = ''; var y = window.scrollY; paint(); window.scrollTo(0, y);
+    var t = e.target, c = t && t.closest ? t.closest.bind(t) : null; if (!c) return;
+    if (c('a.splink')) return;
+    var b = c('[data-sp-pick]');
+    if (b) { var id = b.getAttribute('data-sp-pick'); if (S.sel[id]) delete S.sel[id]; else S.sel[id] = 1; return repaint(); }
+    b = c('[data-sp-mode]'); if (b) { S.all = b.getAttribute('data-sp-mode') === 'all'; return repaint(); }
+    if (c('[data-sp-clear]')) { S.sel = {}; return repaint(); }
+    if (c('[data-sp-selshown]')) { matches().forEach(function (u) { S.sel[String(u.user_id)] = 1; }); return repaint(); }
+    if (c('[data-sp-selasked]')) { askers().forEach(function (x) { S.sel[String(x.u.user_id)] = 1; }); return repaint(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var r = e.target && e.target.getAttribute && e.target.getAttribute('data-sp-pick') != null ? e.target : null;
+    if (r) { e.preventDefault(); r.click(); }
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || !t.getAttribute) return;
     var f = t.getAttribute('data-sp-f'); if (!f) return;
     S[f] = t.value; S.armed = false; S.status = '';
-    if (f === 'text') { var c = document.querySelector('#sp-host .spcnt'); if (c) c.textContent = S.text.length + ' / ' + MAXC; var p = document.querySelector('#sp-host .spcard p'); if (p || (S.pick && S.text.trim())) paint(); return; }
+    if (f === 'text') { var c = document.querySelector('#sp-host .spcnt'); if (c) c.textContent = S.text.length + ' / ' + MAXC; paint(); return; }
     var y = window.scrollY; paint(); window.scrollTo(0, y);
   });
 
   var armT = null;
   function setStatus(t) { S.status = t; var y = window.scrollY; paint(); window.scrollTo(0, y); }
-  function poll(id, n) {
-    if (n > 14) { setStatus('الأمر اتحط في الطابور. راجع صفحة الأوامر لو ما وصلش.'); return; }
+  function summary(r) {
+    r = r || {};
+    if (r.person) return 'اتبعتت للشخص على تيليجرام.';
+    var s = 'وصلت لـ ' + (r.sent || 0) + ' من ' + (r.total || 0) + '.';
+    if (r.blocked) s += ' ' + r.blocked + ' حاجبين البوت أو سابوه.';
+    if (r.failed) s += ' ' + r.failed + ' فشلت.';
+    return s;
+  }
+  function poll(id, n, max) {
+    if (n > max) { setStatus('الأمر اتحط في الطابور. راجع صفحة الأوامر لو ما خلصش.'); return; }
     setTimeout(function () {
-      R.select('dashboard_commands', 'select=status,error&id=eq.' + encodeURIComponent(id)).then(function (r) {
-        var c = r && r[0]; if (!c) return poll(id, n + 1);
-        if (c.status === 'done') setStatus('اتبعتت للشخص على تيليجرام.');
+      R.select('dashboard_commands', 'select=status,error,result&id=eq.' + encodeURIComponent(id)).then(function (r) {
+        var c = r && r[0]; if (!c) return poll(id, n + 1, max);
+        if (c.status === 'done') { S.text = ''; S.sel = {}; setStatus(summary(c.result)); }
         else if (c.status === 'failed') setStatus('فشل الإرسال: ' + (c.error || 'سبب غير معروف'));
-        else poll(id, n + 1);
-      }, function () { poll(id, n + 1); });
+        else { setStatus('جاري الإرسال...'); poll(id, n + 1, max); }
+      }, function () { poll(id, n + 1, max); });
     }, 4000);
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-sp-send]');
     if (!b || b.disabled) return;
-    var u = S.pick ? find(S.pick) : null, text = S.text.trim();
-    if (!u || !text || !/^[0-9]+$/.test(String(u.user_id))) { S.armed = false; setStatus('اختار شخص واكتب الرسالة الأول.'); return; }
+    var ids = selIds(), text = S.text.trim(), n = S.all ? S.users.length : ids.length;
+    var okIds = S.all || (ids.length && ids.length <= MAXN && ids.every(function (x) { return /^[0-9]+$/.test(x); }));
+    if (!okIds || !text) { S.armed = false; setStatus('اختار الناس واكتب الرسالة الأول.'); return; }
     if (!S.armed) { S.armed = true; S.status = ''; clearTimeout(armT); armT = setTimeout(function () { S.armed = false; paint(); }, 8000); var y = window.scrollY; paint(); window.scrollTo(0, y); return; }
     S.armed = false; clearTimeout(armT); S.busy = true; setStatus('جاري الإرسال...');
-    var key = 'sendperson:' + u.user_id + ':' + Date.now();
-    R.insert('dashboard_commands', { kind: 'send_reminder', payload: { text: text, chat_id: String(u.user_id), person: true }, run_at: new Date().toISOString(), dedupe_key: key }).then(function (rows) {
+    var payload = S.all ? { text: text, all: true } : { text: text, chat_ids: ids };
+    var key = 'sendmany:' + (S.all ? 'all' : ids.length) + ':' + Date.now();
+    var cmd = (!S.all && ids.length === 1) ? { kind: 'send_reminder', payload: { text: text, chat_id: ids[0], person: true }, run_at: new Date().toISOString(), dedupe_key: key } : { kind: 'send_many', payload: payload, run_at: new Date().toISOString(), dedupe_key: key };
+    R.insert('dashboard_commands', cmd).then(function (rows) {
       S.busy = false; var id = rows && rows[0] && rows[0].id;
-      setStatus('الأمر اتبعت للبوت، بنتأكد من الوصول...'); if (id) poll(id, 0);
+      setStatus('الأمر اتبعت للبوت، بنتأكد من الوصول...'); if (id) poll(id, 0, Math.max(14, Math.ceil(n * 0.15 / 4) + 14));
     }, function (err) { S.busy = false; setStatus('تعذّر الإرسال: ' + ((err && err.message) || '')); });
   });
 })();
