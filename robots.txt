@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://athar-dashboard-6r0.pages.dev/sitemap.xml
-Sitemap: https://athar-dashboard-6r0.pages.dev/sitemap-k.xml
