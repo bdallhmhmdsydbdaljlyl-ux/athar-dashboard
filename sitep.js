@@ -292,7 +292,6 @@ var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a
 }).catch(function(){$("list").innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';$("mqw").innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.<br><button class="btn o" onclick="location.reload()">إعادة المحاولة</button></div>'});
 
 window.__A={togglePlay:togglePlay,getAll:function(){return all},cur:function(){return cur},play:play,fmt:fmt,AR:AR,likes:likes,isHeard:isHeard,toggleLike:toggleLike,rowMenu:rowMenu,plays:plays};
-})();
 
 function ayCv(){var t0=Date.now();function wt(){var t=$("ayt").textContent;if(t&&t.indexOf("بيتحمّل")<0)return Promise.resolve(t);if(Date.now()-t0>6000)return Promise.reject();return new Promise(function(r){setTimeout(r,150)}).then(wt)}
 return wt().then(function(txt){return Promise.all([document.fonts.load('40px "Amiri Quran"',txt),document.fonts.load('700 40px "Aref Ruqaa"',"أثر"),document.fonts.load('700 30px "Scheherazade New"',"٠١٢")]).then(function(){
@@ -310,3 +309,5 @@ g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#F0CE74";g.font="7
 g.fillStyle="#F7F1DF";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";ls.forEach(function(l,i){g.fillText(l,W/2,150+lh*(i+.7))});
 g.fillStyle="#C79A2B";g.font="700 36px 'Scheherazade New',Cairo,serif";g.fillText($("ayr").textContent,W/2,H-62);
 return new Promise(function(r){c.toBlob(r,"image/jpeg",.92)})})})}
+
+})();
