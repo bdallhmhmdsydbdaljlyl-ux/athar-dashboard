@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bdallhmhmdsydbdaljlyl-ux.github.io/athar-dashboard/sitemap.xml
+Sitemap: https://athar-dashboard-6r0.pages.dev/sitemap.xml
