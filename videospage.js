@@ -74,6 +74,7 @@
   function stateOf(row, cmd) {
     if (cmd) {
       var res = cmd.result || {};
+      if (cmd.status === 'pending' && cmd.payload && cmd.payload.waiting_since) return { k: 'up', t: 'مستني الصوت الأصلي: ' + String(cmd.payload.after_title || ''), when: cmd.payload.orig_run_at || cmd.run_at, cancel: cmd };
       if (cmd.status === 'pending') return new Date(cmd.run_at) > new Date() ? { k: 'sch', t: 'مجدول', when: cmd.run_at, cancel: cmd } : { k: 'up', t: 'بيتجهز للنشر', when: cmd.run_at };
       if (cmd.status === 'claimed') return { k: 'up', t: 'بيتنشر دلوقتي' };
       if (cmd.status === 'done') return res.test ? { k: 'ok', t: 'اتبعت تجربة لشات الأدمن', when: cmd.done_at } : res.dry_run ? { k: 'sch', t: 'فحص بس (النشر مقفول)', when: cmd.done_at } : { k: 'ok', t: 'اتنشر', when: cmd.done_at, url: row.published_url };
@@ -114,6 +115,7 @@
       '<div class="vp-seg" role="group" aria-label="وقت النشر"><button type="button" data-mode="now" aria-pressed="' + (st.mode === 'now') + '">دلوقتي</button><button type="button" data-mode="at" aria-pressed="' + (st.mode === 'at') + '">في ميعاد</button></div>' +
       '<div class="vp-dt"><input class="input" type="date" id="vp-date" aria-label="اليوم" min="' + cairoDay(0) + '" value="' + cairoDay(1) + '"><input class="input" type="time" id="vp-time" aria-label="الساعة" value="21:30"></div>' +
       '<div class="vp-prev">' + I.clk + '<span id="vp-prev"></span></div><div class="vp-tz">كل المواعيد بتوقيت القاهرة</div></div>' +
+      '<label class="field"><span class="field__label"><b>عنوان الصوت الأصلي</b> <span class="field__hint">(للمقتطفات: اكتبه ينزل بعد الصوت)</span></span><input class="input" id="vp-after" style="border-width:2px" maxlength="300" placeholder="مثال: تفسير سورة الشمس الجزء الأول"><span class="field__hint">لو كتبته، المقتطف مش هينزل القناة غير بعد ما الصوت ده ينزل فيها بنفس العنوان بالظبط. سيبه فاضي ينزل في ميعاده عادي.</span></label>' +
       '<label class="field"><span class="field__label">كابشن <span class="field__hint">(اختياري)</span></span><textarea class="textarea" id="vp-cap" rows="3" maxlength="1000" placeholder="اكتب الكابشن اللي هيتنشر مع الفيديو"></textarea></label>' +
       (live ? '' : '<p class="vp-tz" id="vp-lock">النشر في القناة مقفول لحد ما تفتحه. دلوقتي الجدولة بتبعت نسخة تجربة لشات الأدمن بس، مش القناة.</p>') +
       '<button class="btn btn--primary btn--lg btn--block vp-go" type="button" id="vp-go"' + (!st.path || st.busy ? ' disabled' : '') + '>' + I.clk + (st.busy ? 'جارٍ التسجيل…' : live ? (st.mode === 'now' ? 'انشر على تيليجرام دلوقتي' : 'جدولة النشر على تيليجرام') : (st.mode === 'now' ? 'ابعت تجربة لشات الأدمن دلوقتي' : 'جدولة تجربة لشات الأدمن')) + '</button>' +
@@ -126,8 +128,8 @@
     var d = st.root.querySelector('#vp-date').value, t = st.root.querySelector('#vp-time').value, iso = cairoToUTC(d, t);
     el.innerHTML = iso ? 'هيتنشر <b>' + esc(fmtFull.format(new Date(iso))) + '</b>' : 'اختار اليوم والساعة';
   }
-  function paint() { if (!st.root || !st.root.isConnected) return; var keepCap = (st.root.querySelector('#vp-cap') || {}).value || '', d = (st.root.querySelector('#vp-date') || {}).value, t = (st.root.querySelector('#vp-time') || {}).value;
-    st.root.outerHTML = render(); st.root = document.getElementById('vp'); st.root.querySelector('#vp-cap').value = keepCap; if (d) st.root.querySelector('#vp-date').value = d; if (t) st.root.querySelector('#vp-time').value = t; prev(); }
+  function paint() { if (!st.root || !st.root.isConnected) return; var keepCap = (st.root.querySelector('#vp-cap') || {}).value || '', keepAfter = (st.root.querySelector('#vp-after') || {}).value || '', d = (st.root.querySelector('#vp-date') || {}).value, t = (st.root.querySelector('#vp-time') || {}).value;
+    st.root.outerHTML = render(); st.root = document.getElementById('vp'); st.root.querySelector('#vp-cap').value = keepCap; if (keepAfter) st.root.querySelector('#vp-after').value = keepAfter; if (d) st.root.querySelector('#vp-date').value = d; if (t) st.root.querySelector('#vp-time').value = t; prev(); }
   function showErr(m) { var e = st.root.querySelector('#vp-err'); e.textContent = m; e.hidden = false; }
 
   /* ===== البيانات ===== */
@@ -163,20 +165,20 @@
       when = cairoToUTC(st.root.querySelector('#vp-date').value, st.root.querySelector('#vp-time').value);
       if (!when || new Date(when) <= new Date(Date.now() + 60000)) return showErr('اختار ميعاد في المستقبل بتوقيت القاهرة.');
     }
-    var cap = st.root.querySelector('#vp-cap').value.trim().slice(0, 1000), title = st.file.name.slice(0, 200), target = LIVE_CHANNEL ? 'channel' : 'admin';
-    if (LIVE_CHANNEL) { showChannelConfirm({ title: title, cap: cap, when: when, now: now }, function () { submitGo(now, when, cap, title, target); }); return; }
-    submitGo(now, when, cap, title, target);
+    var after = ((st.root.querySelector('#vp-after') || {}).value || '').trim().slice(0, 300), cap = st.root.querySelector('#vp-cap').value.trim().slice(0, 1000), title = st.file.name.slice(0, 200), target = LIVE_CHANNEL ? 'channel' : 'admin';
+    if (LIVE_CHANNEL) { showChannelConfirm({ title: title, cap: cap + (after ? '\n(بعد نزول الصوت: ' + after + ')' : ''), when: when, now: now }, function () { submitGo(now, when, cap, title, target, after); }); return; }
+    submitGo(now, when, cap, title, target, after);
   }
-  function submitGo(now, when, cap, title, target) {
+  function submitGo(now, when, cap, title, target, after) {
     st.busy = true; st.err = ''; paint();
     var p = st.savedId ? Promise.resolve([{ id: st.savedId }]) : R.insert('dashboard_videos', { title: title, source_kind: 'storage', source_ref: st.path, platform: 'تيليجرام', status: 'ready' });
     p.then(function (rows) {
       var id = rows && rows[0] && rows[0].id; if (!id) throw new Error('مارجعش رقم الفيديو.'); st.savedId = id;
-      var payload = { video_id: id, target: target }; if (cap) payload.caption = cap; if (!LIVE_CHANNEL) payload.target = 'admin'; else payload.confirm = true;
+      var payload = { video_id: id, target: target }; if (cap) payload.caption = cap; if (after) payload.after_title = after; if (!LIVE_CHANNEL) payload.target = 'admin'; else payload.confirm = true;
       return R.insert('dashboard_commands', { kind: 'post_video', payload: payload, run_at: when, dedupe_key: (LIVE_CHANNEL ? 'post_video:' : 'post_video_admin:') + id + ':' + Date.now() });
     }).then(function () {
       toast(now ? 'تم، البوت هيبعتها خلال دقائق.' : 'تمت الجدولة.');
-      st.file = null; st.path = ''; st.up = 0; st.savedId = ''; st.busy = false; st.root.querySelector('#vp-cap').value = ''; paint(); return load();
+      st.file = null; st.path = ''; st.up = 0; st.savedId = ''; st.busy = false; st.root.querySelector('#vp-cap').value = ''; if (st.root.querySelector('#vp-after')) st.root.querySelector('#vp-after').value = ''; paint(); return load();
     }, function (e) { st.busy = false; paint(); showErr((e && e.message) || 'تعذّر التسجيل. جرّب تاني.'); });
   }
   function cmdAct(id, kind) {
