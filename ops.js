@@ -113,11 +113,12 @@
             '<fieldset class="field" style="border:0;padding:0;margin:0 0 8px"><legend class="field__label">الوجهة</legend>' +
             '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="admin" checked> تجربة: ابعته لشات الأدمن بس (مش القناة)</label>' +
             '<label class="row" style="gap:8px;min-height:40px"><input type="radio" name="vtarget" value="channel"> القناة</label></fieldset>' +
-            '<div class="field"><label class="field__label" for="ops-cap">الكابشن تحت الفيديو</label><textarea class="textarea" id="ops-cap" rows="3" maxlength="1024">' + esc(v.caption || '') + '</textarea></div>' + whenHtml('ابعت'),
-            'مراجعة وتأكيد', function (dd) {
+            '<div class="field"><label class="field__label" for="ops-after"><b>عنوان الصوت الأصلي</b> (للمقتطفات)</label><input class="input" id="ops-after" style="border-width:2px" maxlength="300" placeholder="مثال: تفسير سورة الشمس الجزء الأول"><p class="muted" style="margin:4px 0 0">لو كتبته، المقتطف مش هينزل القناة غير بعد ما الصوت ده ينزل فيها بنفس العنوان بالظبط. سيبه فاضي ينزل في ميعاده عادي.</p></div>' + whenHtml('ابعت'), +
+            '<div class="field"><label class="field__label" for="ops-cap">الكابشن تحت الفيديو</label><textarea class="textarea" id="ops-cap" rows="3" maxlength="1024">' + esc(v.caption || '') + '</textarea></div>' +
+                        'مراجعة وتأكيد', function (dd) {
                 if (!v.sourceRef) throw new Error('حدّد اسم الملف أو الرابط في تعديل الفيديو أولًا.');
                 var when = readWhen(dd);
-                var cap = (dd.querySelector('#ops-cap').value || '').trim();
+                var cap = (dd.querySelector('#ops-cap').value || '').trim(), after = ((dd.querySelector('#ops-after') || {}).value || '').trim().slice(0, 300);
                 if (dd.querySelector('input[name="vtarget"]:checked').value === 'admin') {
                     var futureT = new Date(when) > new Date(Date.now() + 60000);
                     return enqueue('post_video', { video_id: v.id, target: 'admin' }, when, 'post_video_admin:' + v.id + ':' + Date.now()).then(function () {
@@ -127,9 +128,9 @@
                 }
                 var future = new Date(when) > new Date(Date.now() + 60000);
                 var whenText = new Date(when).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: 'short' });
-                return A().confirm('القناة: دروس وخطب الشيخ محمد عبد الجليل (t.me/doroos_khotab_mohamed)\nالمعاد: ' + whenText + '\nالكابشن:\n' + (cap || 'بدون كابشن'), v.title, { title: 'مراجعة النشر في القناة', sub: 'الفيديو مش هينزل في القناة إلا بعد ما تدوس «تأكيد النشر في القناة». تقدر تلغي الأمر من صفحة الأوامر في أي وقت قبل التنفيذ.', ok: 'تأكيد النشر في القناة', cancel: 'رجوع' }).then(function (ok) {
+                return A().confirm('القناة: دروس وخطب الشيخ محمد عبد الجليل (t.me/doroos_khotab_mohamed)\nالمعاد: ' + whenText + '\nالكابشن:\n' + (cap || 'بدون كابشن') + (after ? '\nبعد نزول الصوت: ' + after : ''), v.title, { title: 'مراجعة النشر في القناة', sub: 'الفيديو مش هينزل في القناة إلا بعد ما تدوس «تأكيد النشر في القناة». تقدر تلغي الأمر من صفحة الأوامر في أي وقت قبل التنفيذ.', ok: 'تأكيد النشر في القناة', cancel: 'رجوع' }).then(function (ok) {
                     if (ok === false) return;
-                    return enqueue('post_video', { video_id: v.id, caption: cap, confirm: true }, when, key).then(function () {
+                    return enqueue('post_video', after ? { video_id: v.id, caption: cap, confirm: true, after_title: after } : { video_id: v.id, caption: cap, confirm: true }, when, key).then(function () {
                         if (v.status !== 'published') R.update('dashboard_videos', 'id=eq.' + encodeURIComponent(v.id), { status: future ? 'scheduled' : 'ready' }).then(function () { return window.AtharSync && window.AtharSync.refresh(true); });
                         toast(future ? 'اتسجل أمر النشر للقناة في المعاد المحدد.' : 'اتسجل أمر النشر للقناة — هيتنفذ خلال دقايق بعد تفعيل النشر.');
                         loadCommands();
