@@ -81,8 +81,20 @@
   }
   function activeCount() { return S.users.filter(function (u) { return u.status !== 'left'; }).length; }
   function recipients() { return S.all ? null : selIds().map(find).filter(Boolean); }
+  function saveScroll(h) {
+    var st = [], e = h.parentNode;
+    while (e && e !== document.documentElement) { if (e.scrollTop > 0) st.push({ el: e, top: e.scrollTop }); e = e.parentNode; }
+    var lists = {}; [].forEach.call(h.querySelectorAll('[data-sp-list]'), function (l) { lists[l.getAttribute('data-sp-list')] = l.scrollTop; });
+    return { anc: st, lists: lists, win: window.scrollY };
+  }
+  function restoreScroll(h, st) {
+    st.anc.forEach(function (x) { x.el.scrollTop = x.top; });
+    [].forEach.call(h.querySelectorAll('[data-sp-list]'), function (l) { var t = st.lists[l.getAttribute('data-sp-list')]; if (t) l.scrollTop = t; });
+    if (window.scrollY !== st.win) window.scrollTo(0, st.win);
+  }
   function paint() {
     var h = document.getElementById('sp-host'); if (!h) return;
+    var keep = h.firstChild ? saveScroll(h) : null;
     if (!S.ready) { h.innerHTML = S.err ? '<div class="spc"><p class="spm">' + esc(S.err) + '</p></div>' : '<div class="spc"><p class="spm">جارٍ التحميل…</p></div>'; return; }
     var focus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-sp-f');
     var pos = document.activeElement && document.activeElement.selectionStart;
@@ -96,11 +108,11 @@
       o += '<div class="spc"><h3>اختار الناس</h3><p class="spm">دوّر بالاسم أو اليوزر أو الرقم، وعلّم على أكتر من واحد.</p>' +
         '<input type="search" data-sp-f="q" placeholder="اسم أو @يوزر أو رقم" value="' + esc(S.q) + '">' +
         '<div class="spmini"><button type="button" data-sp-selshown="1">حدّد اللي ظاهر (' + m.length + ')</button><button type="button" data-sp-clear="1">إلغاء الكل</button></div>' +
-        '<div style="max-height:300px;overflow:auto">' + (m.length ? m.map(function (x) { return row(x); }).join('') : '<div class="spdim">مفيش حد بالاسم ده</div>') + '</div>' +
+        '<div data-sp-list="main" style="max-height:300px;overflow:auto">' + (m.length ? m.map(function (x) { return row(x); }).join('') : '<div class="spdim">مفيش حد بالاسم ده</div>') + '</div>' +
         '<p class="spm" style="margin:8px 0 0"><b>المختارين: ' + selIds().length + '</b> من ' + S.users.length + (selIds().length > MAXN ? ' (الحد الأقصى ' + MAXN + ')' : '') + '</p></div>';
       o += '<div class="spc"><h3>أو: اللي سألوا عن حاجة</h3><p class="spm">اكتب كلمة (مثلًا: التوحيد) وهتظهر أسامي اللي بحثوا عنها وملقوهاش.</p>' +
         '<input type="text" data-sp-f="topic" placeholder="كلمة من البحث" value="' + esc(S.topic) + '">';
-      if (S.topic.trim().length >= 2) o += a.length ? '<div class="spmini"><button type="button" data-sp-selasked="1">حدّدهم كلهم (' + a.length + ')</button></div><div>' + a.map(function (x) { return row(x.u, x.q); }).join('') + '</div>' : '<div class="spdim">محدش سأل عن «' + esc(S.topic.trim()) + '»</div>';
+      if (S.topic.trim().length >= 2) o += a.length ? '<div class="spmini"><button type="button" data-sp-selasked="1">حدّدهم كلهم (' + a.length + ')</button></div><div data-sp-list="asked">' + a.map(function (x) { return row(x.u, x.q); }).join('') + '</div>' : '<div class="spdim">محدش سأل عن «' + esc(S.topic.trim()) + '»</div>';
       o += '</div>';
     }
     o += '<div class="spc"><h3>2. اكتب الرسالة</h3><p class="spm">' + (n ? 'هتتبعت لـ <b>' + n + '</b> ' + (n === 1 ? 'شخص' : 'مستخدم') : 'اختار الناس الأول.') + '</p>' +
@@ -120,6 +132,7 @@
     else o += '<p class="spm" style="margin:8px 0 0;text-align:center">الضغطة الأولى بتجهّز، والتانية بتبعت الرسالة دي فعلًا.</p>';
     o += '</div>';
     h.innerHTML = o;
+    if (keep) restoreScroll(h, keep);
     if (focus) { var nn = h.querySelector('[data-sp-f="' + focus + '"]'); if (nn) { nn.focus(); try { nn.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } }
   }
   function load() {
