@@ -164,10 +164,10 @@ function tick(){var c=$("cdb");if(!c)return;if(!tdate){c.hidden=true;return}var 
 var MLINKS={};function nm(s){return String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim()}
 function paintLinks(){[].forEach.call(document.querySelectorAll("[data-mq]"),function(el){if(el.querySelector(".mapb"))return;var u=MLINKS[nm(el.getAttribute("data-mq"))];if(!u||!/^https:\/\//.test(u))return;var a=document.createElement("a");a.className="mapb";a.textContent="الموقع 📍";a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.onclick=function(e){e.stopPropagation()};el.appendChild(a)})}
 api("/rest/v1/rpc/public_mosque_links",{method:"POST",body:"{}"}).then(function(r){(r||[]).forEach(function(x){MLINKS[nm(x.mosque)]=x.maps_url});paintLinks()},function(){});
-function loadHome(){api("/rest/v1/rpc/public_home",{method:"POST",body:"{}"}).then(function(d){var up=(d&&d.upcoming)||[];if(!up.length){$("nxd").textContent="لسه ما اتحددش";return}var e=up[0];var dt=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long"}).format(new Date(e.date+"T12:00:00+02:00")).replace("،","");tdate=e.date;tday=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long"}).format(new Date(e.date+"T12:00:00+02:00"));$("nxd").textContent=dt+" \u00b7 "+khLabel();$("nxm").textContent=e.mosque||"";tick()},function(){$("nxd").textContent="غير متاح حاليًا"});setInterval(tick,1000)}
+function loadHome(){api("/rest/v1/rpc/public_home",{method:"POST",body:"{}"}).then(function(d){var up=(d&&d.upcoming)||[];if(!up.length){$("nxd").textContent="لسه ما اتحددش";return}var e=up[0];var dt=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long"}).format(new Date(e.date+"T12:00:00+02:00")).replace("،","");tdate=e.date;tday=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long"}).format(new Date(e.date+"T12:00:00+02:00"));$("nxd").textContent=dt+" "+khLabel();$("nxm").textContent=e.mosque||"";tick()},function(){$("nxd").textContent="غير متاح حاليًا"});setInterval(tick,1000)}
 var ayj=null;
 var AYJPG={day:null,blob:null,p:null};
-function ayJpgPre(day){if(!day)return null;if(AYJPG.day===day)return AYJPG.p;AYJPG={day:day,blob:null,p:null};AYJPG.p=fetch(BOT+"/ayah/today.jpg?d="+encodeURIComponent(day)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(AYJPG.day===day)AYJPG.blob=b;return b}).catch(function(){return null});return AYJPG.p}
+function ayJpgPre(day){if(!day)return null;if(AYJPG.day===day)return AYJPG.p;AYJPG={day:day,blob:null,p:null};AYJPG.p=ayCv().then(function(b){if(!b)throw 0;return b}).catch(function(){return fetch(BOT+"/ayah/today.jpg?d="+encodeURIComponent(day)).then(function(r){if(!r.ok)throw 0;return r.blob()})}).then(function(b){if(AYJPG.day===day)AYJPG.blob=b;return b}).catch(function(){return null});return AYJPG.p}
 function cairoDay(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date())}catch(e){return""}}
 function ayImg(day){var h=$("ayimg");var orig=BOT+"/ayah/today.jpg?d="+encodeURIComponent(day);var im=new Image();im.alt="آية اليوم";im.width=1080;im.height=1350;im.decoding="async";var fb=false;im.onerror=function(){if(!fb){fb=true;im.src=orig;return}h.textContent="تعذّر تحميل الصورة"};im.onload=function(){h.classList.add("ok")};var go=function(){im.src="https://wsrv.nl/?url="+encodeURIComponent(orig)+"&w=720&output=webp&q=82"};h.textContent="";h.appendChild(im);h._day=day;if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();go()}},{rootMargin:"500px"});io.observe(h)}else go()}
 
@@ -292,5 +292,22 @@ var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a
 }).catch(function(){$("list").innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';$("mqw").innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.<br><button class="btn o" onclick="location.reload()">إعادة المحاولة</button></div>'});
 
 window.__A={togglePlay:togglePlay,getAll:function(){return all},cur:function(){return cur},play:play,fmt:fmt,AR:AR,likes:likes,isHeard:isHeard,toggleLike:toggleLike,rowMenu:rowMenu,plays:plays};
-})();
 
+function ayCv(){var t0=Date.now();function wt(){var t=$("ayt").textContent;if(t&&t.indexOf("بيتحمّل")<0)return Promise.resolve(t);if(Date.now()-t0>6000)return Promise.reject();return new Promise(function(r){setTimeout(r,150)}).then(wt)}
+return wt().then(function(txt){return Promise.all([document.fonts.load('40px "Amiri Quran"',txt),document.fonts.load('700 40px "Aref Ruqaa"',"أثر"),document.fonts.load('700 30px "Scheherazade New"',"٠١٢")]).then(function(){
+var W=1080,c=document.createElement("canvas"),g=c.getContext("2d"),fs=50,lh=fs*2.2,mw=W-2*170;
+g.direction="rtl";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";
+var ws=txt.split(/\s+/),ls=[],cu="";ws.forEach(function(w){var tt=cu?cu+" "+w:w;if(g.measureText(tt).width>mw&&cu){ls.push(cu);cu=w}else cu=tt});if(cu)ls.push(cu);
+var blk=170+ls.length*lh+120,H=Math.max(1350,Math.round(blk+240));c.width=W;c.height=H;g=c.getContext("2d");g.direction="rtl";
+var y0=(H-blk)/2;
+var rg=g.createLinearGradient(0,0,W,H);rg.addColorStop(0,"#C79A2B");rg.addColorStop(.45,"#E7CE8A");rg.addColorStop(1,"#A97F14");g.fillStyle=rg;g.fillRect(0,0,W,H);
+var rd=g.createRadialGradient(W/2,0,0,W/2,0,H*.9);rd.addColorStop(0,"#0D5C45");rd.addColorStop(.55,"#0A4132");rd.addColorStop(1,"#083527");g.fillStyle=rd;g.fillRect(10,10,W-20,H-20);
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+g.strokeStyle="rgba(199,154,43,.36)";g.lineWidth=3;rr(36,36,W-72,H-72,40);g.stroke();
+g.strokeStyle="#C79A2B";g.lineWidth=3.5;g.lineCap="round";[[1,W-70],[-1,70]].forEach(function(p){var x=p[1],d=p[0];g.beginPath();g.moveTo(x,H*.2);g.quadraticCurveTo(x-60*d,H*.5,x,H*.8);g.stroke()});
+g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#F0CE74";g.font="700 90px 'Aref Ruqaa','Scheherazade New',serif";g.fillText("أثر",W/2,y0+110);
+g.fillStyle="#F7F1DF";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";ls.forEach(function(l,i){g.fillText(l,W/2,y0+170+lh*(i+.75))});
+g.fillStyle="#C79A2B";g.font="700 46px 'Scheherazade New',Cairo,serif";g.fillText($("ayr").textContent.replace(" \u00B7 ","، "),W/2,y0+blk-30);
+return new Promise(function(r){c.toBlob(r,"image/jpeg",.92)})})})}
+
+})();
