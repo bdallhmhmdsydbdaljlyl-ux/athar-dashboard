@@ -439,7 +439,7 @@ function paint(){
  var mq=document.getElementById("nxm");
  if(!nx||!cd||window.__heroDone||(mq&&mq.textContent.trim()))return;
  var d=new Date(iso+"T12:00:00+02:00");
- nx.textContent=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long"}).format(d).replace("،","")+" \u00b7 "+AR(K.h)+":"+AR(("0"+K.m).slice(-2))+" \u0635";
+ nx.textContent=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long"}).format(d).replace("،","")+" "+AR(K.h)+":"+AR(("0"+K.m).slice(-2))+" \u0635";
  cd.hidden=false;
  var d3=document.getElementById("cdb3"),bx=document.getElementById("cdbx"),w=document.getElementById("cdW");
  var dd=Math.floor(diff/864e5),hh=Math.floor(diff%864e5/36e5),mm=Math.floor(diff%36e5/6e4);
