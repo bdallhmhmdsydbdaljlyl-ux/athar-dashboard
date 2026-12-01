@@ -295,19 +295,19 @@ window.__A={togglePlay:togglePlay,getAll:function(){return all},cur:function(){r
 
 function ayCv(){var t0=Date.now();function wt(){var t=$("ayt").textContent;if(t&&t.indexOf("بيتحمّل")<0)return Promise.resolve(t);if(Date.now()-t0>6000)return Promise.reject();return new Promise(function(r){setTimeout(r,150)}).then(wt)}
 return wt().then(function(txt){return Promise.all([document.fonts.load('40px "Amiri Quran"',txt),document.fonts.load('700 40px "Aref Ruqaa"',"أثر"),document.fonts.load('700 30px "Scheherazade New"',"٠١٢")]).then(function(){
-var W=1080,c=document.createElement("canvas"),g=c.getContext("2d"),fs=50,lh=fs*2.2,mw=W-2*170;
+var W=1080,c=document.createElement("canvas"),g=c.getContext("2d"),fs=62,lh=fs*2.2,mw=W-2*150;
 g.direction="rtl";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";
 var ws=txt.split(/\s+/),ls=[],cu="";ws.forEach(function(w){var tt=cu?cu+" "+w:w;if(g.measureText(tt).width>mw&&cu){ls.push(cu);cu=w}else cu=tt});if(cu)ls.push(cu);
-var blk=170+ls.length*lh+120,H=Math.max(1350,Math.round(blk+240));c.width=W;c.height=H;g=c.getContext("2d");g.direction="rtl";
+var blk=230+ls.length*lh+150,H=Math.max(1920,Math.round(blk+360));c.width=W;c.height=H;g=c.getContext("2d");g.direction="rtl";
 var y0=(H-blk)/2;
 var rg=g.createLinearGradient(0,0,W,H);rg.addColorStop(0,"#C79A2B");rg.addColorStop(.45,"#E7CE8A");rg.addColorStop(1,"#A97F14");g.fillStyle=rg;g.fillRect(0,0,W,H);
 var rd=g.createRadialGradient(W/2,0,0,W/2,0,H*.9);rd.addColorStop(0,"#0D5C45");rd.addColorStop(.55,"#0A4132");rd.addColorStop(1,"#083527");g.fillStyle=rd;g.fillRect(10,10,W-20,H-20);
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 g.strokeStyle="rgba(199,154,43,.36)";g.lineWidth=3;rr(36,36,W-72,H-72,40);g.stroke();
 g.strokeStyle="#C79A2B";g.lineWidth=3.5;g.lineCap="round";[[1,W-70],[-1,70]].forEach(function(p){var x=p[1],d=p[0];g.beginPath();g.moveTo(x,H*.2);g.quadraticCurveTo(x-60*d,H*.5,x,H*.8);g.stroke()});
-g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#F0CE74";g.font="700 90px 'Aref Ruqaa','Scheherazade New',serif";g.fillText("أثر",W/2,y0+110);
-g.fillStyle="#F7F1DF";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";ls.forEach(function(l,i){g.fillText(l,W/2,y0+170+lh*(i+.75))});
-g.fillStyle="#C79A2B";g.font="700 46px 'Scheherazade New',Cairo,serif";g.fillText($("ayr").textContent.replace(" \u00B7 ","، "),W/2,y0+blk-30);
+g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#F0CE74";g.font="700 130px 'Aref Ruqaa','Scheherazade New',serif";g.fillText("أثر",W/2,y0+140);
+g.fillStyle="#F7F1DF";g.font="400 "+fs+"px 'Amiri Quran',Amiri,serif";ls.forEach(function(l,i){g.fillText(l,W/2,y0+240+lh*(i+.75))});
+g.fillStyle="#C79A2B";g.font="700 58px 'Scheherazade New',Cairo,serif";g.fillText($("ayr").textContent.replace(" \u00B7 ","، "),W/2,y0+blk-40);
 return new Promise(function(r){c.toBlob(r,"image/jpeg",.92)})})})}
 
 })();
