@@ -4,7 +4,7 @@
   var GROUPS = [
     ['الأرشيف', [['archive', 'video', 'أرشيف الدروس والخطب'], ['suggestions', 'video', 'الدعوات والاقتراحات']]],
     ['النشر والمحتوى', [['videos', 'video', 'الفيديوهات'], ['captions', 'quote', 'الكابشنات'], ['commands', 'clock', 'الأوامر والجدولة']]],
-    ['البوت', [['schedule', 'calendar', 'جدول الشيخ'], ['mosques', 'grid', 'المساجد'], ['recitations', 'pulse', 'التلاوات'], ['reminders', 'bell', 'اشتراكات التذكير'], ['automessages', 'bot', 'الرسائل التلقائية'], ['sendperson', 'bot', 'رسالة لشخص']]],
+    ['البوت', [['schedule', 'calendar', 'جدول الشيخ'], ['mosques', 'grid', 'المساجد'], ['recitations', 'pulse', 'التلاوات'], ['reminders', 'bell', 'اشتراكات التذكير'], ['automessages', 'bot', 'الرسائل التلقائية'], ['sendperson', 'bot', 'رسالة لناس']]],
     ['الأرقام', [['stats', 'chart', 'الإحصائيات'], ['activity', 'pulse', 'سجل النشاط']]],
     ['البيانات', [['data', 'database', 'النسخ الاحتياطي والبيانات']]]
   ];
