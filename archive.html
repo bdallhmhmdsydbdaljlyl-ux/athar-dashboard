@@ -67,7 +67,7 @@ main{max-width:1060px;padding:0 24px}
 #sk{flex:1;min-width:0;accent-color:var(--g);height:20px}
 #bar .tm{font-size:11px;color:var(--mut);min-width:34px;text-align:center;direction:ltr}
 @media(min-width:960px){#bar{inset:auto auto 16px 50%;transform:translateX(-50%);width:min(640px,94%);border:1px solid var(--line);border-radius:16px}}
-.pl.ld,#pp.ld{position:relative;font-size:0}.pl.ld::after,#pp.ld::after{content:"";position:absolute;inset:11px;border:3px solid #0F755840;border-top-color:#0F7558;border-radius:50%;animation:sp .7s linear infinite}#pp.ld::after{border-color:#ffffff55;border-top-color:#fff;inset:9px}@keyframes sp{to{transform:rotate(360deg)}}</style></head><body>
+.pl.ld,#pp.ld{position:relative;font-size:0}.pl.ld::after,#pp.ld::after{content:"";position:absolute;inset:11px;border:3px solid #0F755840;border-top-color:#0F7558;border-radius:50%;animation:sp .7s linear infinite}#pp.ld::after{border-color:#ffffff55;border-top-color:#fff;inset:9px}@keyframes sp{to{transform:rotate(360deg)}}.search{position:relative;z-index:2}</style></head><body>
 <header><h1>أرشيف الدروس والخطب</h1><p>استمع وحمّل وشارك</p></header>
 <main>
 <div class="search"><input id="q" type="search" placeholder="ابحث بالعنوان أو المسجد" aria-label="بحث"><button class="btn" id="rnd">استمع لخطبة عشوائية</button></div>
@@ -110,11 +110,12 @@ function drawTop(){var L=all.filter(function(a){return(!sec||a.section===sec)&&w
 L.forEach(function(a,i){var d=document.createElement("div");d.className="tc";d.innerHTML="<i></i><b></b><small></small><div class='st'><span></span><span></span></div>";d.querySelector("i").textContent=i+1;d.querySelector("b").textContent=a.t;d.querySelector("small").textContent=[SEC[a.section],a.mosque].filter(Boolean).join(" · ");var s=d.querySelectorAll(".st span");s[0].textContent="▶ "+wk[a.id];s[1].textContent="♥ "+(a.likes||0);d.onclick=function(){play(a)};w.appendChild(d)})}
 function drawRes(){var a=all.find(function(x){return String(x.id)===String(last)}),p=a&&pos[a.id];if(!a||!(p>10)||(a.duration_s&&p>a.duration_s-15)){$("res").style.display="none";return}$("res").style.display="flex";$("rt").textContent="أكمل من حيث توقفت: "+a.t+" ("+fmt(p)+")";$("rb").onclick=function(){play(a)}}
 var au=$("au");
+function __cnt(){if(!cur||au.paused)return;var id=cur.id,k="pc_"+id+"_"+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;var pl=au.played,t=0;for(var i=0;i<pl.length;i++)t+=pl.end(i)-pl.start(i);var d=au.duration||0,need=d&&isFinite(d)?Math.min(30,d*0.8):30;if(t<need)return;try{var vs=typeof jget==="function"&&typeof VK!=="undefined"?jget(VK):null;if(vs&&typeof ADMIN!=="undefined"&&vs.user_id===ADMIN)return}catch(e){}localStorage.setItem(k,"1");plays[id]=(plays[id]||0)+1;api("/rest/v1/rpc/archive_play",{method:"POST",body:JSON.stringify({p_id:id})}).catch(function(){})}
 function play(a,at){cur=a;$("bar").style.display="block";$("bn").textContent=a.t;au.src=url(a);$("dl").href=url(a);$("dl").setAttribute("download",a.t+(/\.m4a$/.test(a.ia_filename||"")?".m4a":".mp3"));
 var st=at>0?at:(pos[a.id]>10&&(!a.duration_s||pos[a.id]<a.duration_s-15)?pos[a.id]:0);
 if(st>0){au.addEventListener("loadedmetadata",function f(){au.removeEventListener("loadedmetadata",f);try{au.currentTime=Math.min(st,Math.max(0,(au.duration||st+1)-1))}catch(e){}});au.preload="metadata";au.load();if(!(at>0))toast("كمّلنا من "+fmt(st))}
-setLoad(true);au.play().catch(function(){setLoad(false)});plays[a.id]=(plays[a.id]||0)+1;last=String(a.id);localStorage.setItem("lastp",last);
-api("/rest/v1/rpc/archive_play",{method:"POST",body:JSON.stringify({p_id:a.id})}).catch(function(){});history.replaceState(null,"","?t="+a.id);setMS(a)}
+setLoad(true);au.play().catch(function(){setLoad(false)});last=String(a.id);localStorage.setItem("lastp",last);
+history.replaceState(null,"","?t="+a.id);setMS(a)}
 function setMS(a){if(!("mediaSession" in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:a.t,artist:a.sheikh||"الشيخ محمد عبد الجليل",album:"أرشيف الدروس والخطب"})}catch(e){}}
 function skip(d){au.currentTime=Math.max(0,Math.min((au.duration||1e9)-0.5,(au.currentTime||0)+d))}
 if("mediaSession" in navigator){var M=navigator.mediaSession,H=function(n,f){try{M.setActionHandler(n,f)}catch(e){}};H("play",function(){au.play()});H("pause",function(){au.pause()});H("seekbackward",function(){skip(-15)});H("seekforward",function(){skip(15)});H("nexttrack",next);H("seekto",function(d){if(d.seekTime!=null)au.currentTime=d.seekTime})}
@@ -122,7 +123,7 @@ function next(){var L=vis(),i=L.findIndex(function(a){return cur&&a.id===cur.id}
 var _ls=-1,drag=false;
 au.onended=function(){if(cur){delete pos[cur.id];savePos();drawRes()}next()};
 au.onplaying=function(){setLoad(false);$("pp").textContent="⏸"};au.onplay=function(){$("pp").textContent="⏸"};au.onpause=function(){if(!$("pp").className)$("pp").textContent="▶"};au.onwaiting=function(){if(!au.paused)setLoad(true)};au.onerror=function(){setLoad(false);toast("تعذّر تشغيل المقطع. جرّب تاني")};
-au.ontimeupdate=function(){var c=au.currentTime||0,d=au.duration||0,s=Math.floor(c);if(!drag&&d)$("sk").value=Math.round(c/d*1000);$("t1").textContent=fmt(c);$("t2").textContent=fmt(d);
+au.ontimeupdate=function(){__cnt();var c=au.currentTime||0,d=au.duration||0,s=Math.floor(c);if(!drag&&d)$("sk").value=Math.round(c/d*1000);$("t1").textContent=fmt(c);$("t2").textContent=fmt(d);
 if(s===_ls)return;_ls=s;$("sh").textContent=s>=5?"مشاركة من "+fmt(s):"مشاركة";if(cur&&s%5===0&&s>0){pos[cur.id]=s;savePos()}if(cur&&s%15===0&&s>0&&tok()){sapi("/rest/v1/archive_positions?on_conflict=user_id,audio_id","POST",{audio_id:cur.id,pos:s,updated_at:new Date().toISOString()},"resolution=merge-duplicates").catch(function(){})}
 if("mediaSession" in navigator&&d&&isFinite(d)){try{navigator.mediaSession.setPositionState({duration:d,position:Math.min(c,d),playbackRate:1})}catch(e){}}};
 $("sk").oninput=function(){drag=true;$("t1").textContent=fmt((au.duration||0)*this.value/1000)};$("sk").onchange=function(){if(au.duration)au.currentTime=au.duration*this.value/1000;drag=false};
