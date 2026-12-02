@@ -27,6 +27,7 @@
     '.sp .spck{width:20px;height:20px;border:2px solid #b9b19b;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex:none}.sp .spr.on .spck{background:#17795B;border-color:#17795B}' +
     '.sp .spwho{direction:rtl;color:var(--muted,#6b6b60);font-size:12px;line-height:1.7}.sp .spr{text-align:right;align-items:flex-start}' +
     '.sp .splink{flex:none;border:1px solid #17795B;color:#17795B;border-radius:10px;padding:5px 10px;font-size:12px;text-decoration:none;white-space:nowrap}' +
+    '.sp button.splink{background:#fff;font-family:inherit;cursor:pointer}' +
     '.sp .spdim{color:var(--muted,#6b6b60);font-size:13px;text-align:center;padding:8px 0}';
 
   function nm(u) {
@@ -76,8 +77,7 @@
   }
   function row(u, extra) {
     var on = !!S.sel[String(u.user_id)];
-    var href = u.username ? 'https://t.me/' + encodeURIComponent(u.username) : 'tg://user?id=' + encodeURIComponent(u.user_id);
-    return '<div role="button" tabindex="0" class="spr' + (on ? ' on' : '') + '" data-sp-pick="' + esc(u.user_id) + '" aria-pressed="' + on + '"><span style="display:flex;align-items:center;gap:10px"><i class="spck">' + (on ? '✓' : '') + '</i><span><b>' + nm(u) + '</b><br><small class="spwho">' + who(u) + '</small>' + (extra ? '<br><small class="spwho">بحث: ' + esc(extra) + '</small>' : '') + '</span></span><a class="splink" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="فتح المحادثة">محادثة ↗</a></div>';
+    return '<div role="button" tabindex="0" class="spr' + (on ? ' on' : '') + '" data-sp-pick="' + esc(u.user_id) + '" aria-pressed="' + on + '"><span style="display:flex;align-items:center;gap:10px"><i class="spck">' + (on ? '✓' : '') + '</i><span><b>' + nm(u) + '</b><br><small class="spwho">' + who(u) + '</small>' + (extra ? '<br><small class="spwho">بحث: ' + esc(extra) + '</small>' : '') + '</span></span>' + (u.username ? '<a class="splink" href="' + esc('https://t.me/' + encodeURIComponent(u.username)) + '" target="_blank" rel="noopener noreferrer" aria-label="فتح المحادثة">محادثة ↗</a>' : '<button type="button" class="splink spcopy" data-sp-copy="' + esc(u.user_id) + '" aria-label="نسخ رقم المستخدم">انسخ الرقم</button>') + '</div>';
   }
   function activeCount() { return S.users.filter(function (u) { return u.status !== 'left'; }).length; }
   function recipients() { return S.all ? null : selIds().map(find).filter(Boolean); }
@@ -156,6 +156,12 @@
   function repaint() { S.armed = false; S.status = ''; var y = window.scrollY; paint(); window.scrollTo(0, y); }
   document.addEventListener('click', function (e) {
     var t = e.target, c = t && t.closest ? t.closest.bind(t) : null; if (!c) return;
+    var cp = c('[data-sp-copy]');
+    if (cp) {
+      var cid = cp.getAttribute('data-sp-copy'), done = function () { cp.textContent = 'اتنسخ ✓'; setTimeout(function () { cp.textContent = 'انسخ الرقم'; }, 1800); };
+      try { navigator.clipboard.writeText(cid).then(done, function () { cp.textContent = cid; }); } catch (er) { cp.textContent = cid; }
+      return;
+    }
     if (c('a.splink')) return;
     var b = c('[data-sp-pick]');
     if (b) { var id = b.getAttribute('data-sp-pick'); if (S.sel[id]) delete S.sel[id]; else S.sel[id] = 1; return repaint(); }
