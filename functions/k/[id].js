@@ -27,5 +27,9 @@ export async function onRequestGet({ params }) {
     "<style>body{margin:0;background:#f7f4ec;color:#1b1b1b;font-family:Cairo,system-ui,Tahoma,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}main{max-width:560px;margin:20px;padding:28px;background:#fffdf6;border:1px solid #e6d9a8;border-radius:18px;text-align:center}h1{font-size:22px;color:#0b5a43;margin:0 0 10px}p{color:#555;margin:6px 0}a.b{display:inline-block;margin-top:18px;padding:12px 26px;background:#0f7558;color:#fff;border-radius:12px;text-decoration:none;font-weight:700}</style>" +
     '</head><body><main><p>' + esc(kind) + '</p><h1>' + esc(title) + "</h1><p>" + esc(sheikh) + (a.mosque ? " • " + esc(a.mosque) : "") + (a.recorded_on ? " • " + esc(a.recorded_on) : "") + '</p><a class="b" href="/?t=' + a.id + '">▶ استمع الآن</a></main>' +
     '<script>setTimeout(function(){location.replace("/?t=' + a.id + '")},1200)</script></body></html>';
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "SAMEORIGIN" } });
 }
