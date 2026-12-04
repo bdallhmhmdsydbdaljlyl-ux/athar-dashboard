@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قص التسجيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{--green:#0F7558;--dgreen:#084A38;--gold:#C79A2B;--cream:#F7F4EC;--ink:#1C2B26;--soft:#E8F4EC;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+.wrap{width:100%;max-width:560px;padding:18px 16px 40px;}
+header{text-align:center;margin:10px 0 18px;}
+h1{font-size:26px;font-weight:900;color:var(--dgreen);margin:0;}
+h1 .star{color:var(--gold);font-size:18px;margin:0 6px;}
+.sub{font-size:14px;color:#5a6b62;margin-top:4px;}
+.card{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 4px 18px rgba(8,74,56,.08);margin-bottom:14px;}
+button{font-family:inherit;border:none;cursor:pointer;border-radius:14px;font-weight:700;}
+.big-btn{display:block;width:100%;padding:16px;font-size:18px;background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(15,117,88,.25);}
+.big-btn:active{transform:scale(.98);}
+.big-btn.gold{background:var(--gold);color:var(--dgreen);box-shadow:0 3px 10px rgba(199,154,43,.3);}
+.big-btn.dark{background:var(--dgreen);}
+.big-btn:disabled{opacity:.45;box-shadow:none;}
+.row{display:flex;gap:8px;}
+.row>button{flex:1;padding:13px 6px;font-size:15px;}
+.btn-soft{background:var(--soft);color:var(--dgreen);}
+#waveBox{position:relative;background:var(--dgreen);border-radius:16px;overflow:hidden;}
+canvas{display:block;width:100%;height:150px;touch-action:none;}
+#timeRow{display:flex;direction:ltr;justify-content:space-between;font-size:13px;color:#5a6b62;margin:8px 2px 0;font-weight:600;}
+#zoomRow{display:flex;gap:8px;margin:8px 0;}
+#zoomRow button{flex:1;padding:10px 4px;font-size:14px;background:#fff;color:var(--dgreen);border:2px solid var(--soft);}
+#zoomRow button:disabled{opacity:.4;}
+#viewInfo{font-size:12px;color:#7a8a81;text-align:center;margin-bottom:6px;font-weight:600;min-height:16px;}
+#selInfo{text-align:center;font-size:14px;font-weight:700;color:var(--dgreen);background:var(--soft);border-radius:12px;padding:8px;margin-bottom:10px;min-height:20px;}
+.nudge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;}
+.nudge .lbl{font-size:13px;font-weight:700;color:#5a6b62;width:56px;text-align:center;}
+.nudge button{width:46px;height:40px;font-size:20px;background:#fff;color:var(--dgreen);border:2px solid var(--soft);}
+.steps{display:flex;gap:8px;justify-content:center;margin-bottom:10px;}
+.steps button{padding:7px 14px;font-size:12px;background:#fff;color:#5a6b62;border:2px solid var(--soft);border-radius:999px;}
+.steps button.on{background:var(--dgreen);color:#fff;border-color:var(--dgreen);}
+.hint{font-size:13px;color:#7a8a81;text-align:center;line-height:1.7;}
+#result{display:none;}
+#result .stats{font-size:14px;font-weight:700;color:var(--dgreen);background:var(--soft);border-radius:12px;padding:10px;margin-bottom:10px;line-height:1.9;text-align:center;}
+#previewAudio{width:100%;margin-bottom:10px;display:none;}
+#progBar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;display:none;margin-bottom:10px;}
+#progBar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s;}
+#toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:var(--dgreen);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center;z-index:5;}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cutlist{font-size:12px;color:#7a8a81;margin-top:8px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="star">✦</span>قص التسجيل<span class="star">✦</span></h1>
+    <div class="sub">شيل التهته والسكات، والصوت يتلزق بنعومة</div>
+  </header>
+
+  <div class="card" id="pickCard">
+    <input type="file" id="fileIn" accept="audio/*" style="display:none">
+    <button class="big-btn" id="pickBtn">اختار التسجيل من الموبايل</button>
+    <div class="hint" style="margin-top:10px">كل الشغل بيحصل على موبايلك. الملف مش بيترفع لأي حتة.</div>
+  </div>
+
+  <div class="card" id="editCard" style="display:none">
+    <div id="waveBox"><canvas id="wave"></canvas></div>
+    <div id="timeRow"><span id="curTime">0:00</span><span id="totTime">0:00</span></div>
+    <div id="zoomRow">
+      <button id="zoomIn" type="button">تكبير +</button>
+      <button id="panL" type="button" disabled>‹ يمين</button>
+      <button id="panR" type="button" disabled>شمال ›</button>
+      <button id="zoomOut" type="button" disabled>− تصغير</button>
+    </div>
+    <div id="viewInfo"></div>
+    <div id="selInfo">اسحب على الموجة عشان تحدد الجزء اللي عايز تشيله</div>
+    <div class="nudge">
+      <span class="lbl">البداية</span>
+      <button data-n="s-" type="button">−</button>
+      <button data-n="s+" type="button">+</button>
+      <span class="lbl">النهاية</span>
+      <button data-n="e-" type="button">−</button>
+      <button data-n="e+" type="button">+</button>
+    </div>
+    <div class="steps">
+      <button data-step="0.05" class="on" type="button">تحريك ٥٠ مللي</button>
+      <button data-step="0.01" type="button">تحريك ١٠ مللي</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn-soft" id="playBtn" type="button">▶ تشغيل</button>
+      <button class="btn-soft" id="playSelBtn" type="button">اسمع المحدد</button>
+    </div>
+    <button class="big-btn gold" id="cutBtn" type="button" disabled>احذف الجزء المحدد</button>
+    <div class="row" style="margin-top:8px">
+      <button class="btn-soft" id="trimBtn" type="button">شيل سكات الأول والآخر</button>
+      <button class="btn-soft" id="midBtn" type="button">شيل السكات الطويلة من الوسط</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn-soft" id="undoBtn" type="button" disabled>↩ رجوع</button>
+    </div>
+    <div class="cutlist" id="cutList"></div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="stats" id="resStats"></div>
+    <div id="progBar"><i></i></div>
+    <button class="big-btn dark" id="exportBtn" type="button">جهّز الملف</button>
+    <audio id="previewAudio" controls></audio>
+    <a id="dlLink" style="display:none"></a>
+    <button class="big-btn" id="dlBtn" style="display:none" type="button">⬇ نزّل الملف (mp3)</button>
+  </div>
+
+  <div class="card" style="display:none" id="newCard">
+    <button class="big-btn btn-soft" id="againBtn" type="button" style="color:var(--dgreen)">افتح تسجيل تاني</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="bundle.js"></script>
+</body>
+</html>
