@@ -35,9 +35,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const cleanT=s=>{s=String(s||'').replace(/[()\[\]]/g,(m,o,str)=>{const a=str.charAt(o-1),b=str.charAt(o+1);return(a==='-'||b==='-'||o===0)?'':' '});
   s=s.replace(/\s*-+\s*/g,(m,o,str)=>{const a=str.charAt(o-1),b=str.charAt(o+m.length);return/\d/.test(a)&&/\d/.test(b)&&m.trim()===m?'-':' '});
   return s.replace(/\s+/g,' ').trim()};
-const arDate=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');if(isNaN(x))return'';return x.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})};
-const arShort=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');if(isNaN(x))return'';return x.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})};
-const nAr=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const p2=n=>n<10?'0'+n:''+n;
+const arDate=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');if(isNaN(x))return'';return p2(x.getDate())+'-'+p2(x.getMonth()+1)+'-'+x.getFullYear()};
+const arShort=d=>arDate(d);
+const nAr=n=>String(n);
 
 /* arabic-insensitive search: 1:1 char map so highlights line up */
 const NM={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ء':''};
@@ -119,7 +120,7 @@ function rowHTML(a,w){
     '<span class="rm"><b class="tt'+(a.section==='tilawa'?' q':'')+'">'+nb(hl(a.t,w))+'</b>'+
     (a.sheikh?'<span class="shk">'+esc(a.sheikh)+'</span>':'')+
     '<span class="pill">'+TY1[a.section]+'</span>'+
-    '<span class="t1"><span class="mi"><span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span></span><span class="mi">'+esc(arDate(a.recorded_on))+'</span></span>'+
+    '<span class="t1"><span class="mi">'+esc(arDate(a.recorded_on))+'</span><span class="mi"><span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span></span></span>'+
     '</span><span class="pl">'+play+'</span></button>';
 }
 function sectionHTML(type,L,w){
