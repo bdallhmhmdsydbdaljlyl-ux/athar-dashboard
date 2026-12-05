@@ -108,7 +108,7 @@ function rowHTML(a,w){
   const w2=a.t.split(' ').slice(0,2).join(' ');
   return '<button class="row'+(on?' playing':'')+'" data-id="'+a.id+'"><span class="th '+a.section+(on?' on':'')+'">'+(on&&!$('#au').paused?PAUSE.replace('width="20" height="20"','width="24" height="24"'):ICO[a.section])+'<em>'+esc(w2)+'</em></span>'+
     '<span class="rm"><b class="'+(a.section==='tilawa'?'q':'')+'">'+hl(a.t,w)+'</b>'+
-    '<span class="t1"><span class="ty">'+TY1[a.section]+'</span>'+SEP+'<span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span>'+SEP+esc(arDate(a.recorded_on))+(a.mosque?SEP+hl(a.mosque,w):'')+'</span></span></button>';
+    '<span class="t1">'+[ '<span class="ty">'+TY1[a.section]+'</span>', '<span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span>', esc(arDate(a.recorded_on)) ].concat(a.mosque?[hl(a.mosque,w)]:[]).map(x=>'<span class="mi">'+x+'</span>').join('')+'</span></span></button>';
 }
 function sectionHTML(type,L,w){
   const items=L.filter(a=>a.section===type);if(!items.length)return'';
