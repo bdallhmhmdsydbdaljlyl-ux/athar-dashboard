@@ -96,13 +96,15 @@ svg{flex:0 0 auto}
 .sechd .all{height:40px;padding:0 4px;font-size:14px;font-weight:600;color:var(--green);display:flex;align-items:center;gap:2px}
 [data-theme=dark] .sechd .all{color:var(--goldl)}
 .rows{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:start;box-shadow:0 1px 2px rgba(8,74,56,.04)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:100px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:start;box-shadow:0 1px 2px rgba(8,74,56,.04)}
 .row:active{background:var(--greenl)}
 .row.playing{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
 [data-theme=dark] .row.playing{border-color:var(--goldl);box-shadow:0 0 0 1px var(--goldl)}
-.ic{width:44px;height:44px;border-radius:14px;background:var(--greenl);color:var(--green);display:grid;place-items:center}
-[data-theme=dark] .ic{color:var(--goldl)}
-.row.playing .ic{background:var(--green);color:#fff}
+.th{width:76px;height:76px;border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;text-align:center;overflow:hidden}
+.th svg{width:24px;height:24px}
+.th em{font-style:normal;font-family:var(--fh);font-weight:600;font-size:12px;line-height:16px;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.th.khutba{background:#0B5A44}.th.lesson{background:#8A6510}.th.tilawa{background:#2F7370}.th.excerpt{background:#8A5A3B}.th.series{background:#5A6B8A}.th.mosque{background:#0B5A44}
+.th.on{outline:3px solid var(--goldl);outline-offset:-3px}
 .rm{flex:1;min-width:0}
 .rm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:28px;font-weight:600}
 .rm b.q{font-family:var(--fq);font-weight:400;font-size:20px;line-height:40px;padding:2px 0 6px;margin:-2px 0 -4px}
@@ -356,7 +358,8 @@ function chips(){
 const TY1={khutba:'خطبة',lesson:'درس',tilawa:'تلاوة',excerpt:'مقتطف'};
 function rowHTML(a,w){
   const on=now&&now.id===a.id;
-  return '<button class="row'+(on?' playing':'')+'" data-id="'+a.id+'"><span class="ic">'+(on&&!$('#au').paused?PAUSE:ICO[a.section])+'</span>'+
+  const w2=a.t.split(' ').slice(0,2).join(' ');
+  return '<button class="row'+(on?' playing':'')+'" data-id="'+a.id+'"><span class="th '+a.section+(on?' on':'')+'">'+(on&&!$('#au').paused?PAUSE.replace('width="20" height="20"','width="24" height="24"'):ICO[a.section])+'<em>'+esc(w2)+'</em></span>'+
     '<span class="rm"><b class="'+(a.section==='tilawa'?'q':'')+'">'+hl(a.t,w)+'</b>'+
     '<span class="t1"><span class="ty">'+TY1[a.section]+'</span>'+SEP+'<span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span>'+SEP+esc(arDate(a.recorded_on))+'</span>'+
     '<span class="t2">'+hl(a.mosque,w)+'</span></span></button>';
@@ -375,13 +378,13 @@ function seriesRows(w){
   return '<section class="sec"><div class="rows">'+S2.map(s=>{
     const o=openSeries[s.name];
     const kids=o?'<div class="sub">'+sortList(ALL.filter(a=>a.sk===s.name)).map(a=>rowHTML(a,[])).join('')+'</div>':'';
-    return '<button class="row'+(o?' open':'')+'" data-series="'+esc(s.name)+'"><span class="ic">'+ICO.series+'</span>'+
+    return '<button class="row'+(o?' open':'')+'" data-series="'+esc(s.name)+'"><span class="th series">'+ICO.series+'<em>سلسلة</em></span>'+
      '<span class="rm"><b>'+hl(s.name,w)+'</b><small>'+nAr(s.n)+' دروس'+SEP+'آخرها '+arShort(s.last)+'</small></span><span class="go chev">'+CHEV+'</span></button>'+kids}).join('')+'</div></section>';
 }
 function mosqueRows(w){
   const M=MOSQUES.filter(m=>w.every(x=>norm(m.name).s.includes(x)));
   if(!M.length)return null;
-  return '<section class="sec"><div class="rows">'+M.map(m=>'<button class="row" data-mq="'+esc(m.name)+'"><span class="ic">'+ICO.mosque+'</span>'+
+  return '<section class="sec"><div class="rows">'+M.map(m=>'<button class="row" data-mq="'+esc(m.name)+'"><span class="th mosque">'+ICO.mosque+'<em>مسجد</em></span>'+
     '<span class="rm"><b>'+hl(m.name,w)+'</b><small>'+nAr(m.n)+' مقطع</small></span><span class="go">'+CHEV+'</span></button>').join('')+'</div></section>';
 }
 function emptyHTML(){
