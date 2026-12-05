@@ -1,4 +1,4 @@
-window.__SITEP_V="20261202a";
+window.__SITEP_V="20261205a";
 (function(){"use strict";
 var cfg=window.ATHAR_CONFIG||{};
 var U="https://nmtqcvwklxvswjfvolrm.supabase.co",K=null,BOT="https://athar-archive-bot.onrender.com",ADMIN="5a3f8ae8-a698-461d-be65-548ebf2210e2",VK="athar.visitor.v1",AK="athar.session.v1";try{if(!localStorage.getItem("athar.signout.20261130")){localStorage.removeItem(VK);localStorage.removeItem(AK);localStorage.setItem("athar.signout.20261130","1")}}catch(e){}
@@ -283,13 +283,74 @@ p.querySelector("#gl").onclick=function(){toast("ربط جوجل هيتفعّل 
 p.querySelector("#cp").onclick=function(){var f=p.querySelector("#cpf");f.innerHTML='<label class="flb" for="np">كلمة السر الجديدة</label><input id="np" type="password" dir="ltr" placeholder="كلمة السر الجديدة (8 حروف على الأقل)" autocomplete="new-password"><div class="err" id="cer" hidden></div><button class="btn" id="cs" style="width:100%">حفظ</button>';f.querySelector("#cs").onclick=function(){var np=f.querySelector("#np").value,er=f.querySelector("#cer");if(np.length<8){er.textContent="8 حروف على الأقل.";er.hidden=false;return}var s=tok();if(!s)return;call("/auth/v1/user","PUT",{password:np},s.access_token).then(function(){closeSheet();toast("اتغيّرت كلمة السر")},function(e){er.textContent=friendly(e);er.hidden=false})}};
 p.querySelector("#out").onclick=function(){var t=v.access_token;localStorage.removeItem(VK);if(t)call("/auth/v1/logout","POST",null,t).catch(function(){});closeSheet();drawAcc();toast("تم تسجيل الخروج")}}
 function syncUser(){if(!tok())return;sapi("/rest/v1/archive_favorites?select=audio_id","GET").then(function(r){r.forEach(function(x){likes[x.audio_id]=true});localStorage.setItem("lk",JSON.stringify(likes));refreshHearts();if(view==="fav")drawFav()}).catch(function(){});sapi("/rest/v1/archive_positions?select=audio_id,pos,updated_at&order=updated_at.desc","GET").then(function(r){r.forEach(function(x){pos[x.audio_id]=x.pos;posAt[x.audio_id]=Date.parse(x.updated_at)||0});savePos();drawCont()}).catch(function(){})}
+
+/* ===== archive load: timeout + retry + visible error (added 2026-12-05) =====
+   قبل كده: لو طلب archive_public فشل أو علّق، تبويب الأرشيف كان يفضل صفحة فاضية
+   (الخطأ كان بيتكتب جوه #list اللي مخفي بـ CSS، و#v-arch2 مكانش بيظهر لأن
+   initFilters() ما كانتش بتتنفذ). دلوقتي: مهلة، إعادة محاولة، وشاشة خطأ واضحة. */
+var ARC_FAILED=false,ARC_SHOWN=false,ARC_WAITING=false,ARC_LOADING=false,ARC_T0=0;
+var ARC_TO=[8000,10000,12000]; /* مهلة كل محاولة: ٨ ثم ١٠ ثم ١٢ ثانية */
+function arcError(){
+  if(ARC_SHOWN)return;ARC_SHOWN=true;ARC_FAILED=true;ARC_WAITING=false;
+  var sub=document.getElementById("arc-sub");if(sub)sub.textContent="تعذّر التحميل";
+  var b=document.getElementById("arc-body");
+  if(b&&!b.children.length){
+    b.innerHTML='<div class="arc-empty" id="arc-fail"><b style="display:block;font-size:14px;font-weight:700;color:#084A38;margin-bottom:6px">تعذّر تحميل الأرشيف</b>تأكد من النت وجرّب تاني.<div style="margin-top:12px"><button class="btn" id="arc-retry" type="button" style="padding:10px 22px">إعادة المحاولة</button></div></div>';
+    var rb=document.getElementById("arc-retry");
+    if(rb)rb.addEventListener("click",function(){location.reload()});
+  }
+  var l=document.getElementById("list");
+  if(l)l.innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';
+  var m=document.getElementById("mqw");
+  if(m)m.innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.</div>';
+}
+function loadArchive(n){
+  if(/[?&]diagfail=1/.test(location.search))return Promise.reject(new Error("diagfail")); /* مفتاح اختبار: بيخلّي الطلب يفشل عمدًا للتأكد من شاشة الخطأ */
+  n=n||1;
+  if(n===1){ARC_LOADING=true;ARC_SHOWN=false;ARC_FAILED=false;ARC_T0=Date.now();var b0=document.getElementById("arc-body");if(b0&&!b0.children.length){b0.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>';ARC_WAITING=true}}
+  return new Promise(function(resolve,reject){
+    var settled=false,ctrl=null,timer=null;
+    function done(){settled=true;if(timer)clearTimeout(timer)}
+    function fail(e){if(n<3){setTimeout(function(){loadArchive(n+1).then(resolve,reject)},900*n)}else{ARC_LOADING=false;reject(e||new Error("archive load failed"))}}
+    try{ctrl=new AbortController()}catch(e){}
+    timer=setTimeout(function(){if(settled)return;done();try{ctrl&&ctrl.abort()}catch(e){};fail(new Error("timeout"))},ARC_TO[n-1]||12000);
+    api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000",ctrl?{signal:ctrl.signal}:{}).then(function(r){if(settled)return;done();ARC_LOADING=false;resolve(r)},function(e){if(settled)return;done();fail(e)});
+  });
+}
+(function(){
+  var v1=document.getElementById("v-arch"),v2=document.getElementById("v-arch2");
+  if(!v1||!v2)return;
+  var mirror=function(){try{v2.classList.toggle("on",v1.classList.contains("on"))}catch(e){}};
+  try{new MutationObserver(mirror).observe(v1,{attributes:true,attributeFilter:["class"]})}catch(e){}
+  mirror();
+  ARC_T0=Date.now();
+  setInterval(function(){
+    if(!v1.classList.contains("on")){ARC_T0=Date.now();ARC_WAITING=false;return}
+    if(ARC_SHOWN)return;
+    var b=document.getElementById("arc-body");if(!b)return;
+    if(b.children.length)return;
+    var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(e){}
+    if(n<=0&&!ARC_WAITING){ARC_WAITING=true;b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>'}
+    if(!ARC_LOADING&&Date.now()-ARC_T0>36000)arcError();
+  },1500);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible")return;
+    var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(e){}
+    if(n>0)return;
+    var b=document.getElementById("arc-body");
+    if(b&&document.getElementById("arc-wait"))b.innerHTML="";
+    ARC_T0=Date.now();ARC_WAITING=false;ARC_SHOWN=false;ARC_FAILED=false;
+    loadArchive().then(arcBoot).catch(function(){arcError()});
+  });
+})();
+
 /* boot */
 drawNav();drawAcc();loadHome();loadAyah();drawQ();
-api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000").then(function(r){all=r.map(function(a){a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);var _b=a.t.replace(/\s*(?:شرح\s*)?كتاب\s*[0-9٠-٩]+\s*س[ؤو]ال\s*وجواب\s*في\s*العقيدة\s*$/,"").trim();if(_b)a.t=_b;byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
+function arcBoot(r){all=r.map(function(a){a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);var _b=a.t.replace(/\s*(?:شرح\s*)?كتاب\s*[0-9٠-٩]+\s*س[ؤو]ال\s*وجواب\s*في\s*العقيدة\s*$/,"").trim();if(_b)a.t=_b;byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:3650})}).then(function(r){r.forEach(function(x){plays[x.id]=x.plays});draw()}).catch(function(){});
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:7})}).then(function(r){r.forEach(function(x){wk[x.id]=x.plays});drawHomeLists()}).catch(function(){$("topw").hidden=true});
-var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a.t+" | أثر الشيخ محمد عبد الجليل";$("lsic").innerHTML=(ICON[a.section]||"").replace(/width="38" height="38"/,'width="72" height="72"');$("lst").textContent=a.t;var c=[SEC[a.section],a.mosque,a.duration_s?fmt(a.duration_s):""];try{if(a.recorded_on){var d=new Date(a.recorded_on+"T12:00:00");if(!isNaN(d))c.push(d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}}catch(e){}var f=$("lsch");f.innerHTML="";c.filter(Boolean).forEach(function(x,i){var sp=document.createElement("span");sp.className=i===0?"k":"";sp.textContent=x;f.appendChild(sp)});go("les",true)}$("lsp").onclick=function(){if(lesA)play(lesA,lesS)};$("lss").onclick=function(){if(lesA)shareClip(lesA)};$("lsq").onclick=function(){if(lesA)addQ(lesA)};$("lsb").onclick=function(){go("arch")};var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){renderLes(a,sk)}else{go("arch",true)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}
-}).catch(function(){$("list").innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';$("mqw").innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.<br><button class="btn o" onclick="location.reload()">إعادة المحاولة</button></div>'});
+var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a.t+" | أثر الشيخ محمد عبد الجليل";$("lsic").innerHTML=(ICON[a.section]||"").replace(/width="38" height="38"/,'width="72" height="72"');$("lst").textContent=a.t;var c=[SEC[a.section],a.mosque,a.duration_s?fmt(a.duration_s):""];try{if(a.recorded_on){var d=new Date(a.recorded_on+"T12:00:00");if(!isNaN(d))c.push(d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}}catch(e){}var f=$("lsch");f.innerHTML="";c.filter(Boolean).forEach(function(x,i){var sp=document.createElement("span");sp.className=i===0?"k":"";sp.textContent=x;f.appendChild(sp)});go("les",true)}$("lsp").onclick=function(){if(lesA)play(lesA,lesS)};$("lss").onclick=function(){if(lesA)shareClip(lesA)};$("lsq").onclick=function(){if(lesA)addQ(lesA)};$("lsb").onclick=function(){go("arch")};var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){renderLes(a,sk)}else{go("arch",true)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}}
+loadArchive().then(arcBoot).catch(function(){arcError()});
 
 window.__A={togglePlay:togglePlay,getAll:function(){return all},cur:function(){return cur},play:play,fmt:fmt,AR:AR,likes:likes,isHeard:isHeard,toggleLike:toggleLike,rowMenu:rowMenu,plays:plays};
 
