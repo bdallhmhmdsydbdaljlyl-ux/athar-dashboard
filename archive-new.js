@@ -7,11 +7,16 @@ const SORTS=[['new','الأحدث أولًا'],['old','الأقدم أولًا']
 const DURS=[['','أي مدة'],['s','أقل من ١٠ دقائق'],['m','من ١٠ إلى ٣٠ دقيقة'],['l','أكثر من ٣٠ دقيقة']];
 const NAVM=[['الرئيسية','home'],['الأرشيف','arch'],['المقتطفات','ex'],['المفضلة','fav'],['حسابي','me']];
 const I=(d,w=22)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-const ICO={
+/* ==== أيقونات الغلاف: المكان الوحيد اللي تتبدل منه ====
+   أي واحد فيها يتحط كـsvg كامل، أو صورة <img src="./assets/x.svg" width="34" height="34">. */
+const ICONS={
  khutba:I('<path d="M4 21V12a8 8 0 0 1 16 0v9z"/><path d="M12 4V2"/><path d="M9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21"/>'),
  lesson:I('<path d="M12 6.6C10.2 5 7.2 4.7 4.5 5.2v12.9c2.7-.5 5.7-.2 7.5 1.4 1.8-1.6 4.8-1.9 7.5-1.4V5.2c-2.7-.5-5.7-.2-7.5 1.4z"/><path d="M12 6.6v12.9"/>'),
  tilawa:I('<path d="M4 14.5v-5M8 18V6M12 16.5v-9M16 20V4M20 14.5v-5"/>'),
- excerpt:I('<path d="M12 4.5 13.6 9 18 10.5 13.6 12 12 16.5 10.4 12 6 10.5 10.4 9z"/>'),
+ excerpt:I('<path d="M12 4.5 13.6 9 18 10.5 13.6 12 12 16.5 10.4 12 6 10.5 10.4 9z"/>')
+};
+const ICO={
+ khutba:ICONS.khutba, lesson:ICONS.lesson, tilawa:ICONS.tilawa, excerpt:ICONS.excerpt,
  series:I('<path d="M4 6.5h11M4 12h11M4 17.5h7"/><path d="M18.5 5v9.2a2.2 2.2 0 1 1-2-2.2"/>'),
  mosque:I('<path d="M4 21V12a8 8 0 0 1 16 0v9z"/><path d="M12 4V2"/>')
 };
@@ -54,6 +59,8 @@ function hl(text,words){
   let o='',p=0;m.forEach(r=>{o+=esc(text.slice(p,r[0]))+'<mark>'+esc(text.slice(r[0],r[1]))+'</mark>';p=r[1]});
   return o+esc(text.slice(p));
 }
+/* الأرقام اللي فيها شرطة (8-1، 20-11) ما تتكسرش */
+function nb(h){return h.replace(/([0-9٠-٩]+(?:-[0-9٠-٩]+)+)/g,'<span class="nb">$1</span>')}
 function seriesKey(a){
   if(a.section!=='lesson')return'';
   let t=cleanT(a.title).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
@@ -106,9 +113,14 @@ const TY1={khutba:'خطبة',lesson:'درس',tilawa:'تلاوة',excerpt:'مقت
 function rowHTML(a,w){
   const on=now&&now.id===a.id;
   const w2=a.t.split(' ').slice(0,2).join(' ');
-  return '<button class="row'+(on?' playing':'')+'" data-id="'+a.id+'"><span class="th '+a.section+(on?' on':'')+'">'+(on&&!$('#au').paused?PAUSE.replace('width="20" height="20"','width="24" height="24"'):ICO[a.section])+'<em>'+esc(w2)+'</em></span>'+
-    '<span class="rm"><b class="'+(a.section==='tilawa'?'q':'')+'">'+hl(a.t,w)+'</b>'+
-    '<span class="t1">'+[ '<span class="ty">'+TY1[a.section]+'</span>', '<span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span>', esc(arDate(a.recorded_on)) ].concat(a.mosque?[hl(a.mosque,w)]:[]).map(x=>'<span class="mi">'+x+'</span>').join('')+'</span></span></button>';
+  const play=(on&&!$('#au').paused)?PAUSE:PLAY;
+  const cv='<span class="cv '+a.section+'"><i class="cvic">'+(ICONS[a.section]||'')+'</i><em>'+nb(esc(w2))+'</em></span>';
+  return '<button class="row c'+(on?' playing':'')+'" data-id="'+a.id+'">'+cv+
+    '<span class="rm"><b class="tt'+(a.section==='tilawa'?' q':'')+'">'+nb(hl(a.t,w))+'</b>'+
+    (a.sheikh?'<span class="shk">'+esc(a.sheikh)+'</span>':'')+
+    '<span class="pill">'+TY1[a.section]+'</span>'+
+    '<span class="t1"><span class="mi"><span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span></span><span class="mi">'+esc(arDate(a.recorded_on))+'</span></span>'+
+    '</span><span class="pl">'+play+'</span></button>';
 }
 function sectionHTML(type,L,w){
   const items=L.filter(a=>a.section===type);if(!items.length)return'';
