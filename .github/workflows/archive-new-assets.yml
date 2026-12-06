@@ -1,5 +1,8 @@
 name: archive-new assets
 on:
+  push:
+    paths:
+      - .github/workflows/archive-new-assets.yml
   workflow_dispatch:
 permissions:
   contents: write
