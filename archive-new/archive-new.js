@@ -138,7 +138,7 @@ function rowHTML(a,w){
   return '<button class="row c'+(on?' playing':'')+'" data-id="'+a.id+'">'+cv+
     '<span class="rm"><b class="tt'+(isVerse(a)?' q':'')+'">'+nb(hl(a.t,w))+'</b>'+
     (a.sheikh?'<span class="shk">'+esc(a.sheikh)+'</span>':'')+
-    '<span class="t1"><span class="mi">'+esc(arDate(a.recorded_on))+'</span><span class="mi"><span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span></span>'+pillHTML(a)+'</span>'+
+    '<span class="t1">'+pillHTML(a)+'<span class="mi">'+esc(arDate(a.recorded_on))+'</span><span class="mi"><span class="du">'+(a.duration_s?fmt(a.duration_s):'-')+'</span></span></span>'+
     '</span><span class="pl">'+play+'</span></button>';
 }
 function sectionHTML(type,L,w){
