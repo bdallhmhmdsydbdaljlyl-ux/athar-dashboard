@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فحص الاتصال — أثر</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F7558">
+<style>
+:root{--g:#0F7558;--gd:#084A38;--gold:#C79A2B;--ink:#22302B;--mut:#7E8A84;--bg:#F7F4EC;--card:#fff;--line:#E4DED0;--soft:#E9F4EF;--bad:#B23B2E;--ok:#0F7558}
+*{box-sizing:border-box;margin:0}
+body{font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;padding:0 0 40px}
+header{background:linear-gradient(160deg,var(--g),var(--gd));color:#fff;padding:22px 16px 26px;text-align:center}
+header h1{font-size:19px;font-weight:800}
+header p{font-size:12.5px;opacity:.88;margin-top:6px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px #084a3810}
+#verdict{font-size:17px;font-weight:800;line-height:1.5}
+#vsub{font-size:13.5px;color:var(--mut);margin-top:6px;line-height:1.7}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .n{flex:1;line-height:1.45}
+.row .s{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:#C9C2B2}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--bad)}
+.dot.run{background:var(--gold)}
+.small{font-size:12px;color:var(--mut);line-height:1.9;word-break:break-word}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-family:inherit;background:var(--g);color:#fff;cursor:pointer;width:100%;margin-top:6px}
+.btn.alt{background:var(--soft);color:var(--gd);font-weight:700;margin-top:8px}
+pre{background:#10241d;color:#d7f0e4;border-radius:12px;padding:12px;font-size:11.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;max-height:44vh;overflow:auto}
+h2{font-size:14px;font-weight:800;color:var(--gd);margin-bottom:8px}
+</style></head><body>
+<header><h1>فحص الاتصال بالموقع</h1><p>بيقولك المشكلة من الموقع ولا من الشبكة اللي انت عليها</p></header>
+<main>
+<div class="card"><div id="verdict">بيفحص…</div><div id="vsub"></div></div>
+<div class="card"><h2>الفحوصات</h2><div id="rows"></div></div>
+<div class="card"><h2>بيانات الجهاز</h2><div class="small" id="env"></div></div>
+<div class="card"><h2>التقرير</h2><pre id="rep">—</pre>
+<button class="btn" id="cp" type="button">انسخ التقرير</button>
+<button class="btn alt" id="again" type="button">أعد الفحص</button>
+</div>
+<div class="card small">الفحص بيحاول ٥ مرات بس ومش بيبعت أي حاجة لأي حد. لو الصفحة دي نفسها فتحت، يبقى الدومين واصل لجهازك.</div>
+</main>
+<script src="/diag.js" defer></script>
+</body></html>
