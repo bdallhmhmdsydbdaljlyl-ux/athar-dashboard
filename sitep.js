@@ -1,4 +1,4 @@
-window.__SITEP_V="20261205a";
+window.__SITEP_V="20261207a";
 (function(){"use strict";
 var cfg=window.ATHAR_CONFIG||{};
 var U="https://nmtqcvwklxvswjfvolrm.supabase.co",K=null,BOT="https://athar-archive-bot.onrender.com",ADMIN="5a3f8ae8-a698-461d-be65-548ebf2210e2",VK="athar.visitor.v1",AK="athar.session.v1";try{if(!localStorage.getItem("athar.signout.20261130")){localStorage.removeItem(VK);localStorage.removeItem(AK);localStorage.setItem("athar.signout.20261130","1")}}catch(e){}
@@ -288,16 +288,39 @@ function syncUser(){if(!tok())return;sapi("/rest/v1/archive_favorites?select=aud
    قبل كده: لو طلب archive_public فشل أو علّق، تبويب الأرشيف كان يفضل صفحة فاضية
    (الخطأ كان بيتكتب جوه #list اللي مخفي بـ CSS، و#v-arch2 مكانش بيظهر لأن
    initFilters() ما كانتش بتتنفذ). دلوقتي: مهلة، إعادة محاولة، وشاشة خطأ واضحة. */
-var ARC_FAILED=false,ARC_SHOWN=false,ARC_WAITING=false,ARC_LOADING=false,ARC_T0=0;
+var ARC_FAILED=false,ARC_SHOWN=false,ARC_WAITING=false,ARC_LOADING=false,ARC_T0=0,ARC_LASTERR="";
 var ARC_TO=[8000,10000,12000]; /* مهلة كل محاولة: ٨ ثم ١٠ ثم ١٢ ثانية */
-function arcError(){
-  if(ARC_SHOWN)return;ARC_SHOWN=true;ARC_FAILED=true;ARC_WAITING=false;
+/* سبب الفشل بصيغة قصيرة تظهر للمستخدم — عشان شاشة الخطأ تقول السبب بدل ما تفضل «بيتحمّل» */
+function arcWhy(e){
+  var m=String((e&&e.message)!==undefined?e.message:(e||""));
+  if(/diagfail/i.test(m))return "اختبار فشل متعمّد";
+  if(/timeout|aborted|abort/i.test(m))return "مهلة الاتصال خلصت";
+  if(/offline/i.test(m))return "الجهاز مش متصل بالنت";
+  if(/failed to fetch|networkerror|load failed|net::/i.test(m))return "الاتصال بالسيرفر فشل";
+  if(m==="0"||/^http/i.test(m))return "السيرفر رجّع خطأ";
+  return "خطأ غير متوقع في التحميل";
+}
+/* بترجّع بلوك الأرشيف لحالة «بيتحمّل» قبل أي محاولة جديدة (بتشيل كارت الخطأ القديم) */
+function arcReset(){
+  var b=document.getElementById("arc-body");
+  var n=0;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:0}catch(e){}
+  if(b&&n<=0){b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>';ARC_WAITING=true}
+}
+function arcError(e){
+  if(ARC_SHOWN)return;ARC_SHOWN=true;ARC_FAILED=true;ARC_WAITING=false;ARC_LOADING=false;
+  ARC_LASTERR=String((e&&e.message)!==undefined?e.message:(e||""));
+  try{if(window.console&&console.error)console.error("athar archive load failed:",e)}catch(_){}
   var sub=document.getElementById("arc-sub");if(sub)sub.textContent="تعذّر التحميل";
   var b=document.getElementById("arc-body");
-  if(b&&!b.children.length){
-    b.innerHTML='<div class="arc-empty" id="arc-fail"><b style="display:block;font-size:14px;font-weight:700;color:#084A38;margin-bottom:6px">تعذّر تحميل الأرشيف</b>تأكد من النت وجرّب تاني.<div style="margin-top:12px"><button class="btn" id="arc-retry" type="button" style="padding:10px 22px">إعادة المحاولة</button></div></div>';
+  var have=0;try{have=window.__A&&window.__A.getAll?window.__A.getAll().length:0}catch(_){}
+  if(b&&have<=0){
+    b.innerHTML='<div class="arc-empty" id="arc-fail"><b style="display:block;font-size:14px;font-weight:700;color:#084A38;margin-bottom:6px">تعذّر تحميل الأرشيف</b>'+arcWhy(e)+'.<div style="margin-top:12px"><button class="btn" id="arc-retry" type="button" style="padding:10px 22px">إعادة المحاولة</button></div></div>';
     var rb=document.getElementById("arc-retry");
-    if(rb)rb.addEventListener("click",function(){location.reload()});
+    if(rb)rb.addEventListener("click",function(){
+      ARC_SHOWN=false;ARC_FAILED=false;ARC_LOADING=false;ARC_T0=Date.now();
+      arcReset();
+      loadArchive(1).then(arcBoot).catch(arcError);
+    });
   }
   var l=document.getElementById("list");
   if(l)l.innerHTML='<div class="empty">تعذّر التحميل. جرّب بعد شوية</div>';
@@ -305,10 +328,11 @@ function arcError(){
   if(m)m.innerHTML='<div class="herr">تعذّر تحميل المحتوى. تأكد من النت وجرّب تاني.</div>';
 }
 function loadArchive(n){
-  if(/[?&]diagfail=1/.test(location.search))return Promise.reject(new Error("diagfail")); /* مفتاح اختبار: بيخلّي الطلب يفشل عمدًا للتأكد من شاشة الخطأ */
   n=n||1;
-  if(n===1){ARC_LOADING=true;ARC_SHOWN=false;ARC_FAILED=false;ARC_T0=Date.now();var b0=document.getElementById("arc-body");if(b0&&!b0.children.length){b0.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>';ARC_WAITING=true}}
+  if(n===1){ARC_LOADING=true;ARC_SHOWN=false;ARC_FAILED=false;ARC_T0=Date.now();arcReset()}
   return new Promise(function(resolve,reject){
+    /* مفتاح اختبار: بيفشّل الطلب عمدًا بعد ما «بيتحمّل» تكون ظهرت — نفس مسار الفشل الحقيقي بالظبط */
+    if(/[?&]diagfail=1/.test(location.search)){setTimeout(function(){ARC_LOADING=false;reject(new Error("diagfail"))},400);return}
     var settled=false,ctrl=null,timer=null;
     function done(){settled=true;if(timer)clearTimeout(timer)}
     function fail(e){if(n<3){setTimeout(function(){loadArchive(n+1).then(resolve,reject)},900*n)}else{ARC_LOADING=false;reject(e||new Error("archive load failed"))}}
@@ -328,19 +352,20 @@ function loadArchive(n){
     if(!v1.classList.contains("on")){ARC_T0=Date.now();ARC_WAITING=false;return}
     if(ARC_SHOWN)return;
     var b=document.getElementById("arc-body");if(!b)return;
-    if(b.children.length)return;
     var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(e){}
-    if(n<=0&&!ARC_WAITING){ARC_WAITING=true;b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>'}
-    if(!ARC_LOADING&&Date.now()-ARC_T0>36000)arcError();
+    if(n>0)return;
+    if(!ARC_WAITING){ARC_WAITING=true;if(!b.children.length||document.getElementById("arc-wait"))b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>'}
+    /* ساعة الحائط: لو الطلب علّق والمحاولات ما خلصتش، بنعرض الخطأ برضه بدل ما نفضل «بيتحمّل» للأبد */
+    var el=Date.now()-ARC_T0;
+    if(el>45000||(!ARC_LOADING&&el>36000))arcError(new Error("timeout"));
   },1500);
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState!=="visible")return;
+    if(ARC_LOADING)return;
     var n=-1;try{n=window.__A&&window.__A.getAll?window.__A.getAll().length:-1}catch(e){}
     if(n>0)return;
-    var b=document.getElementById("arc-body");
-    if(b&&document.getElementById("arc-wait"))b.innerHTML="";
     ARC_T0=Date.now();ARC_WAITING=false;ARC_SHOWN=false;ARC_FAILED=false;
-    loadArchive().then(arcBoot).catch(function(){arcError()});
+    loadArchive().then(arcBoot).catch(function(e){arcError(e)});
   });
 })();
 

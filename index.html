@@ -524,7 +524,7 @@ try{paint();setInterval(paint,20000)}catch(e){}
 <div id="tap"><button id="tapb">▶ اضغط للاستماع</button></div>
 <div class="toast" id="ts"></div>
 <script defer src="config.js"></script>
-<script defer src="sitep.js?v=20261206a"></script>
+<script defer src="sitep.js?v=20261207a"></script>
 <script>(function(){if(!window.Element||!Element.prototype.animate)return;try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return}catch(e){}var last=null;function run(v){if(!v)return;var kids=[].slice.call(v.children).filter(function(el){return !el.hasAttribute("hidden")}).slice(0,6);kids.forEach(function(el,i){el.animate([{transform:"translateY(26px)",opacity:0},{transform:"none",opacity:1}],{duration:300,delay:i*38,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})})}var obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains("view")&&t.classList.contains("on")&&t!==last){last=t;run(t);return}}});[].forEach.call(document.querySelectorAll(".view"),function(v){obs.observe(v,{attributes:true,attributeFilter:["class"]})});var av=document.querySelector(".view.on");if(av){last=av;setTimeout(function(){run(av)},60)}
 function boot(){var v=document.querySelector(".view.on")||document.querySelector(".view");if(v&&document.getAnimations&&document.getAnimations().length===0)run(v)}window.addEventListener("load",function(){setTimeout(boot,80)});setTimeout(boot,1200);})();</script>
 
