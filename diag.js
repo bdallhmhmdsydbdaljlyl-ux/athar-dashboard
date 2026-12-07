@@ -51,13 +51,13 @@
     { key: 'site', label: 'الموقع نفسه (config.js)', run: function (t) { return fetchProbe(bust('/config.js'), {}, t); } },
     { key: 'page', label: 'صفحة الأرشيف (/archive)', run: function (t) { return fetchProbe(bust('/archive'), {}, t); } },
     { key: 'data1', label: 'سيرفر البيانات — طلب صغير', run: function (t) {
-        return fetchProbe(bust(U + '/rest/v1/archive_public?select=id&limit=1'), { headers: SUPA_HDR }, t);
+        return fetchProbe(U + '/rest/v1/archive_public?select=id&limit=1', { headers: SUPA_HDR }, t);
       } },
     { key: 'data2', label: 'سيرفر البيانات — كل المقاطع (نفس طلب الموقع)', run: function (t) {
-        return fetchProbe(bust(U + '/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000'), { headers: SUPA_HDR }, t);
+        return fetchProbe(U + '/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000', { headers: SUPA_HDR }, t);
       } },
     { key: 'home', label: 'بيانات الصفحة الرئيسية', run: function (t) {
-        return fetchProbe(bust(U + '/rest/v1/rpc/public_home'), { method: 'POST', headers: SUPA_HDR, body: '{}' }, t);
+        return fetchProbe(U + '/rest/v1/rpc/public_home', { method: 'POST', headers: SUPA_HDR, body: '{}' }, t);
       } }
   ];
 
@@ -119,7 +119,9 @@
     if (!r) return 'لسه';
     if (r.ok) return 'تمام · ' + (r.status || 200) + ' · ' + ms(r.ms) + (r.size ? ' · ' + Math.round(r.size / 1024) + ' ك.ب' : '');
     if (r.err === 'timeout') return 'مهلة (' + Math.round((r.timeout || T1) / 1000) + ' ث) · ' + ms(r.ms);
-    return 'فشل' + (r.status ? ' · ' + r.status : '') + ' · ' + ms(r.ms) + ' · ' + (r.err || '');
+    var why = r.err || '';
+    if (r.status && r.body) { var b = String(r.body).replace(/\s+/g, ' ').slice(0, 90); if (b) why = b; }
+    return 'فشل' + (r.status ? ' · ' + r.status : '') + ' · ' + ms(r.ms) + (why ? ' · ' + why : '');
   }
 
   function render() {
