@@ -345,7 +345,7 @@ function loadArchive(n){
   if(n===1){ARC_LOADING=true;ARC_SHOWN=false;ARC_FAILED=false;ARC_T0=Date.now();arcReset()}
   return new Promise(function(resolve,reject){
     /* مفتاح اختبار: بيفشّل الطلب عمدًا بعد ما «بيتحمّل» تكون ظهرت — نفس مسار الفشل الحقيقي بالظبط */
-    if(/[?&]diagfail=1/.test(location.search)){setTimeout(function(){ARC_LOADING=false;reject(new Error("diagfail"))},400);return}
+    if(/[?&]diagfail=1/.test(location.search)){setTimeout(function(){fail(new Error("diagfail"))},400);return}
     var settled=false,ctrl=null,timer=null;
     function done(){settled=true;if(timer)clearTimeout(timer)}
     function fail(e){
