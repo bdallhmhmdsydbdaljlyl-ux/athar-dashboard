@@ -300,6 +300,17 @@ function arcWhy(e){
   if(m==="0"||/^http/i.test(m))return "السيرفر رجّع خطأ";
   return "خطأ غير متوقع في التحميل";
 }
+/* ===== 2026-12-14: نسخة محفوظة من الأرشيف في الجهاز =====
+   عشان لو النت بطيء أو الطلب فشل، القائمة تظهر من آخر نسخة ناجحة بدل «بيتحمّل» واقفة. */
+var ARCCK="arc.cache.v1",ARC_CACHED=false;
+function arcCacheGet(){try{var v=jget(ARCCK);if(v&&v.rows&&v.rows.length)return v}catch(e){}return null}
+function arcCacheSet(rows){try{localStorage.setItem(ARCCK,JSON.stringify({at:Date.now(),rows:rows}))}catch(e){}}
+/* زر «إعادة المحاولة» في تبويب الأرشيف بينده هنا */
+window.__arcReload=function(){
+  ARC_SHOWN=false;ARC_FAILED=false;ARC_LOADING=false;ARC_WAITING=false;ARC_T0=Date.now();ARC_CACHED=false;
+  arcReset();
+  return loadArchive(1).then(arcBoot).catch(arcError);
+};
 /* بترجّع بلوك الأرشيف لحالة «بيتحمّل» قبل أي محاولة جديدة (بتشيل كارت الخطأ القديم) */
 function arcReset(){
   var b=document.getElementById("arc-body");
@@ -307,7 +318,9 @@ function arcReset(){
   if(b&&n<=0){b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>';ARC_WAITING=true}
 }
 function arcError(e){
-  if(ARC_SHOWN)return;ARC_SHOWN=true;ARC_FAILED=true;ARC_WAITING=false;ARC_LOADING=false;
+  /* 2026-12-14: قبل كده كان بيرجع فورًا لو ARC_SHOWN مرفوعة، فلو شاشة الانتظار كانت لسه
+     ظاهرة الكارت ما كانش بيتكتب والتبويب يفضل «بيتحمّل» للأبد. دلوقتي بيكتب الكارت دايمًا. */
+  ARC_SHOWN=true;ARC_FAILED=true;ARC_WAITING=false;ARC_LOADING=false;
   ARC_LASTERR=String((e&&e.message)!==undefined?e.message:(e||""));
   try{if(window.console&&console.error)console.error("athar archive load failed:",e)}catch(_){}
   var sub=document.getElementById("arc-sub");if(sub)sub.textContent="تعذّر التحميل";
@@ -335,10 +348,17 @@ function loadArchive(n){
     if(/[?&]diagfail=1/.test(location.search)){setTimeout(function(){ARC_LOADING=false;reject(new Error("diagfail"))},400);return}
     var settled=false,ctrl=null,timer=null;
     function done(){settled=true;if(timer)clearTimeout(timer)}
-    function fail(e){if(n<3){setTimeout(function(){loadArchive(n+1).then(resolve,reject)},900*n)}else{ARC_LOADING=false;reject(e||new Error("archive load failed"))}}
+    function fail(e){
+      if(n<3){setTimeout(function(){loadArchive(n+1).then(resolve,reject)},900*n);return}
+      ARC_LOADING=false;
+      /* آخر محاولة فشلت: لو عندنا نسخة محفوظة نعرضها بدل ما نسيب «بيتحمّل» أو شاشة خطأ */
+      var c=arcCacheGet();
+      if(c){ARC_CACHED=true;ARC_SHOWN=false;ARC_FAILED=false;resolve(c.rows);return}
+      reject(e||new Error("archive load failed"));
+    }
     try{ctrl=new AbortController()}catch(e){}
     timer=setTimeout(function(){if(settled)return;done();try{ctrl&&ctrl.abort()}catch(e){};fail(new Error("timeout"))},ARC_TO[n-1]||12000);
-    api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000",ctrl?{signal:ctrl.signal}:{}).then(function(r){if(settled)return;done();ARC_LOADING=false;resolve(r)},function(e){if(settled)return;done();fail(e)});
+    api("/rest/v1/archive_public?select=*&order=recorded_on.desc.nullslast,id.desc&limit=1000",ctrl?{signal:ctrl.signal}:{}).then(function(r){if(settled)return;done();ARC_LOADING=false;if(r&&r.length)arcCacheSet(r);resolve(r)},function(e){if(settled)return;done();fail(e)});
   });
 }
 (function(){
@@ -357,7 +377,9 @@ function loadArchive(n){
     if(!ARC_WAITING){ARC_WAITING=true;if(!b.children.length||document.getElementById("arc-wait"))b.innerHTML='<div class="arc-empty" id="arc-wait">بيتحمّل…</div>'}
     /* ساعة الحائط: لو الطلب علّق والمحاولات ما خلصتش، بنعرض الخطأ برضه بدل ما نفضل «بيتحمّل» للأبد */
     var el=Date.now()-ARC_T0;
-    if(el>45000||(!ARC_LOADING&&el>36000))arcError(new Error("timeout"));
+    /* خطأ بس لو مفيش تحميل شغّال بقاله فترة (التحميل نفسه عنده مهلة ومحاولات) */
+    if(!ARC_LOADING&&el>25000)arcError(new Error("timeout"));
+    else if(ARC_LOADING&&el>90000)arcError(new Error("timeout"));
   },1500);
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState!=="visible")return;
@@ -371,7 +393,27 @@ function loadArchive(n){
 
 /* boot */
 drawNav();drawAcc();loadHome();loadAyah();drawQ();
-function arcBoot(r){all=r.map(function(a){a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);a.sk=seriesKey(a);a.tp=topicOf(a);var _b=a.t.replace(/\s*(?:شرح\s*)?كتاب\s*[0-9٠-٩]+\s*س[ؤو]ال\s*وجواب\s*في\s*العقيدة\s*$/,"").trim();if(_b)a.t=_b;byId[a.id]=a;return a});drawTabs();drawTopics();drawSeries();draw();initFilters();drawHomeLists();try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}qLoad();syncUser();
+function arcBoot(r){
+  /* 2026-12-14: لو مقطع واحد فيه بيانات غريبة، ما يوقّفش تحميل الأرشيف كله.
+     كل عنصر بيتظبط لوحده، وكل رسمة في try/catch لوحدها. */
+  var out=[];(r||[]).forEach(function(a){
+    try{
+      a.mosque=MQFIX[a.mosque]||a.mosque;a.t=cleanT(a.title);
+      a.t=a.t.replace(/\s*ملحوظ[ةه]\s*[:：].*$/,"").trim()||cleanT(a.title);
+      a.sk=seriesKey(a);a.tp=topicOf(a);
+      var _b=a.t.replace(/\s*(?:شرح\s*)?كتاب\s*[0-9٠-٩]+\s*س[ؤو]ال\s*وجواب\s*في\s*العقيدة\s*$/,"").trim();if(_b)a.t=_b;
+    }catch(e){try{a.t=String(a.t||a.title||"")}catch(_){};try{a.tp=a.tp||[]}catch(_){}}
+    try{byId[a.id]=a}catch(_){}
+    out.push(a);
+  });
+  all=out;
+  if(ARC_CACHED){var sub=document.getElementById("arc-sub");if(sub&&!sub.textContent)sub.textContent="نسخة محفوظة على الجهاز"}
+  [["drawTabs",drawTabs],["drawTopics",drawTopics],["drawSeries",drawSeries],["draw",draw],["initFilters",initFilters],["drawHomeLists",drawHomeLists]].forEach(function(x){try{x[1]()}catch(e){try{console.error("athar arc boot "+x[0]+":",e)}catch(_){}}});
+  try{window.chipsBuild&&window.chipsBuild()}catch(e){window.__ce=String(e)}
+  try{qLoad()}catch(e){}
+  try{syncUser()}catch(e){}
+  try{if(window.__arcRefresh)window.__arcRefresh()}catch(e){}
+  ARC_CACHED=false;
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:3650})}).then(function(r){r.forEach(function(x){plays[x.id]=x.plays});draw()}).catch(function(){});
 api("/rest/v1/rpc/archive_plays",{method:"POST",body:JSON.stringify({p_days:7})}).then(function(r){r.forEach(function(x){wk[x.id]=x.plays});drawHomeLists()}).catch(function(){$("topw").hidden=true});
 var lesA=null,lesS=0;function renderLes(a,sk){lesA=a;lesS=sk||0;document.title=a.t+" | أثر الشيخ محمد عبد الجليل";$("lsic").innerHTML=(ICON[a.section]||"").replace(/width="38" height="38"/,'width="72" height="72"');$("lst").textContent=a.t;var c=[SEC[a.section],a.mosque,a.duration_s?fmt(a.duration_s):""];try{if(a.recorded_on){var d=new Date(a.recorded_on+"T12:00:00");if(!isNaN(d))c.push(d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}}catch(e){}var f=$("lsch");f.innerHTML="";c.filter(Boolean).forEach(function(x,i){var sp=document.createElement("span");sp.className=i===0?"k":"";sp.textContent=x;f.appendChild(sp)});go("les",true)}$("lsp").onclick=function(){if(lesA)play(lesA,lesS)};$("lss").onclick=function(){if(lesA)shareClip(lesA)};$("lsq").onclick=function(){if(lesA)addQ(lesA)};$("lsb").onclick=function(){go("arch")};var P=new URLSearchParams(location.search),t=P.get("t");if(t){var a=byId[t];var sk=parseInt(P.get("s"),10)||0;if(a){renderLes(a,sk)}else{go("arch",true)}}else{var h=(location.hash||"").replace("#","").split("?")[0];if(h&&/^(home|arch|fav|inv)$/.test(h))go(h,true);else if(/archive/.test(location.hash))go("arch",true)}}
